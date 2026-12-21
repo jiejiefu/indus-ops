@@ -1,0 +1,35 @@
+{
+  "source": "artifacts/demo/signal.csv",
+  "signal_column": "signal",
+  "time_column": "time_s",
+  "sample_rate_hz": 2000.0000000002203,
+  "nyquist_hz": 1000.0000000001102,
+  "sample_count": 20000,
+  "duration_s": 9.999999999998899,
+  "window_seconds": 1.0,
+  "change_points_window_index": [
+    5
+  ],
+  "anomaly_scores": {
+    "isolation_forest": {
+      "threshold_p95": 0.6191346108769954,
+      "flagged_windows": 5
+    },
+    "one_class_svm": {
+      "threshold_p95": -0.1707457355933637,
+      "flagged_windows": 8
+    },
+    "lof": {
+      "threshold_p95": 1.2837217033800101,
+      "flagged_windows": 7
+    },
+    "dense_autoencoder": {
+      "threshold_p95": 2.429396152496338,
+      "flagged_windows": 6
+    }
+  },
+  "baseline_filename": "healthy-baseline.csv",
+  "baseline_sha256": "6a69b710dbd6797e82763edd07659ca5a8016a59b8f91d9114c283c74a86a48c",
+  "baseline_training_windows": 42,
+  "baseline_calibration_windows": 18
+}

@@ -1,0 +1,50 @@
+export type Incident = {
+  id: string;
+  analysis_run_id: string;
+  title: string;
+  summary: string;
+  created_by: string;
+  status: "open" | "reviewed";
+  created_at: string;
+  reviewed_at: string | null;
+  knowledge_citations: Citation[];
+  investigation_report: InvestigationReport;
+};
+
+export type Citation = {
+  chunk_id: string;
+  document_id: string;
+  title: string;
+  source_name: string;
+  source_type: string;
+  revision: string;
+  source_sha256: string;
+  chunk_index: number;
+  start_char: number;
+  end_char: number;
+  score?: number;
+  excerpt: string;
+};
+
+export type InvestigationReport = {
+  root_cause_status?: string;
+  review_required?: boolean;
+  analysis_evidence?: {
+    equipment_id?: string;
+    source_filename?: string;
+    sample_rate_hz?: number;
+    nyquist_hz?: number;
+    sample_count?: number;
+    window_seconds?: number;
+    source_sha256?: string;
+    algorithm_versions?: Record<string, string>;
+  };
+  signal_findings?: {
+    change_point_window_indexes?: number[];
+    model_alerts?: Record<string, { window_indexes: number[]; thresholds: number[] }>;
+  };
+  knowledge_results?: Citation[];
+  tool_trace?: Array<{ tool: string; result?: string; result_count?: number }>;
+};
+
+export type KnowledgeResult = { score: number; excerpt: string; citation: Citation };

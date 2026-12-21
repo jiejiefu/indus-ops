@@ -1,0 +1,21 @@
+# 本機開發指引暫不提交；請以本機 AGENTS.md 為準。
+# Keep the local development instructions out of Git for now.
+/AGENTS.md
+
+# Python 暫存檔與虛擬環境不納入版本控制。
+# Ignore Python caches and virtual environments.
+__pycache__/
+*.py[cod]
+.venv/
+
+# 大型模型權重需另行下載，不提交到 Git。
+# Download large model checkpoints separately; never commit them here.
+models/
+checkpoints/
+*.sqlite3
+
+# 前端套件與 GitHub Pages 建置輸出不提交。
+# Keep installed packages and generated Pages assets out of Git.
+/frontend/node_modules/
+/frontend/dist/
+/frontend/.vite/

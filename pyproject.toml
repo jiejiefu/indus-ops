@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "indus-ops"
+version = "0.1.0"
+description = "Synthetic industrial vibration signals and PHM analysis primitives"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "pandas>=2.0",
+  "scikit-learn>=1.3",
+  "ruptures>=1.1",
+  "matplotlib>=3.7",
+  "fastapi>=0.115",
+  "pydantic>=2.8",
+]
+
+[project.optional-dependencies]
+deep-learning = ["torch>=2.0"]
+server = ["uvicorn>=0.30"]
+
+[project.scripts]
+indus-ops-demo = "ai_engine.demo:main"
+indus-ops-analyze = "ai_engine.csv_analysis:main"
+indus-ops-api = "indus_ops.api:serve"
+indus-ops-register = "indus_ops.ingest_cli:main"
+indus-ops-index-knowledge = "indus_ops.knowledge_cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,94 @@
+{
+  "mode": "static_synthetic_snapshot",
+  "generated_at": "2026-12-21T15:50:00Z",
+  "notice": "此為由合成訊號與公開於本 repo 的示意文件組成之靜態展示資料；不是 API 執行結果或真實設備診斷。",
+  "incidents": [
+    {
+      "id": "demo-static-bearing-001",
+      "analysis_run_id": "demo-static-analysis-001",
+      "title": "合成軸承訊號調查",
+      "summary": "10 秒合成振動訊號於約 5 秒處出現變點；四種模型在故障段皆有告警。One-Class SVM、LOF 與自編碼器亦在部分前段視窗報警，需工程師判讀。",
+      "created_by": "static demo snapshot",
+      "status": "open",
+      "created_at": "2026-12-21T15:50:00Z",
+      "reviewed_at": null,
+      "knowledge_citations": [
+        {
+          "chunk_id": "demo-bearing-chunk-1",
+          "document_id": "demo-bearing-source",
+          "title": "Bearing Condition Inspection",
+          "source_name": "bearing-inspection.md",
+          "source_type": "synthetic_maintenance_guide",
+          "revision": "1.0",
+          "source_sha256": "f30a25dd32ee5239d82f2461606a38a8de2df3ca22914f71565cd9fea3f30170",
+          "chunk_index": 1,
+          "start_char": 751,
+          "end_char": 1016,
+          "excerpt": "Inspect for changes in broadband high-frequency energy, repeated impact-like transients, temperature change, lubricant condition, contamination, and unusual noise. These observations can have multiple causes. A spectral peak alone does not confirm a bearing defect."
+        }
+      ],
+      "investigation_report": {
+        "schema_version": "1.0",
+        "workflow": "static_demo_snapshot_v1",
+        "generated_at": "2026-12-21T15:50:00Z",
+        "review_required": true,
+        "root_cause_status": "not_determined",
+        "analysis_evidence": {
+          "analysis_run_id": "demo-static-analysis-001",
+          "equipment_id": "DEMO-PUMP-001",
+          "source_filename": "signal.csv",
+          "source_sha256": "b1feab681f1e5be092f932f9fd72490a32c8ea9cf8318dba0e479b60f618d9a9",
+          "sample_rate_hz": 2000,
+          "nyquist_hz": 1000,
+          "sample_count": 20000,
+          "window_seconds": 1,
+          "baseline_filename": "healthy-baseline.csv",
+          "baseline_sha256": "6a69b710dbd6797e82763edd07659ca5a8016a59b8f91d9114c283c74a86a48c",
+          "baseline_training_windows": 42,
+          "baseline_calibration_windows": 18,
+          "algorithm_versions": {
+            "change_point": "ruptures.Pelt",
+            "isolation_forest": "scikit-learn baseline",
+            "one_class_svm": "scikit-learn baseline",
+            "lof": "scikit-learn baseline",
+            "dense_autoencoder": "PyTorch baseline"
+          }
+        },
+        "signal_findings": {
+          "change_point_window_indexes": [5],
+          "model_alerts": {
+            "isolation_forest": { "window_indexes": [5, 6, 7, 8, 9], "thresholds": [0.6191346108769954] },
+            "one_class_svm": { "window_indexes": [0, 2, 3, 5, 6, 7, 8, 9], "thresholds": [-0.1707457355933637] },
+            "lof": { "window_indexes": [0, 2, 5, 6, 7, 8, 9], "thresholds": [1.2837217033800101] },
+            "dense_autoencoder": { "window_indexes": [2, 5, 6, 7, 8, 9], "thresholds": [2.429396152496338] }
+          }
+        },
+        "knowledge_results": [
+          {
+            "chunk_id": "demo-bearing-chunk-1",
+            "document_id": "demo-bearing-source",
+            "title": "Bearing Condition Inspection",
+            "source_name": "bearing-inspection.md",
+            "source_type": "synthetic_maintenance_guide",
+            "revision": "1.0",
+            "source_sha256": "f30a25dd32ee5239d82f2461606a38a8de2df3ca22914f71565cd9fea3f30170",
+            "chunk_index": 1,
+            "start_char": 751,
+            "end_char": 1016,
+            "excerpt": "Inspect for changes in broadband high-frequency energy, repeated impact-like transients, temperature change, lubricant condition, contamination, and unusual noise. These observations can have multiple causes. A spectral peak alone does not confirm a bearing defect."
+          }
+        ],
+        "limitations": [
+          "這是靜態合成 demo snapshot，不是 API 執行結果。",
+          "部分模型在故障前視窗也有告警；目前分數與門檻尚未以實際機台資料驗證。",
+          "模型告警不等於根因確認，維護處置需要合格工程師審核。"
+        ]
+      }
+    }
+  ],
+  "documents": [
+    { "id": "demo-bearing-source", "title": "Bearing Condition Inspection", "source_name": "bearing-inspection.md", "revision": "1.0", "chunk_count": 2, "source_sha256": "f30a25dd32ee5239d82f2461606a38a8de2df3ca22914f71565cd9fea3f30170" },
+    { "id": "demo-alignment-source", "title": "Shaft Alignment Investigation Notes", "source_name": "alignment-check.md", "revision": "1.0", "chunk_count": 2, "source_sha256": "a49b6344e54de03db3e7c9e1d64d4f511b9adc125af731c83bc62450d4b9c782" },
+    { "id": "demo-looseness-source", "title": "Mechanical Looseness Investigation Notes", "source_name": "looseness-check.md", "revision": "1.0", "chunk_count": 2, "source_sha256": "73da6cdf449be88530e8584680f2e5a532e8482b9e289ea7a4ed9f4262f80b9f" }
+  ]
+}
