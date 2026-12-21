@@ -69,6 +69,10 @@ indus-ops-register \
 
 The registered analysis includes the normal baseline file name and SHA-256 when an explicit baseline CSV was used. The seeded demo generates healthy training and calibration windows in memory, so it records their counts without inventing a baseline file hash. Neither the raw signal nor baseline CSV is uploaded. The deterministic investigation report explicitly says the root cause is undetermined and human review is required.
 
+含時間欄的訊號 CSV 會依時間推定取樣率；自動辨識的數值時間欄（`time_s`、`time`、`timestamp_s`）單位必須是秒，也接受可解析的 datetime 字串。未提供時間欄時，使用 `--sample-rate` 指定頻率，否則採用預設 2,000 Hz。非等間隔資料必須先在分析器外重取樣；載入器最多容忍 0.01% 的間隔變化作為時間戳精度誤差，不會把容差內的抖動重取樣。若同時指定標稱取樣率，則另外用 1% 容差交叉檢查。
+
+When a signal CSV includes a time column, the analyzer infers the sample rate from it. Automatically detected numeric time columns (`time_s`, `time`, `timestamp_s`) must be in seconds; parseable datetime strings are also accepted. Without a time column, use `--sample-rate` or the 2,000 Hz default. Resample uneven data before analysis; the loader only tolerates up to 0.01% interval variation as timestamp precision noise and does not resample it. A separately supplied nominal rate is cross-checked with a 1% tolerance.
+
 ## Knowledge source indexing and retrieval | 知識來源索引與檢索
 
 The indexing loop above submits each source once. Search returns ranked excerpts with document ID, revision, content hash, chunk number, and character offsets. The baseline uses BM25 lexical retrieval; it does not generate a diagnosis or rewrite the cited text. Duplicate content with the same revision returns HTTP 409 instead of replacing the earlier record.

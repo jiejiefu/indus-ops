@@ -27,11 +27,14 @@ def load_signal_csv(
     sample_rate_hz: float | None = None,
     signal_column: str | None = None,
     time_column: str | None = None,
-    jitter_tolerance: float = 0.01,
+    jitter_tolerance: float = 1e-4,
+    sample_rate_tolerance: float = 0.01,
 ) -> VibrationSeries:
-    """載入等間隔 CSV；有時間欄時由它推定頻率並核對間隔。
+    """載入近似等間隔 CSV；時間戳抖動和標稱取樣率使用不同容差。
 
     Load a uniformly sampled CSV. Infer rate from time when present and check jitter.
+    Small interval deviations are tolerated only as timestamp precision noise;
+    this function does not resample uneven signals.
     """
     csv_path = Path(path)
     if sample_rate_hz is not None and (not np.isfinite(sample_rate_hz) or sample_rate_hz <= 0):
@@ -44,6 +47,8 @@ def load_signal_csv(
         raise ValueError("CSV 沒有資料列 / CSV has no data rows")
     if not 0 <= jitter_tolerance < 0.1:
         raise ValueError("jitter_tolerance 必須介於 0 到 0.1 之間 / must be in [0, 0.1)")
+    if not 0 <= sample_rate_tolerance < 0.1:
+        raise ValueError("sample_rate_tolerance 必須介於 0 到 0.1 之間 / must be in [0, 0.1)")
 
     if signal_column is None:
         signal_column = next((name for name in ("signal", "value", "acceleration", "sensor_value") if name in frame.columns), None)
@@ -76,9 +81,9 @@ def load_signal_csv(
             raise ValueError("時間欄必須有限且嚴格遞增 / Time values must be finite and strictly increasing")
         median_dt = float(np.median(intervals))
         if median_dt <= 0 or np.max(np.abs(intervals - median_dt)) > median_dt * jitter_tolerance:
-            raise ValueError("取樣間隔不規則；請先重取樣或設定可接受的資料整理流程 / Irregular sampling; resample before analysis")
+            raise ValueError("取樣間隔不規則；請先重取樣再分析 / Irregular sampling; resample before analysis")
         inferred_rate = 1.0 / median_dt
-        if sample_rate_hz is not None and abs(inferred_rate - sample_rate_hz) / sample_rate_hz > jitter_tolerance:
+        if sample_rate_hz is not None and abs(inferred_rate - sample_rate_hz) / sample_rate_hz > sample_rate_tolerance:
             raise ValueError(f"時間欄推定 {inferred_rate:.3f} Hz，與指定 {sample_rate_hz:g} Hz 不符 / Timestamp rate conflicts with requested sample rate")
         rate = inferred_rate
         time_s = time_s - time_s[0]
