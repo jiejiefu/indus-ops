@@ -1,6 +1,6 @@
 {
   "mode": "static_synthetic_snapshot",
-  "generated_at": "2026-12-21T11:09:59Z",
+  "generated_at": "2026-12-21T11:14:18Z",
   "notice": "此為由本 repo 可重現合成訊號與示意文件生成的靜態快照；不是 API 執行結果或真實設備診斷。",
   "incidents": [
     {
@@ -10,7 +10,7 @@
       "summary": "30 秒合成軸承訊號，含變動轉速、負載與運轉/待機週期。標記 14 個故障視窗；PELT 找到 2 個候選變點。",
       "created_by": "static demo snapshot",
       "status": "open",
-      "created_at": "2026-12-21T11:09:59Z",
+      "created_at": "2026-12-21T11:14:18Z",
       "reviewed_at": null,
       "knowledge_citations": [
         {
@@ -30,7 +30,7 @@
       "investigation_report": {
         "schema_version": "1.0",
         "workflow": "static_demo_snapshot_v1",
-        "generated_at": "2026-12-21T11:09:59Z",
+        "generated_at": "2026-12-21T11:14:18Z",
         "review_required": true,
         "root_cause_status": "not_determined",
         "analysis_evidence": {

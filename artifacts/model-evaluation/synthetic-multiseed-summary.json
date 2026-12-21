@@ -1,0 +1,682 @@
+{
+  "synthetic_only": true,
+  "condition": "bearing_fault",
+  "signal_unit": "non-dimensional",
+  "sample_rate_hz": 2000,
+  "window_seconds": 1.0,
+  "evaluation": {
+    "positive_label": "a one-second window overlaps the simulator's labeled fault interval",
+    "threshold_source": "independent healthy calibration windows; P95 per model",
+    "training_seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108
+    ],
+    "calibration_seeds": [
+      201,
+      202,
+      203,
+      204
+    ],
+    "evaluation_seeds": [
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "scope": "synthetic seed sensitivity only; not field validation or a generalization claim"
+  },
+  "models": {
+    "isolation_forest": {
+      "threshold_p95": 0.550267082082446,
+      "pooled_metrics": {
+        "true_positive": 30,
+        "false_positive": 2,
+        "false_negative": 110,
+        "true_negative": 158,
+        "precision": 0.9375,
+        "recall": 0.21428571428571427,
+        "f1": 0.3488372093023256,
+        "specificity": 0.9875
+      },
+      "per_seed_metrics": {
+        "precision": {
+          "mean": 0.8166666666666667,
+          "std": 0.32015621187164245
+        },
+        "recall": {
+          "mean": 0.21428571428571427,
+          "std": 0.14982983545287878
+        },
+        "f1": {
+          "mean": 0.3263562091503268,
+          "std": 0.19983995542800526
+        },
+        "specificity": {
+          "mean": 0.9875,
+          "std": 0.024999999999999998
+        }
+      }
+    },
+    "one_class_svm": {
+      "threshold_p95": -1.1272215633007259,
+      "pooled_metrics": {
+        "true_positive": 61,
+        "false_positive": 8,
+        "false_negative": 79,
+        "true_negative": 152,
+        "precision": 0.8840579710144928,
+        "recall": 0.4357142857142857,
+        "f1": 0.5837320574162679,
+        "specificity": 0.95
+      },
+      "per_seed_metrics": {
+        "precision": {
+          "mean": 0.8884920634920634,
+          "std": 0.13339815601128407
+        },
+        "recall": {
+          "mean": 0.43571428571428567,
+          "std": 0.11271238455756787
+        },
+        "f1": {
+          "mean": 0.5769146020519018,
+          "std": 0.11614638803960978
+        },
+        "specificity": {
+          "mean": 0.95,
+          "std": 0.05448623679425842
+        }
+      }
+    },
+    "lof": {
+      "threshold_p95": 1.3487438610164482,
+      "pooled_metrics": {
+        "true_positive": 59,
+        "false_positive": 8,
+        "false_negative": 81,
+        "true_negative": 152,
+        "precision": 0.8805970149253731,
+        "recall": 0.42142857142857143,
+        "f1": 0.570048309178744,
+        "specificity": 0.95
+      },
+      "per_seed_metrics": {
+        "precision": {
+          "mean": 0.8771031746031746,
+          "std": 0.14827088229031143
+        },
+        "recall": {
+          "mean": 0.42142857142857143,
+          "std": 0.1546886273407694
+        },
+        "f1": {
+          "mean": 0.5537787816048685,
+          "std": 0.1688371016968476
+        },
+        "specificity": {
+          "mean": 0.95,
+          "std": 0.04677071733467427
+        }
+      }
+    },
+    "dense_autoencoder": {
+      "threshold_p95": 3.012866497039795,
+      "pooled_metrics": {
+        "true_positive": 32,
+        "false_positive": 7,
+        "false_negative": 108,
+        "true_negative": 153,
+        "precision": 0.8205128205128205,
+        "recall": 0.22857142857142856,
+        "f1": 0.35754189944134074,
+        "specificity": 0.95625
+      },
+      "per_seed_metrics": {
+        "precision": {
+          "mean": 0.8083333333333332,
+          "std": 0.17098570440569327
+        },
+        "recall": {
+          "mean": 0.22857142857142856,
+          "std": 0.10973065354098013
+        },
+        "f1": {
+          "mean": 0.3488734090127279,
+          "std": 0.1359545389319185
+        },
+        "specificity": {
+          "mean": 0.95625,
+          "std": 0.040019526483955306
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "seed": 10,
+      "window_count": 30,
+      "positive_window_count": 14,
+      "change_point_window_indexes": [
+        20,
+        25
+      ],
+      "models": {
+        "isolation_forest": {
+          "true_positive": 7,
+          "false_positive": 0,
+          "false_negative": 7,
+          "true_negative": 16,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "specificity": 1.0
+        },
+        "one_class_svm": {
+          "true_positive": 7,
+          "false_positive": 0,
+          "false_negative": 7,
+          "true_negative": 16,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "specificity": 1.0
+        },
+        "lof": {
+          "true_positive": 8,
+          "false_positive": 1,
+          "false_negative": 6,
+          "true_negative": 15,
+          "precision": 0.8888888888888888,
+          "recall": 0.5714285714285714,
+          "f1": 0.6956521739130435,
+          "specificity": 0.9375
+        },
+        "dense_autoencoder": {
+          "true_positive": 7,
+          "false_positive": 0,
+          "false_negative": 7,
+          "true_negative": 16,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "specificity": 1.0
+        }
+      }
+    },
+    {
+      "seed": 11,
+      "window_count": 30,
+      "positive_window_count": 14,
+      "change_point_window_indexes": [
+        15,
+        20
+      ],
+      "models": {
+        "isolation_forest": {
+          "true_positive": 6,
+          "false_positive": 0,
+          "false_negative": 8,
+          "true_negative": 16,
+          "precision": 1.0,
+          "recall": 0.42857142857142855,
+          "f1": 0.6,
+          "specificity": 1.0
+        },
+        "one_class_svm": {
+          "true_positive": 9,
+          "false_positive": 1,
+          "false_negative": 5,
+          "true_negative": 15,
+          "precision": 0.9,
+          "recall": 0.6428571428571429,
+          "f1": 0.75,
+          "specificity": 0.9375
+        },
+        "lof": {
+          "true_positive": 9,
+          "false_positive": 1,
+          "false_negative": 5,
+          "true_negative": 15,
+          "precision": 0.9,
+          "recall": 0.6428571428571429,
+          "f1": 0.75,
+          "specificity": 0.9375
+        },
+        "dense_autoencoder": {
+          "true_positive": 3,
+          "false_positive": 0,
+          "false_negative": 11,
+          "true_negative": 16,
+          "precision": 1.0,
+          "recall": 0.21428571428571427,
+          "f1": 0.35294117647058826,
+          "specificity": 1.0
+        }
+      }
+    },
+    {
+      "seed": 12,
+      "window_count": 30,
+      "positive_window_count": 14,
+      "change_point_window_indexes": [
+        20,
+        25
+      ],
+      "models": {
+        "isolation_forest": {
+          "true_positive": 3,
+          "false_positive": 0,
+          "false_negative": 11,
+          "true_negative": 16,
+          "precision": 1.0,
+          "recall": 0.21428571428571427,
+          "f1": 0.35294117647058826,
+          "specificity": 1.0
+        },
+        "one_class_svm": {
+          "true_positive": 3,
+          "false_positive": 2,
+          "false_negative": 11,
+          "true_negative": 14,
+          "precision": 0.6,
+          "recall": 0.21428571428571427,
+          "f1": 0.3157894736842105,
+          "specificity": 0.875
+        },
+        "lof": {
+          "true_positive": 2,
+          "false_positive": 2,
+          "false_negative": 12,
+          "true_negative": 14,
+          "precision": 0.5,
+          "recall": 0.14285714285714285,
+          "f1": 0.22222222222222224,
+          "specificity": 0.875
+        },
+        "dense_autoencoder": {
+          "true_positive": 2,
+          "false_positive": 1,
+          "false_negative": 12,
+          "true_negative": 15,
+          "precision": 0.6666666666666666,
+          "recall": 0.14285714285714285,
+          "f1": 0.23529411764705882,
+          "specificity": 0.9375
+        }
+      }
+    },
+    {
+      "seed": 13,
+      "window_count": 30,
+      "positive_window_count": 14,
+      "change_point_window_indexes": [
+        5,
+        10,
+        20
+      ],
+      "models": {
+        "isolation_forest": {
+          "true_positive": 3,
+          "false_positive": 0,
+          "false_negative": 11,
+          "true_negative": 16,
+          "precision": 1.0,
+          "recall": 0.21428571428571427,
+          "f1": 0.35294117647058826,
+          "specificity": 1.0
+        },
+        "one_class_svm": {
+          "true_positive": 6,
+          "false_positive": 1,
+          "false_negative": 8,
+          "true_negative": 15,
+          "precision": 0.8571428571428571,
+          "recall": 0.42857142857142855,
+          "f1": 0.5714285714285714,
+          "specificity": 0.9375
+        },
+        "lof": {
+          "true_positive": 7,
+          "false_positive": 1,
+          "false_negative": 7,
+          "true_negative": 15,
+          "precision": 0.875,
+          "recall": 0.5,
+          "f1": 0.6363636363636364,
+          "specificity": 0.9375
+        },
+        "dense_autoencoder": {
+          "true_positive": 2,
+          "false_positive": 2,
+          "false_negative": 12,
+          "true_negative": 14,
+          "precision": 0.5,
+          "recall": 0.14285714285714285,
+          "f1": 0.22222222222222224,
+          "specificity": 0.875
+        }
+      }
+    },
+    {
+      "seed": 14,
+      "window_count": 30,
+      "positive_window_count": 14,
+      "change_point_window_indexes": [
+        10,
+        15
+      ],
+      "models": {
+        "isolation_forest": {
+          "true_positive": 1,
+          "false_positive": 1,
+          "false_negative": 13,
+          "true_negative": 15,
+          "precision": 0.5,
+          "recall": 0.07142857142857142,
+          "f1": 0.125,
+          "specificity": 0.9375
+        },
+        "one_class_svm": {
+          "true_positive": 6,
+          "false_positive": 2,
+          "false_negative": 8,
+          "true_negative": 14,
+          "precision": 0.75,
+          "recall": 0.42857142857142855,
+          "f1": 0.5454545454545454,
+          "specificity": 0.875
+        },
+        "lof": {
+          "true_positive": 6,
+          "false_positive": 2,
+          "false_negative": 8,
+          "true_negative": 14,
+          "precision": 0.75,
+          "recall": 0.42857142857142855,
+          "f1": 0.5454545454545454,
+          "specificity": 0.875
+        },
+        "dense_autoencoder": {
+          "true_positive": 3,
+          "false_positive": 1,
+          "false_negative": 11,
+          "true_negative": 15,
+          "precision": 0.75,
+          "recall": 0.21428571428571427,
+          "f1": 0.3333333333333333,
+          "specificity": 0.9375
+        }
+      }
+    },
+    {
+      "seed": 15,
+      "window_count": 30,
+      "positive_window_count": 14,
+      "change_point_window_indexes": [
+        10,
+        15,
+        20
+      ],
+      "models": {
+        "isolation_forest": {
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 14,
+          "true_negative": 16,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "specificity": 1.0
+        },
+        "one_class_svm": {
+          "true_positive": 6,
+          "false_positive": 0,
+          "false_negative": 8,
+          "true_negative": 16,
+          "precision": 1.0,
+          "recall": 0.42857142857142855,
+          "f1": 0.6,
+          "specificity": 1.0
+        },
+        "lof": {
+          "true_positive": 6,
+          "false_positive": 1,
+          "false_negative": 8,
+          "true_negative": 15,
+          "precision": 0.8571428571428571,
+          "recall": 0.42857142857142855,
+          "f1": 0.5714285714285714,
+          "specificity": 0.9375
+        },
+        "dense_autoencoder": {
+          "true_positive": 2,
+          "false_positive": 1,
+          "false_negative": 12,
+          "true_negative": 15,
+          "precision": 0.6666666666666666,
+          "recall": 0.14285714285714285,
+          "f1": 0.23529411764705882,
+          "specificity": 0.9375
+        }
+      }
+    },
+    {
+      "seed": 16,
+      "window_count": 30,
+      "positive_window_count": 14,
+      "change_point_window_indexes": [
+        5,
+        20,
+        25
+      ],
+      "models": {
+        "isolation_forest": {
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 13,
+          "true_negative": 16,
+          "precision": 1.0,
+          "recall": 0.07142857142857142,
+          "f1": 0.13333333333333333,
+          "specificity": 1.0
+        },
+        "one_class_svm": {
+          "true_positive": 4,
+          "false_positive": 0,
+          "false_negative": 10,
+          "true_negative": 16,
+          "precision": 1.0,
+          "recall": 0.2857142857142857,
+          "f1": 0.4444444444444445,
+          "specificity": 1.0
+        },
+        "lof": {
+          "true_positive": 2,
+          "false_positive": 0,
+          "false_negative": 12,
+          "true_negative": 16,
+          "precision": 1.0,
+          "recall": 0.14285714285714285,
+          "f1": 0.25,
+          "specificity": 1.0
+        },
+        "dense_autoencoder": {
+          "true_positive": 2,
+          "false_positive": 0,
+          "false_negative": 12,
+          "true_negative": 16,
+          "precision": 1.0,
+          "recall": 0.14285714285714285,
+          "f1": 0.25,
+          "specificity": 1.0
+        }
+      }
+    },
+    {
+      "seed": 17,
+      "window_count": 30,
+      "positive_window_count": 14,
+      "change_point_window_indexes": [
+        15,
+        20
+      ],
+      "models": {
+        "isolation_forest": {
+          "true_positive": 3,
+          "false_positive": 0,
+          "false_negative": 11,
+          "true_negative": 16,
+          "precision": 1.0,
+          "recall": 0.21428571428571427,
+          "f1": 0.35294117647058826,
+          "specificity": 1.0
+        },
+        "one_class_svm": {
+          "true_positive": 7,
+          "false_positive": 2,
+          "false_negative": 7,
+          "true_negative": 14,
+          "precision": 0.7777777777777778,
+          "recall": 0.5,
+          "f1": 0.6086956521739131,
+          "specificity": 0.875
+        },
+        "lof": {
+          "true_positive": 6,
+          "false_positive": 0,
+          "false_negative": 8,
+          "true_negative": 16,
+          "precision": 1.0,
+          "recall": 0.42857142857142855,
+          "f1": 0.6,
+          "specificity": 1.0
+        },
+        "dense_autoencoder": {
+          "true_positive": 3,
+          "false_positive": 1,
+          "false_negative": 11,
+          "true_negative": 15,
+          "precision": 0.75,
+          "recall": 0.21428571428571427,
+          "f1": 0.3333333333333333,
+          "specificity": 0.9375
+        }
+      }
+    },
+    {
+      "seed": 18,
+      "window_count": 30,
+      "positive_window_count": 14,
+      "change_point_window_indexes": [
+        10,
+        15,
+        25
+      ],
+      "models": {
+        "isolation_forest": {
+          "true_positive": 4,
+          "false_positive": 0,
+          "false_negative": 10,
+          "true_negative": 16,
+          "precision": 1.0,
+          "recall": 0.2857142857142857,
+          "f1": 0.4444444444444445,
+          "specificity": 1.0
+        },
+        "one_class_svm": {
+          "true_positive": 7,
+          "false_positive": 0,
+          "false_negative": 7,
+          "true_negative": 16,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "specificity": 1.0
+        },
+        "lof": {
+          "true_positive": 7,
+          "false_positive": 0,
+          "false_negative": 7,
+          "true_negative": 16,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "specificity": 1.0
+        },
+        "dense_autoencoder": {
+          "true_positive": 5,
+          "false_positive": 0,
+          "false_negative": 9,
+          "true_negative": 16,
+          "precision": 1.0,
+          "recall": 0.35714285714285715,
+          "f1": 0.5263157894736842,
+          "specificity": 1.0
+        }
+      }
+    },
+    {
+      "seed": 19,
+      "window_count": 30,
+      "positive_window_count": 14,
+      "change_point_window_indexes": [
+        10,
+        20
+      ],
+      "models": {
+        "isolation_forest": {
+          "true_positive": 2,
+          "false_positive": 1,
+          "false_negative": 12,
+          "true_negative": 15,
+          "precision": 0.6666666666666666,
+          "recall": 0.14285714285714285,
+          "f1": 0.23529411764705882,
+          "specificity": 0.9375
+        },
+        "one_class_svm": {
+          "true_positive": 6,
+          "false_positive": 0,
+          "false_negative": 8,
+          "true_negative": 16,
+          "precision": 1.0,
+          "recall": 0.42857142857142855,
+          "f1": 0.6,
+          "specificity": 1.0
+        },
+        "lof": {
+          "true_positive": 6,
+          "false_positive": 0,
+          "false_negative": 8,
+          "true_negative": 16,
+          "precision": 1.0,
+          "recall": 0.42857142857142855,
+          "f1": 0.6,
+          "specificity": 1.0
+        },
+        "dense_autoencoder": {
+          "true_positive": 3,
+          "false_positive": 1,
+          "false_negative": 11,
+          "true_negative": 15,
+          "precision": 0.75,
+          "recall": 0.21428571428571427,
+          "f1": 0.3333333333333333,
+          "specificity": 0.9375
+        }
+      }
+    }
+  ]
+}

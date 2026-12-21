@@ -140,7 +140,7 @@ def main() -> None:
         "labeled_fault_window_indexes": np.flatnonzero(window_labels).astype(int).tolist(),
         "evaluation": {
             "unit": "one-second feature window",
-            "label_definition": "positive when any injected fault sample occurs in the window",
+            "label_definition": "positive when the window overlaps the simulator's labeled fault interval",
             "threshold_source": "independent seeded healthy calibration windows",
             "scope": "single seeded synthetic fault scenario; illustrative, not field-validated",
         },

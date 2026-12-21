@@ -27,6 +27,8 @@ The command writes the waveform, window analysis, and plot to the output directo
 
 The bearing example is intentionally ambiguous: the fault emerges gradually among changing operating states, and a healthy transient can resemble an isolated fault impulse. The summary includes per-window precision, recall, F1, and specificity for this one seeded synthetic case; it is not a field benchmark or a generalization claim.
 
+For a fixed multi-seed sensitivity report across independent synthetic fault scenarios, run `PYTHONPATH=src python scripts/evaluate_synthetic_models.py`. See [the evaluation protocol](docs/modelops/synthetic-evaluation.md) for the split and limitations.
+
 To analyze a CSV, optionally provide a separate normal baseline:
 
 ```bash
