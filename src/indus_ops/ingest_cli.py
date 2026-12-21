@@ -9,6 +9,7 @@ import argparse
 import hashlib
 from importlib.metadata import PackageNotFoundError, version
 import json
+from math import ceil, isclose, isfinite
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -84,6 +85,55 @@ def build_windows(frame: pd.DataFrame) -> list[dict]:
     return windows
 
 
+def validate_summary_windows(summary: dict, frame: pd.DataFrame) -> list[int]:
+    """核對摘要時間軸與分析視窗邊界，避免不完整證據先寫入設備資料庫。
+
+    Ensure summary timing and every exported window agree before making API writes.
+    """
+    try:
+        sample_rate = float(summary["sample_rate_hz"])
+        sample_count_value = float(summary["sample_count"])
+        window_seconds = float(summary["window_seconds"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError("analysis summary is missing valid sample rate, count, or window length") from exc
+    if not isfinite(sample_rate) or sample_rate <= 0 or not isfinite(sample_count_value) or not sample_count_value.is_integer() or not isfinite(window_seconds) or window_seconds <= 0:
+        raise ValueError("analysis summary has invalid sample rate, count, or window length")
+    sample_count = int(sample_count_value)
+    if sample_count <= 0:
+        raise ValueError("analysis summary has invalid sample rate, count, or window length")
+
+    window_size = max(8, int(round(sample_rate * window_seconds)))
+    expected_windows = ceil(sample_count / window_size)
+    if len(frame) != expected_windows:
+        raise ValueError(f"analysis CSV has {len(frame)} windows; summary expects {expected_windows}")
+    required_columns = {"start_sample", "end_sample", "start_s", "end_s"}
+    missing_columns = required_columns.difference(frame.columns)
+    if missing_columns:
+        raise ValueError(f"analysis CSV is missing window columns: {', '.join(sorted(missing_columns))}")
+
+    for index, row in enumerate(frame.to_dict(orient="records")):
+        expected_start = index * window_size
+        expected_end = min(sample_count, expected_start + window_size)
+        start_sample = float(row["start_sample"])
+        end_sample = float(row["end_sample"])
+        if not isfinite(start_sample) or not isfinite(end_sample) or start_sample != expected_start or end_sample != expected_end:
+            raise ValueError(f"analysis CSV window {index} sample boundaries do not match the summary")
+        if not isclose(float(row["start_s"]), expected_start / sample_rate, rel_tol=1e-6, abs_tol=1e-6):
+            raise ValueError(f"analysis CSV window {index} start time does not match the summary sample rate")
+        if not isclose(float(row["end_s"]), expected_end / sample_rate, rel_tol=1e-6, abs_tol=1e-6):
+            raise ValueError(f"analysis CSV window {index} end time does not match the summary sample rate")
+
+    if "nyquist_hz" in summary and not isclose(float(summary["nyquist_hz"]), sample_rate / 2, rel_tol=1e-6):
+        raise ValueError("analysis summary Nyquist limit does not equal half the sample rate")
+    if "duration_s" in summary and not isclose(float(summary["duration_s"]), sample_count / sample_rate, rel_tol=1e-6):
+        raise ValueError("analysis summary duration does not match sample count and rate")
+
+    change_points = summary.get("change_points_window_index", summary.get("change_point_window_indexes", []))
+    if not isinstance(change_points, list) or any(type(index) is not int or index < 0 or index >= len(frame) for index in change_points):
+        raise ValueError("analysis summary contains change points outside the available windows")
+    return change_points
+
+
 def package_version(distribution: str) -> str:
     """讀取實際安裝套件版本，找不到時標示未知。
 
@@ -146,7 +196,8 @@ def main() -> None:
                 raise ValueError("baseline CSV SHA-256 does not match the analysis summary")
         elif args.baseline_csv is not None:
             raise ValueError("analysis summary does not identify an explicit baseline CSV")
-        change_points = summary.get("change_points_window_index", summary.get("change_point_window_indexes", []))
+        change_points = validate_summary_windows(summary, frame)
+        windows = build_windows(frame)
         equipment = request_json(args.api_url, "/v1/equipment")
         if not isinstance(equipment, list):
             raise ValueError("unexpected equipment response")
@@ -188,7 +239,7 @@ def main() -> None:
                 "baseline_calibration_windows": int(summary.get("baseline_calibration_windows", summary.get("baseline", {}).get("calibration_windows", 0))),
                 "algorithm_versions": algorithm_versions,
                 "change_points_window_index": change_points,
-                "windows": build_windows(frame),
+                "windows": windows,
             },
         )
         if not isinstance(analysis, dict) or "id" not in analysis:
