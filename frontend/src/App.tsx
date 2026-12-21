@@ -295,7 +295,7 @@ function IncidentDetail({
       <p className="review-required"><b>工程師判讀</b><span>模型告警與文件檢索只提供線索，根因尚未確認。</span></p>
 
       <section className="detail-section"><div className="section-title"><h3>分析證據</h3></div>
-        {!evidence ? <p className="muted">此事件沒有結構化調查報告。</p> : <div className="evidence-grid"><Evidence label="設備" value={evidence.equipment_id ?? "—"} /><Evidence label="取樣率" value={`${evidence.sample_rate_hz?.toLocaleString() ?? "—"} Hz`} /><Evidence label="Nyquist 上限" value={`${evidence.nyquist_hz?.toLocaleString() ?? "—"} Hz`} /><Evidence label="資料點數" value={evidence.sample_count?.toLocaleString() ?? "—"} /><Evidence label="特徵視窗" value={`${evidence.window_seconds ?? "—"} s`} /><Evidence label="來源檔案" value={evidence.source_filename ?? "—"} /><Evidence label="來源 SHA-256" value={shortHash(evidence.source_sha256)} mono /></div>}
+        {!evidence ? <p className="muted">此事件沒有結構化調查報告。</p> : <div className="evidence-grid"><Evidence label="設備" value={evidence.equipment_id ?? "—"} /><Evidence label="取樣率" value={`${evidence.sample_rate_hz?.toLocaleString() ?? "—"} Hz`} /><Evidence label="Nyquist 上限" value={`${evidence.nyquist_hz?.toLocaleString() ?? "—"} Hz`} /><Evidence label="訊號單位" value={evidence.signal_unit ?? "未指定"} /><Evidence label="資料點數" value={evidence.sample_count?.toLocaleString() ?? "—"} /><Evidence label="特徵視窗" value={`${evidence.window_seconds ?? "—"} s`} /><Evidence label="來源檔案" value={evidence.source_filename ?? "—"} /><Evidence label="來源 SHA-256" value={shortHash(evidence.source_sha256)} mono /></div>}
       </section>
 
       <section className="detail-section"><div className="section-title"><h3>訊號模型結果</h3></div>

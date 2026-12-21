@@ -74,6 +74,7 @@ def run_investigation(
             "source_filename": analysis["source_filename"],
             "source_sha256": analysis["source_sha256"],
             "sample_rate_hz": analysis["sample_rate_hz"],
+            "signal_unit": analysis["signal_unit"],
             "nyquist_hz": analysis["sample_rate_hz"] / 2,
             "sample_count": analysis["sample_count"],
             "window_seconds": analysis["window_seconds"],

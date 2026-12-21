@@ -83,6 +83,7 @@ class Database:
                     source_filename TEXT NOT NULL,
                     source_sha256 TEXT NOT NULL,
                     sample_rate_hz REAL NOT NULL CHECK (sample_rate_hz > 0),
+                    signal_unit TEXT NOT NULL DEFAULT 'unspecified',
                     sample_count INTEGER NOT NULL CHECK (sample_count > 0),
                     window_seconds REAL NOT NULL CHECK (window_seconds > 0),
                     baseline_filename TEXT,
@@ -156,6 +157,7 @@ class Database:
                 "baseline_sha256": "TEXT",
                 "baseline_training_windows": "INTEGER NOT NULL DEFAULT 0",
                 "baseline_calibration_windows": "INTEGER NOT NULL DEFAULT 0",
+                "signal_unit": "TEXT NOT NULL DEFAULT 'unspecified'",
             },
             "incidents": {
                 "knowledge_citations_json": "TEXT NOT NULL DEFAULT '[]'",
@@ -200,10 +202,15 @@ class Database:
             if abs(float(data["sample_rate_hz"]) - expected_rate) / expected_rate > 0.01:
                 raise AnalysisMetadataError("analysis sample rate differs from registered equipment by more than 1%")
             conn.execute(
-                """INSERT INTO analysis_runs VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                """INSERT INTO analysis_runs (
+                       id, equipment_id, source_filename, source_sha256, sample_rate_hz, signal_unit,
+                       sample_count, window_seconds, baseline_filename, baseline_sha256,
+                       baseline_training_windows, baseline_calibration_windows, algorithm_versions_json,
+                       change_points_json, windows_json, created_at
+                   ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     record_id, data["equipment_id"], data["source_filename"], data["source_sha256"].lower(),
-                    data["sample_rate_hz"], data["sample_count"], data["window_seconds"],
+                    data["sample_rate_hz"], data.get("signal_unit", "unspecified"), data["sample_count"], data["window_seconds"],
                     data.get("baseline_filename"), data.get("baseline_sha256"),
                     data.get("baseline_training_windows", 0), data.get("baseline_calibration_windows", 0),
                     self._json(data["algorithm_versions"]), self._json(data["change_points_window_index"]),

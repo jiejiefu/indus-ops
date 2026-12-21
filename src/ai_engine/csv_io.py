@@ -19,6 +19,7 @@ class VibrationSeries:
     signal: np.ndarray
     sample_rate_hz: float
     signal_column: str
+    signal_unit: str
     time_column: str | None
 
 
@@ -29,6 +30,7 @@ def load_signal_csv(
     time_column: str | None = None,
     jitter_tolerance: float = 1e-4,
     sample_rate_tolerance: float = 0.01,
+    signal_unit: str = "unspecified",
 ) -> VibrationSeries:
     """載入近似等間隔 CSV；時間戳抖動和標稱取樣率使用不同容差。
 
@@ -37,6 +39,9 @@ def load_signal_csv(
     this function does not resample uneven signals.
     """
     csv_path = Path(path)
+    signal_unit = signal_unit.strip()
+    if not signal_unit or len(signal_unit) > 64:
+        raise ValueError("signal_unit 必須是 1 到 64 個字元 / signal_unit must contain 1 to 64 characters")
     if sample_rate_hz is not None and (not np.isfinite(sample_rate_hz) or sample_rate_hz <= 0):
         raise ValueError("sample_rate_hz 必須是有限正數 / sample_rate_hz must be finite and positive")
     try:
@@ -88,4 +93,4 @@ def load_signal_csv(
         rate = inferred_rate
         time_s = time_s - time_s[0]
 
-    return VibrationSeries(time_s=time_s, signal=signal, sample_rate_hz=rate, signal_column=signal_column, time_column=time_column)
+    return VibrationSeries(time_s=time_s, signal=signal, sample_rate_hz=rate, signal_column=signal_column, signal_unit=signal_unit, time_column=time_column)

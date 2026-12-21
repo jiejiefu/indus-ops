@@ -173,6 +173,9 @@ def main() -> None:
         if frame.empty:
             raise ValueError("analysis CSV is empty")
         source_digest = sha256_file(args.source_csv)
+        signal_unit = str(summary.get("signal_unit", "unspecified")).strip()
+        if not signal_unit or len(signal_unit) > 64:
+            raise ValueError("analysis summary has an invalid signal unit")
         expected_source_digest = summary.get("source_sha256") or summary.get("signal_sha256")
         if not expected_source_digest:
             raise ValueError("analysis summary has no source SHA-256; regenerate it with the current analyzer")
@@ -231,6 +234,7 @@ def main() -> None:
                 "source_filename": args.source_csv.name,
                 "source_sha256": source_digest,
                 "sample_rate_hz": float(summary["sample_rate_hz"]),
+                "signal_unit": signal_unit,
                 "sample_count": int(summary["sample_count"]),
                 "window_seconds": float(summary["window_seconds"]),
                 "baseline_filename": summary.get("baseline_filename"),

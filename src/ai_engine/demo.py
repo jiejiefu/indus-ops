@@ -118,6 +118,7 @@ def main() -> None:
         "condition": scenario.condition,
         "seed": args.seed,
         "sample_rate_hz": scenario.sample_rate_hz,
+        "signal_unit": "non-dimensional",
         "nyquist_hz": scenario.sample_rate_hz / 2,
         "sample_count": int(signal.size),
         "duration_s": float(signal.size / scenario.sample_rate_hz),

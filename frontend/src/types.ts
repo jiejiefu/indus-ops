@@ -33,6 +33,7 @@ export type InvestigationReport = {
     equipment_id?: string;
     source_filename?: string;
     sample_rate_hz?: number;
+    signal_unit?: string;
     nyquist_hz?: number;
     sample_count?: number;
     window_seconds?: number;

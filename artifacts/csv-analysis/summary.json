@@ -1,6 +1,7 @@
 {
   "source": "artifacts/demo/signal.csv",
   "source_sha256": "064a9340369deb57f8cb0144af9fa47e800df09527f36ab70f64cfed84d7d91c",
+  "signal_unit": "non-dimensional",
   "analysis_sha256": "7873e80d7324b22e9fd3c6638ca994ce9f6169b6d896b5748549aadce3903273",
   "signal_column": "signal",
   "time_column": "time_s",

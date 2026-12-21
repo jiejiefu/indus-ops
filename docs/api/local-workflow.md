@@ -34,7 +34,7 @@ The frontend checks API health first. It loads API incidents and documents when 
 ## Workflow | 操作流程
 
 1. `POST /v1/equipment` registers an equipment identifier and expected sample rate.
-2. `POST /v1/analysis-runs` records the source file name and digest, sampling metadata, algorithm versions, change-point indexes, and window-level features/scores/alerts. The API checks that the registered equipment rate agrees within 1%.
+2. `POST /v1/analysis-runs` records the source file name and digest, sampling metadata, signal-unit label, algorithm versions, change-point indexes, and window-level features/scores/alerts. The API checks that the registered equipment rate agrees within 1%.
 3. Index reference documents with `POST /v1/knowledge/documents`, then search them with `POST /v1/knowledge/search`.
 4. `POST /v1/investigations` loads one analysis run, searches Knowledge, assembles a structured evidence report, and creates an open incident. The report does not determine root cause. For lower-level control, `POST /v1/incidents` can instead accept up to 20 `knowledge_chunk_ids`; their exact excerpts and source metadata are snapshotted into the incident.
 5. `POST /v1/incidents/{id}/reviews` records `confirmed`, `false_positive`, or `needs_more_data`, plus reviewer and note. The incident moves to `reviewed`; a second review returns conflict instead of silently overwriting history.
@@ -72,6 +72,10 @@ The registered analysis includes the normal baseline file name and SHA-256 when 
 含時間欄的訊號 CSV 會依時間推定取樣率；自動辨識的數值時間欄（`time_s`、`time`、`timestamp_s`）單位必須是秒，也接受可解析的 datetime 字串。未提供時間欄時，使用 `--sample-rate` 指定頻率，否則採用預設 2,000 Hz。非等間隔資料必須先在分析器外重取樣；載入器最多容忍 0.01% 的間隔變化作為時間戳精度誤差，不會把容差內的抖動重取樣。若同時指定標稱取樣率，則另外用 1% 容差交叉檢查。
 
 When a signal CSV includes a time column, the analyzer infers the sample rate from it. Automatically detected numeric time columns (`time_s`, `time`, `timestamp_s`) must be in seconds; parseable datetime strings are also accepted. Without a time column, use `--sample-rate` or the 2,000 Hz default. Resample uneven data before analysis; the loader only tolerates up to 0.01% interval variation as timestamp precision noise and does not resample it. A separately supplied nominal rate is cross-checked with a 1% tolerance.
+
+振幅單位請用 `--signal-unit` 明確標示（例如 `m/s^2`、`g` 或 `mm/s`）；未指定時記為 `unspecified`。此欄位只保留使用者提供的標籤，不會換算單位。分析 CSV 若使用正常基線，兩者必須使用相同標籤；標籤一致不代表系統驗證了實際感測器單位。
+
+Set `--signal-unit` to label the signal amplitude (for example, `m/s^2`, `g`, or `mm/s`); it defaults to `unspecified`. The value is metadata only and does not convert measurements. A CSV baseline must use the same label as the source. Matching labels do not validate the sensor's physical unit.
 
 ## Knowledge source indexing and retrieval | 知識來源索引與檢索
 

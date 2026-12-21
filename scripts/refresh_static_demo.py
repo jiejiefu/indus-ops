@@ -55,6 +55,7 @@ def main() -> None:
         "source_filename": "signal.csv",
         "source_sha256": summary["signal_sha256"],
         "sample_rate_hz": summary["sample_rate_hz"],
+        "signal_unit": summary.get("signal_unit", "non-dimensional"),
         "nyquist_hz": summary["nyquist_hz"],
         "sample_count": summary["sample_count"],
         "window_seconds": summary["window_seconds"],

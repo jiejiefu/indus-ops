@@ -3,6 +3,7 @@
   "condition": "bearing_fault",
   "seed": 11,
   "sample_rate_hz": 2000,
+  "signal_unit": "non-dimensional",
   "nyquist_hz": 1000.0,
   "sample_count": 60000,
   "duration_s": 30.0,

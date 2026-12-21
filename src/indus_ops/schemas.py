@@ -55,10 +55,13 @@ class WindowEvidence(BaseModel):
 class AnalysisRunCreate(BaseModel):
     """登錄一次已完成的訊號分析摘要與視窗證據。 / Register a completed analysis and window evidence."""
 
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     equipment_id: str = Field(min_length=1, max_length=100)
     source_filename: str = Field(min_length=1, max_length=255)
     source_sha256: str = Field(pattern=r"^[a-fA-F0-9]{64}$")
     sample_rate_hz: float = Field(gt=0, le=100_000)
+    signal_unit: str = Field(default="unspecified", min_length=1, max_length=64)
     sample_count: int = Field(gt=0)
     window_seconds: float = Field(gt=0)
     baseline_filename: str | None = Field(default=None, max_length=255)

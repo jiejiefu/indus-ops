@@ -40,23 +40,27 @@ def main() -> None:
     parser.add_argument("--signal-column", help="訊號欄名稱；預設自動偵測 / Signal column; auto-detect by default")
     parser.add_argument("--time-column", help="時間欄名稱；省略時使用取樣率 / Time column; omit to use sample rate")
     parser.add_argument("--sample-rate", type=float, help="取樣率 Hz；有時間欄時用於交叉檢查 / Sample rate Hz; cross-check when time exists")
+    parser.add_argument("--signal-unit", default="unspecified", help="訊號量綱；不轉換數值，預設 unspecified / Signal unit label; values are not converted")
     parser.add_argument("--window-seconds", type=float, default=1.0, help="特徵視窗秒數 / Feature window in seconds")
     parser.add_argument("--baseline-csv", type=Path, help="正常基線 CSV；提供後才計算異常分數 / Normal baseline CSV; required for anomaly scores")
     parser.add_argument("--baseline-signal-column", help="基線訊號欄；預設自動偵測 / Baseline signal column; auto-detect by default")
     parser.add_argument("--baseline-time-column", help="基線時間欄 / Baseline time column")
+    parser.add_argument("--baseline-signal-unit", help="基線訊號量綱；必須與輸入相同，預設沿用 --signal-unit / Baseline unit; must match input, defaults to --signal-unit")
     parser.add_argument("--skip-deep-learning", action="store_true", help="略過 PyTorch autoencoder / Skip PyTorch autoencoder")
     parser.add_argument("--out-dir", type=Path, default=Path("artifacts/csv-analysis"))
     args = parser.parse_args()
     if args.window_seconds <= 0:
         parser.error("--window-seconds 必須大於 0 / must be positive")
     try:
-        series = load_signal_csv(args.input_csv, args.sample_rate, args.signal_column, args.time_column)
+        series = load_signal_csv(args.input_csv, args.sample_rate, args.signal_column, args.time_column, signal_unit=args.signal_unit)
         features = extract_features(series.signal, series.sample_rate_hz, args.window_seconds)
         values = features[["rms", "peak", "crest_factor", "dominant_frequency_hz", "power_0_100_hz", "power_100_500_hz", "power_500_nyquist_hz"]].to_numpy()
         change_points = detect_change_points(StandardScaler().fit_transform(values), model="rbf", penalty=1.0) if len(values) >= 4 else []
         baseline_values = None
         if args.baseline_csv:
-            baseline_series = load_signal_csv(args.baseline_csv, args.sample_rate, args.baseline_signal_column, args.baseline_time_column)
+            baseline_series = load_signal_csv(args.baseline_csv, args.sample_rate, args.baseline_signal_column, args.baseline_time_column, signal_unit=args.baseline_signal_unit or args.signal_unit)
+            if baseline_series.signal_unit != series.signal_unit:
+                raise ValueError("基線與輸入訊號單位不同；請先轉換成相同單位 / Baseline and source signal units differ; convert them to the same unit first")
             if not np.isclose(baseline_series.sample_rate_hz, series.sample_rate_hz, rtol=0.01):
                 raise ValueError("基線與輸入取樣率不同 / Baseline and input sample rates differ")
             baseline_features = extract_features(baseline_series.signal, baseline_series.sample_rate_hz, args.window_seconds)
@@ -101,6 +105,7 @@ def main() -> None:
     summary = {
         "source": str(args.input_csv),
         "source_sha256": _sha256_file(args.input_csv),
+        "signal_unit": series.signal_unit,
         "analysis_sha256": _sha256_file(analysis_path),
         "signal_column": series.signal_column,
         "time_column": series.time_column,
