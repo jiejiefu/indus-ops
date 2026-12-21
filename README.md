@@ -62,6 +62,6 @@ artifacts/             reproducible synthetic example outputs
 
 ## Scope and roadmap
 
-This is an early local MVP. The investigation API has not yet been exercised end to end. Authentication, multi-user access, semantic retrieval, LLM orchestration, ONNX deployment, and field-data validation remain future work. TimesFM is documented as a possible evaluation candidate but is not a dependency.
+This is an early local MVP. The HTTP workflow has been exercised end to end with synthetic data and temporary SQLite, including evidence registration, knowledge retrieval, incident creation, and engineer review. Authentication, multi-user access, semantic retrieval, LLM orchestration, ONNX deployment, and field-data validation remain future work. TimesFM is documented as a possible evaluation candidate but is not a dependency.
 
 Use generated or clearly licensed public data only. Do not add private employer code, machine records, manuals, or architecture. See [LICENSE](LICENSE).

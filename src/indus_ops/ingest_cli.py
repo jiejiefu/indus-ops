@@ -54,6 +54,15 @@ def build_windows(frame: pd.DataFrame) -> list[dict]:
     """
     excluded = {"start_sample", "end_sample", "start_s", "end_s", "change_point", "synthetic_anomaly_label"}
     feature_columns = [column for column in frame.columns if column not in excluded and not column.endswith(("_score", "_alert", "_threshold_p95"))]
+    # Demo CSV 與單次 CSV 分析都提供 score + P95 threshold；後者有 *_alert
+    # 欄位，前者沒有，因此在註冊時由相同門檻補回告警旗標。
+    # Both analysis formats provide scores and P95 thresholds. The CSV analyzer
+    # also writes *_alert columns; the seeded demo does not, so derive them here.
+    model_names = {
+        name.removesuffix("_score")
+        for name in frame.columns
+        if name.endswith("_score") and f"{name.removesuffix('_score')}_threshold_p95" in frame.columns
+    }
     windows = []
     for index, row in enumerate(frame.to_dict(orient="records")):
         windows.append(
@@ -66,7 +75,10 @@ def build_windows(frame: pd.DataFrame) -> list[dict]:
                 "features": {name: float(row[name]) for name in feature_columns},
                 "anomaly_scores": {name.removesuffix("_score"): float(row[name]) for name in frame.columns if name.endswith("_score")},
                 "thresholds": {name.removesuffix("_threshold_p95"): float(row[name]) for name in frame.columns if name.endswith("_threshold_p95")},
-                "alerts": {name.removesuffix("_alert"): bool(row[name]) for name in frame.columns if name.endswith("_alert")},
+                "alerts": (
+                    {name.removesuffix("_alert"): bool(row[name]) for name in frame.columns if name.endswith("_alert")}
+                    or {name: float(row[f"{name}_score"]) > float(row[f"{name}_threshold_p95"]) for name in model_names}
+                ),
             }
         )
     return windows
@@ -146,10 +158,10 @@ def main() -> None:
                 "window_seconds": float(summary["window_seconds"]),
                 "baseline_filename": summary.get("baseline_filename"),
                 "baseline_sha256": summary.get("baseline_sha256"),
-                "baseline_training_windows": int(summary.get("baseline_training_windows", 0)),
-                "baseline_calibration_windows": int(summary.get("baseline_calibration_windows", 0)),
+                "baseline_training_windows": int(summary.get("baseline_training_windows", summary.get("baseline", {}).get("training_windows", 0))),
+                "baseline_calibration_windows": int(summary.get("baseline_calibration_windows", summary.get("baseline", {}).get("calibration_windows", 0))),
                 "algorithm_versions": algorithm_versions,
-                "change_points_window_index": summary.get("change_points_window_index", []),
+                "change_points_window_index": summary.get("change_points_window_index", summary.get("change_point_window_indexes", [])),
                 "windows": build_windows(frame),
             },
         )

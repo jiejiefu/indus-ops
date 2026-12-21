@@ -238,7 +238,9 @@ class Database:
                 ).fetchone()
                 if row is None:
                     raise MissingRecordError(f"knowledge chunk not found: {chunk_id}")
-                citations.append(dict(row))
+                citation = dict(row)
+                citation["excerpt"] = citation.pop("content")
+                citations.append(citation)
             conn.execute(
                 "INSERT INTO incidents VALUES (?, ?, ?, ?, ?, 'open', ?, NULL, ?, ?)",
                 (
