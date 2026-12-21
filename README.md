@@ -49,6 +49,16 @@ Set `VITE_API_BASE_URL` to use a reachable API. Without one, the interface falls
 
 After regenerating the PHM demo, refresh the checked-in showcase snapshot with `python scripts/refresh_static_demo.py`.
 
+## Regression checks
+
+Run the standard-library regression suite without installing a test framework:
+
+```bash
+PYTHONPATH=src python -m unittest discover -s tests -v
+```
+
+執行標準庫回歸檢查不需要安裝測試框架；目前涵蓋訊號時間戳、分析證據驗證與 SQLite schema 遷移。
+
 ## Project structure
 
 ```text
