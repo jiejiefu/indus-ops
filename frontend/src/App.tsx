@@ -81,6 +81,8 @@ function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (themeColor) themeColor.content = theme === "dark" ? "#1c201c" : "#f2f0e9";
     try {
       localStorage.setItem("indus-ops-theme", theme);
     } catch {
