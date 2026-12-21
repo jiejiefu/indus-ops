@@ -121,6 +121,13 @@ def main() -> None:
         frame = pd.read_csv(args.analysis_csv)
         if frame.empty:
             raise ValueError("analysis CSV is empty")
+        source_digest = sha256_file(args.source_csv)
+        expected_source_digest = summary.get("source_sha256") or summary.get("signal_sha256")
+        if not expected_source_digest:
+            raise ValueError("analysis summary has no source SHA-256; regenerate it with the current analyzer")
+        if source_digest.lower() != str(expected_source_digest).lower():
+            raise ValueError("source CSV SHA-256 does not match the analysis summary")
+        change_points = summary.get("change_points_window_index", summary.get("change_point_window_indexes", []))
         equipment = request_json(args.api_url, "/v1/equipment")
         if not isinstance(equipment, list):
             raise ValueError("unexpected equipment response")
@@ -152,7 +159,7 @@ def main() -> None:
             {
                 "equipment_id": args.equipment_id,
                 "source_filename": args.source_csv.name,
-                "source_sha256": sha256_file(args.source_csv),
+                "source_sha256": source_digest,
                 "sample_rate_hz": float(summary["sample_rate_hz"]),
                 "sample_count": int(summary["sample_count"]),
                 "window_seconds": float(summary["window_seconds"]),
@@ -161,7 +168,7 @@ def main() -> None:
                 "baseline_training_windows": int(summary.get("baseline_training_windows", summary.get("baseline", {}).get("training_windows", 0))),
                 "baseline_calibration_windows": int(summary.get("baseline_calibration_windows", summary.get("baseline", {}).get("calibration_windows", 0))),
                 "algorithm_versions": algorithm_versions,
-                "change_points_window_index": summary.get("change_points_window_index", summary.get("change_point_window_indexes", [])),
+                "change_points_window_index": change_points,
                 "windows": build_windows(frame),
             },
         )
@@ -170,7 +177,7 @@ def main() -> None:
         result = {"equipment_id": args.equipment_id, "analysis_run": analysis}
         if args.create_incident:
             incident_summary = (
-                f"Analysis of {args.source_csv.name}: {len(summary.get('change_points_window_index', []))} change points; "
+                f"Analysis of {args.source_csv.name}: {len(change_points)} change points; "
                 f"score alerts are recorded in linked analysis evidence."
             )
             result["incident"] = request_json(

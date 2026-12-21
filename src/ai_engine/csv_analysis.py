@@ -25,7 +25,7 @@ from .features import extract_features
 
 
 def _sha256_file(path: Path) -> str:
-    """串流計算基線檔雜湊，供後續追溯使用。 / Hash a baseline file incrementally for provenance."""
+    """串流計算來源或基線檔雜湊，供後續追溯使用。 / Hash source or baseline files incrementally for provenance."""
     digest = hashlib.sha256()
     with path.open("rb") as source:
         for block in iter(lambda: source.read(1024 * 1024), b""):
@@ -99,6 +99,7 @@ def main() -> None:
     features.to_csv(args.out_dir / "analysis.csv", index=False)
     summary = {
         "source": str(args.input_csv),
+        "source_sha256": _sha256_file(args.input_csv),
         "signal_column": series.signal_column,
         "time_column": series.time_column,
         "sample_rate_hz": series.sample_rate_hz,
