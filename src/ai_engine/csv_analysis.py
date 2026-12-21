@@ -96,10 +96,12 @@ def main() -> None:
     for cp in change_points:
         features.loc[cp, "change_point"] = True
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    features.to_csv(args.out_dir / "analysis.csv", index=False)
+    analysis_path = args.out_dir / "analysis.csv"
+    features.to_csv(analysis_path, index=False)
     summary = {
         "source": str(args.input_csv),
         "source_sha256": _sha256_file(args.input_csv),
+        "analysis_sha256": _sha256_file(analysis_path),
         "signal_column": series.signal_column,
         "time_column": series.time_column,
         "sample_rate_hz": series.sample_rate_hz,

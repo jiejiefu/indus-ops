@@ -128,6 +128,12 @@ def main() -> None:
             raise ValueError("analysis summary has no source SHA-256; regenerate it with the current analyzer")
         if source_digest.lower() != str(expected_source_digest).lower():
             raise ValueError("source CSV SHA-256 does not match the analysis summary")
+        expected_analysis_digest = summary.get("analysis_sha256")
+        if not expected_analysis_digest:
+            raise ValueError("analysis summary has no analysis CSV SHA-256; regenerate it with the current analyzer")
+        analysis_digest = sha256_file(args.analysis_csv)
+        if analysis_digest.lower() != str(expected_analysis_digest).lower():
+            raise ValueError("analysis CSV SHA-256 does not match the analysis summary")
         baseline_filename = summary.get("baseline_filename")
         expected_baseline_digest = summary.get("baseline_sha256")
         if bool(baseline_filename) != bool(expected_baseline_digest):

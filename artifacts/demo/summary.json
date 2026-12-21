@@ -11,6 +11,7 @@
   "activity_cycle_s": 18.0,
   "standby_fraction": 0.18,
   "signal_sha256": "064a9340369deb57f8cb0144af9fa47e800df09527f36ab70f64cfed84d7d91c",
+  "analysis_sha256": "97b48ea3995de53a8f9f157eb40bc4b1cbfd7c20b7778fa664da199c258c45c6",
   "baseline": {
     "method": "seeded held-out healthy operating cycles",
     "training_seeds": [

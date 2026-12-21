@@ -98,8 +98,9 @@ def main() -> None:
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     signal_path = args.out_dir / "signal.csv"
+    analysis_path = args.out_dir / "analysis.csv"
     pd.DataFrame({"time_s": time_s, "signal": signal, "synthetic_anomaly_label": labels}).to_csv(signal_path, index=False)
-    output.to_csv(args.out_dir / "analysis.csv", index=False)
+    output.to_csv(analysis_path, index=False)
 
     # 保存快照所需的完整來源與偵測摘要，避免前端展示手抄分數。
     # Persist provenance and detections so the static showcase never hand-copies scores.
@@ -125,6 +126,7 @@ def main() -> None:
         "activity_cycle_s": scenario.activity_cycle_s,
         "standby_fraction": scenario.standby_fraction,
         "signal_sha256": hashlib.sha256(signal_path.read_bytes()).hexdigest(),
+        "analysis_sha256": hashlib.sha256(analysis_path.read_bytes()).hexdigest(),
         "baseline": {
             "method": "seeded held-out healthy operating cycles",
             "training_seeds": list(train_seeds),
