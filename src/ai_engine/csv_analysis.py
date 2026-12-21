@@ -132,12 +132,14 @@ def main() -> None:
     ax_rms.legend()
     if score_values:
         for name, scores in score_values.items():
-            ax_scores.plot(centers, scores, marker="o", markersize=3, label=name)
-            ax_scores.axhline(thresholds[name], linestyle="--", alpha=0.45)
+            # 各模型分數尺度不同，圖上顯示相對各自門檻的偏差；原始分數仍保留在 CSV。
+            # Center each score at its own threshold; raw values remain in the CSV.
+            ax_scores.plot(centers, scores - thresholds[name], marker="o", markersize=3, label=name)
+        ax_scores.axhline(0.0, color="#54616c", linestyle=":", linewidth=1.2, label="held-out P95 threshold")
         ax_scores.legend(ncol=2)
     else:
         ax_scores.text(0.5, 0.5, "Provide --baseline-csv to calculate anomaly scores", ha="center", va="center", transform=ax_scores.transAxes)
-    ax_scores.set_ylabel("Anomaly score")
+    ax_scores.set_ylabel("Score − P95 threshold")
     ax_scores.set_xlabel("Time (s)")
     fig.savefig(args.out_dir / "analysis.png", dpi=150)
     plt.close(fig)

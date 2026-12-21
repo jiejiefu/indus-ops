@@ -2,34 +2,35 @@
   "source": "artifacts/demo/signal.csv",
   "signal_column": "signal",
   "time_column": "time_s",
-  "sample_rate_hz": 2000.0000000002203,
-  "nyquist_hz": 1000.0000000001102,
-  "sample_count": 20000,
-  "duration_s": 9.999999999998899,
+  "sample_rate_hz": 2000.0000000011084,
+  "nyquist_hz": 1000.0000000005542,
+  "sample_count": 60000,
+  "duration_s": 29.999999999983373,
   "window_seconds": 1.0,
   "change_points_window_index": [
-    5
+    15,
+    20
   ],
   "anomaly_scores": {
     "isolation_forest": {
-      "threshold_p95": 0.6191346108769954,
-      "flagged_windows": 5
+      "threshold_p95": 0.5751646564992163,
+      "flagged_windows": 4
     },
     "one_class_svm": {
-      "threshold_p95": -0.1707457355933637,
-      "flagged_windows": 8
-    },
-    "lof": {
-      "threshold_p95": 1.2837217033800101,
+      "threshold_p95": -0.38176750710175245,
       "flagged_windows": 7
     },
+    "lof": {
+      "threshold_p95": 1.4885781232203494,
+      "flagged_windows": 8
+    },
     "dense_autoencoder": {
-      "threshold_p95": 2.429396152496338,
-      "flagged_windows": 6
+      "threshold_p95": 2.6061012744903564,
+      "flagged_windows": 3
     }
   },
   "baseline_filename": "healthy-baseline.csv",
-  "baseline_sha256": "6a69b710dbd6797e82763edd07659ca5a8016a59b8f91d9114c283c74a86a48c",
-  "baseline_training_windows": 42,
-  "baseline_calibration_windows": 18
+  "baseline_sha256": "42cb798905d2e0c2ad880643b45e5f43e11aa760fa2a24650f11e98cd749c57f",
+  "baseline_training_windows": 84,
+  "baseline_calibration_windows": 36
 }

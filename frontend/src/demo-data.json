@@ -1,16 +1,16 @@
 {
   "mode": "static_synthetic_snapshot",
-  "generated_at": "2026-12-21T15:50:00Z",
-  "notice": "此為由合成訊號與公開於本 repo 的示意文件組成之靜態展示資料；不是 API 執行結果或真實設備診斷。",
+  "generated_at": "2026-12-21T10:07:19Z",
+  "notice": "此為由本 repo 可重現合成訊號與示意文件生成的靜態快照；不是 API 執行結果或真實設備診斷。",
   "incidents": [
     {
       "id": "demo-static-bearing-001",
       "analysis_run_id": "demo-static-analysis-001",
       "title": "合成軸承訊號調查",
-      "summary": "10 秒合成振動訊號於約 5 秒處出現變點；四種模型在故障段皆有告警。One-Class SVM、LOF 與自編碼器亦在部分前段視窗報警，需工程師判讀。",
+      "summary": "30 秒合成軸承訊號，含變動轉速、負載與運轉/待機週期。標記 14 個故障視窗；PELT 找到 2 個候選變點。",
       "created_by": "static demo snapshot",
       "status": "open",
-      "created_at": "2026-12-21T15:50:00Z",
+      "created_at": "2026-12-21T10:07:19Z",
       "reviewed_at": null,
       "knowledge_citations": [
         {
@@ -30,37 +30,102 @@
       "investigation_report": {
         "schema_version": "1.0",
         "workflow": "static_demo_snapshot_v1",
-        "generated_at": "2026-12-21T15:50:00Z",
+        "generated_at": "2026-12-21T10:07:19Z",
         "review_required": true,
         "root_cause_status": "not_determined",
         "analysis_evidence": {
           "analysis_run_id": "demo-static-analysis-001",
           "equipment_id": "DEMO-PUMP-001",
           "source_filename": "signal.csv",
-          "source_sha256": "b1feab681f1e5be092f932f9fd72490a32c8ea9cf8318dba0e479b60f618d9a9",
+          "source_sha256": "064a9340369deb57f8cb0144af9fa47e800df09527f36ab70f64cfed84d7d91c",
           "sample_rate_hz": 2000,
-          "nyquist_hz": 1000,
-          "sample_count": 20000,
-          "window_seconds": 1,
-          "baseline_filename": "healthy-baseline.csv",
-          "baseline_sha256": "6a69b710dbd6797e82763edd07659ca5a8016a59b8f91d9114c283c74a86a48c",
-          "baseline_training_windows": 42,
-          "baseline_calibration_windows": 18,
+          "nyquist_hz": 1000.0,
+          "sample_count": 60000,
+          "window_seconds": 1.0,
+          "baseline_filename": "seeded healthy operating cycles",
+          "baseline_training_windows": 240,
+          "baseline_calibration_windows": 120,
           "algorithm_versions": {
             "change_point": "ruptures.Pelt",
             "isolation_forest": "scikit-learn baseline",
             "one_class_svm": "scikit-learn baseline",
             "lof": "scikit-learn baseline",
             "dense_autoencoder": "PyTorch baseline"
-          }
+          },
+          "activity_cycle_s": 18.0,
+          "standby_fraction": 0.18
         },
         "signal_findings": {
-          "change_point_window_indexes": [5],
+          "change_point_window_indexes": [
+            15,
+            20
+          ],
+          "labeled_fault_window_indexes": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29
+          ],
           "model_alerts": {
-            "isolation_forest": { "window_indexes": [5, 6, 7, 8, 9], "thresholds": [0.6191346108769954] },
-            "one_class_svm": { "window_indexes": [0, 2, 3, 5, 6, 7, 8, 9], "thresholds": [-0.1707457355933637] },
-            "lof": { "window_indexes": [0, 2, 5, 6, 7, 8, 9], "thresholds": [1.2837217033800101] },
-            "dense_autoencoder": { "window_indexes": [2, 5, 6, 7, 8, 9], "thresholds": [2.429396152496338] }
+            "isolation_forest": {
+              "window_indexes": [
+                19,
+                24,
+                25,
+                26,
+                27,
+                28
+              ],
+              "thresholds": [
+                0.5698523129761239
+              ]
+            },
+            "one_class_svm": {
+              "window_indexes": [
+                19,
+                24,
+                26,
+                27,
+                28
+              ],
+              "thresholds": [
+                -0.9433239212352603
+              ]
+            },
+            "lof": {
+              "window_indexes": [
+                7,
+                19,
+                20,
+                21,
+                24,
+                26,
+                27,
+                28
+              ],
+              "thresholds": [
+                1.4093969139337696
+              ]
+            },
+            "dense_autoencoder": {
+              "window_indexes": [
+                27,
+                28
+              ],
+              "thresholds": [
+                3.4670262336730957
+              ]
+            }
           }
         },
         "knowledge_results": [
@@ -79,16 +144,40 @@
           }
         ],
         "limitations": [
-          "這是靜態合成 demo snapshot，不是 API 執行結果。",
-          "部分模型在故障前視窗也有告警；目前分數與門檻尚未以實際機台資料驗證。",
+          "這是本 repo 合成器輸出的靜態快照，不是 API 執行結果。",
+          "訊號含轉速/負載漂移、運轉/待機切換、背景干擾與弱化的軸承脈衝；模型有漏報，部分模型也有正常視窗誤報。",
+          "PELT 變點可能由操作模式切換引起，不能直接視為故障邊界。",
+          "合成資料只用來檢視流程與模型差異，不代表實際設備診斷或經驗證的模型效能。",
           "模型告警不等於根因確認，維護處置需要合格工程師審核。"
         ]
-      }
+      },
+      "model_recap": "Isolation Forest 6/14 fault windows, 0 normal-window flags; One-Class SVM 5/14 fault windows, 0 normal-window flags; LOF 7/14 fault windows, 1 normal-window flags; Dense AE 2/14 fault windows, 0 normal-window flags"
     }
   ],
   "documents": [
-    { "id": "demo-bearing-source", "title": "Bearing Condition Inspection", "source_name": "bearing-inspection.md", "revision": "1.0", "chunk_count": 2, "source_sha256": "f30a25dd32ee5239d82f2461606a38a8de2df3ca22914f71565cd9fea3f30170" },
-    { "id": "demo-alignment-source", "title": "Shaft Alignment Investigation Notes", "source_name": "alignment-check.md", "revision": "1.0", "chunk_count": 2, "source_sha256": "a49b6344e54de03db3e7c9e1d64d4f511b9adc125af731c83bc62450d4b9c782" },
-    { "id": "demo-looseness-source", "title": "Mechanical Looseness Investigation Notes", "source_name": "looseness-check.md", "revision": "1.0", "chunk_count": 2, "source_sha256": "73da6cdf449be88530e8584680f2e5a532e8482b9e289ea7a4ed9f4262f80b9f" }
+    {
+      "id": "demo-bearing-source",
+      "title": "Bearing Condition Inspection",
+      "source_name": "bearing-inspection.md",
+      "revision": "1.0",
+      "chunk_count": 2,
+      "source_sha256": "f30a25dd32ee5239d82f2461606a38a8de2df3ca22914f71565cd9fea3f30170"
+    },
+    {
+      "id": "demo-alignment-source",
+      "title": "Shaft Alignment Investigation Notes",
+      "source_name": "alignment-check.md",
+      "revision": "1.0",
+      "chunk_count": 2,
+      "source_sha256": "a49b6344e54de03db3e7c9e1d64d4f511b9adc125af731c83bc62450d4b9c782"
+    },
+    {
+      "id": "demo-looseness-source",
+      "title": "Mechanical Looseness Investigation Notes",
+      "source_name": "looseness-check.md",
+      "revision": "1.0",
+      "chunk_count": 2,
+      "source_sha256": "73da6cdf449be88530e8584680f2e5a532e8482b9e289ea7a4ed9f4262f80b9f"
+    }
   ]
 }
