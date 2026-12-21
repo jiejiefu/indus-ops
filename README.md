@@ -25,7 +25,7 @@ PYTHONPATH=src python -m ai_engine.demo \
 
 The command writes the waveform, window analysis, and plot to the output directory. The plot shows each model's score relative to its held-out P95 threshold because raw score scales differ. Skip the optional neural model with `--skip-deep-learning`.
 
-The bearing example is intentionally ambiguous: the fault emerges gradually among changing operating states, and a healthy transient can resemble an isolated fault impulse. Results are a synthetic model-behavior example, not a field benchmark.
+The bearing example is intentionally ambiguous: the fault emerges gradually among changing operating states, and a healthy transient can resemble an isolated fault impulse. The summary includes per-window precision, recall, F1, and specificity for this one seeded synthetic case; it is not a field benchmark or a generalization claim.
 
 To analyze a CSV, optionally provide a separate normal baseline:
 

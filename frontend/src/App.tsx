@@ -213,7 +213,7 @@ function App() {
                   {incidents.length === 0 ? <EmptyState title="目前沒有事件" text="完成一次訊號分析後，調查紀錄會列在這裡。" /> : (
                     <>
                       <IncidentRow incident={incidents[0]} summary={connection === "demo" ? "30 秒合成軸承訊號，含變動轉速、負載與運轉／待機週期。" : undefined} onClick={() => selectIncident(incidents[0].id)} />
-                      {connection === "demo" && <p className="model-recap">模型留出集：{(incidents[0] as Incident & { model_recap?: string }).model_recap}</p>}
+                      {connection === "demo" && <p className="model-recap">合成案例逐窗指標（P/R/F1；門檻由獨立健康校準集估計）：{(incidents[0] as Incident & { model_recap?: string }).model_recap}</p>}
                       {connection === "demo" && <figure className="signal-preview"><img src={`${import.meta.env.BASE_URL}demo-analysis.png`} alt="合成軸承振動訊號與四種模型相對 P95 門檻的分析圖" /><figcaption>合成軸承案例 · 30 秒 · 2 kHz · 模型分數以各自留出門檻為基準</figcaption></figure>}
                       {incidents.length > 1 && <div className="incident-list">{incidents.slice(1, 5).map((incident) => <IncidentRow key={incident.id} incident={incident} onClick={() => selectIncident(incident.id)} />)}</div>}
                     </>

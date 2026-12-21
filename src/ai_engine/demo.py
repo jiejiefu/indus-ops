@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 from sklearn.preprocessing import StandardScaler
 
-from .anomaly import classical_anomaly_scores, model_catalog, train_autoencoder_scores
+from .anomaly import binary_classification_metrics, classical_anomaly_scores, model_catalog, train_autoencoder_scores
 from .change_points import detect_change_points
 from .features import extract_features
 from .signals import SignalScenario, generate_signal, list_scenarios
@@ -110,6 +110,7 @@ def main() -> None:
             "window_indexes": np.flatnonzero(scores > model_thresholds[name]).astype(int).tolist(),
             "flagged_fault_windows": int(np.count_nonzero((scores > model_thresholds[name]) & (window_labels == 1))),
             "flagged_normal_windows": int(np.count_nonzero((scores > model_thresholds[name]) & (window_labels == 0))),
+            "metrics": binary_classification_metrics(window_labels, scores > model_thresholds[name]),
         }
         for name, scores in model_scores.items()
     }
@@ -137,6 +138,12 @@ def main() -> None:
         },
         "change_point_window_indexes": [int(index) for index in change_points],
         "labeled_fault_window_indexes": np.flatnonzero(window_labels).astype(int).tolist(),
+        "evaluation": {
+            "unit": "one-second feature window",
+            "label_definition": "positive when any injected fault sample occurs in the window",
+            "threshold_source": "independent seeded healthy calibration windows",
+            "scope": "single seeded synthetic fault scenario; illustrative, not field-validated",
+        },
         "models": alert_summary,
     }
     (args.out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")

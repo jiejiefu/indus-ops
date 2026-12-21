@@ -14,6 +14,39 @@ from sklearn.svm import OneClassSVM
 ClassicalModel = Literal["isolation_forest", "one_class_svm", "lof"]
 
 
+def binary_classification_metrics(labels: ArrayLike, predictions: ArrayLike) -> dict[str, int | float]:
+    """計算逐窗二元指標，空分母以 0 表示並保留 confusion counts。
+
+    Calculate per-window binary metrics; zero-denominator ratios are 0 and counts remain explicit.
+    """
+    truth = np.asarray(labels)
+    predicted = np.asarray(predictions)
+    if truth.ndim != 1 or predicted.ndim != 1 or truth.shape != predicted.shape or truth.size == 0:
+        raise ValueError("labels and predictions must be non-empty 1-D arrays of equal length")
+    if not np.isin(truth, (False, True, 0, 1)).all() or not np.isin(predicted, (False, True, 0, 1)).all():
+        raise ValueError("labels and predictions must contain only binary values")
+    truth = truth.astype(bool)
+    predicted = predicted.astype(bool)
+    true_positive = int(np.count_nonzero(truth & predicted))
+    false_positive = int(np.count_nonzero(~truth & predicted))
+    false_negative = int(np.count_nonzero(truth & ~predicted))
+    true_negative = int(np.count_nonzero(~truth & ~predicted))
+    precision = true_positive / (true_positive + false_positive) if true_positive + false_positive else 0.0
+    recall = true_positive / (true_positive + false_negative) if true_positive + false_negative else 0.0
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    specificity = true_negative / (true_negative + false_positive) if true_negative + false_positive else 0.0
+    return {
+        "true_positive": true_positive,
+        "false_positive": false_positive,
+        "false_negative": false_negative,
+        "true_negative": true_negative,
+        "precision": precision,
+        "recall": recall,
+        "f1": f1,
+        "specificity": specificity,
+    }
+
+
 def classical_anomaly_scores(train: ArrayLike, values: ArrayLike, model: ClassicalModel = "isolation_forest", contamination: float = 0.05) -> np.ndarray:
     """以假設正常的基線訓練，回傳分數愈高代表愈異常。
 

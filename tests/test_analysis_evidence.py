@@ -9,6 +9,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from ai_engine.anomaly import binary_classification_metrics
 from ai_engine.csv_io import load_signal_csv
 from indus_ops.database import AnalysisMetadataError, Database
 from indus_ops.schemas import AnalysisRunCreate
@@ -37,6 +38,27 @@ def analysis_payload(signal_unit: str = "m/s^2") -> dict[str, object]:
             }
         ],
     }
+
+
+class ClassificationMetricTests(unittest.TestCase):
+    """固定 confusion matrix 與零分母行為。 / Pin confusion counts and zero-denominator behavior."""
+
+    def test_metrics_match_binary_confusion_counts(self) -> None:
+        metrics = binary_classification_metrics([1, 1, 0, 0], [1, 0, 1, 0])
+        self.assertEqual(
+            {name: metrics[name] for name in ("true_positive", "false_positive", "false_negative", "true_negative")},
+            {"true_positive": 1, "false_positive": 1, "false_negative": 1, "true_negative": 1},
+        )
+        self.assertEqual(metrics["precision"], 0.5)
+        self.assertEqual(metrics["recall"], 0.5)
+        self.assertEqual(metrics["f1"], 0.5)
+        self.assertEqual(metrics["specificity"], 0.5)
+
+    def test_no_positive_predictions_returns_zero_ratios(self) -> None:
+        metrics = binary_classification_metrics([0, 1], [0, 0])
+        self.assertEqual(metrics["precision"], 0.0)
+        self.assertEqual(metrics["recall"], 0.0)
+        self.assertEqual(metrics["f1"], 0.0)
 
 
 class AnalysisSchemaTests(unittest.TestCase):

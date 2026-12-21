@@ -54,6 +54,12 @@
     28,
     29
   ],
+  "evaluation": {
+    "unit": "one-second feature window",
+    "label_definition": "positive when any injected fault sample occurs in the window",
+    "threshold_source": "independent seeded healthy calibration windows",
+    "scope": "single seeded synthetic fault scenario; illustrative, not field-validated"
+  },
   "models": {
     "isolation_forest": {
       "threshold_p95": 0.5698523129761239,
@@ -66,7 +72,17 @@
         28
       ],
       "flagged_fault_windows": 6,
-      "flagged_normal_windows": 0
+      "flagged_normal_windows": 0,
+      "metrics": {
+        "true_positive": 6,
+        "false_positive": 0,
+        "false_negative": 8,
+        "true_negative": 16,
+        "precision": 1.0,
+        "recall": 0.42857142857142855,
+        "f1": 0.6,
+        "specificity": 1.0
+      }
     },
     "one_class_svm": {
       "threshold_p95": -0.9433239212352603,
@@ -78,7 +94,17 @@
         28
       ],
       "flagged_fault_windows": 5,
-      "flagged_normal_windows": 0
+      "flagged_normal_windows": 0,
+      "metrics": {
+        "true_positive": 5,
+        "false_positive": 0,
+        "false_negative": 9,
+        "true_negative": 16,
+        "precision": 1.0,
+        "recall": 0.35714285714285715,
+        "f1": 0.5263157894736842,
+        "specificity": 1.0
+      }
     },
     "lof": {
       "threshold_p95": 1.4093969139337696,
@@ -93,7 +119,17 @@
         28
       ],
       "flagged_fault_windows": 7,
-      "flagged_normal_windows": 1
+      "flagged_normal_windows": 1,
+      "metrics": {
+        "true_positive": 7,
+        "false_positive": 1,
+        "false_negative": 7,
+        "true_negative": 15,
+        "precision": 0.875,
+        "recall": 0.5,
+        "f1": 0.6363636363636364,
+        "specificity": 0.9375
+      }
     },
     "dense_autoencoder": {
       "threshold_p95": 3.4670262336730957,
@@ -102,7 +138,17 @@
         28
       ],
       "flagged_fault_windows": 2,
-      "flagged_normal_windows": 0
+      "flagged_normal_windows": 0,
+      "metrics": {
+        "true_positive": 2,
+        "false_positive": 0,
+        "false_negative": 12,
+        "true_negative": 16,
+        "precision": 1.0,
+        "recall": 0.14285714285714285,
+        "f1": 0.25,
+        "specificity": 1.0
+      }
     }
   }
 }

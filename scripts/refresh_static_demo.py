@@ -37,7 +37,8 @@ def main() -> None:
     }
     model_recap = "; ".join(
         f"{model_names.get(name, name)} {model['flagged_fault_windows']}/{len(fault_indexes)} fault windows, "
-        f"{model['flagged_normal_windows']} normal-window flags"
+        f"{model['flagged_normal_windows']} normal-window flags, "
+        f"P/R/F1 {model['metrics']['precision']:.2f}/{model['metrics']['recall']:.2f}/{model['metrics']['f1']:.2f}"
         for name, model in alerts.items()
     )
     report["generated_at"] = generated_at
