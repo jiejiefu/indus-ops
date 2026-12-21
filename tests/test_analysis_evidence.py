@@ -126,7 +126,8 @@ class AnalysisDatabaseTests(unittest.TestCase):
     def test_older_database_gets_signal_unit_default(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             database_path = Path(directory) / "older.sqlite3"
-            with sqlite3.connect(database_path) as connection:
+            connection = sqlite3.connect(database_path)
+            try:
                 connection.execute(
                     """CREATE TABLE analysis_runs (
                         id TEXT PRIMARY KEY,
@@ -142,9 +143,15 @@ class AnalysisDatabaseTests(unittest.TestCase):
                         created_at TEXT NOT NULL
                     )"""
                 )
+                connection.commit()
+            finally:
+                connection.close()
             Database(database_path)
-            with sqlite3.connect(database_path) as connection:
+            connection = sqlite3.connect(database_path)
+            try:
                 columns = {row[1]: row[4] for row in connection.execute("PRAGMA table_info(analysis_runs)")}
+            finally:
+                connection.close()
             self.assertEqual(columns["signal_unit"], "'unspecified'")
             self.assertIn("baseline_filename", columns)
 

@@ -59,7 +59,7 @@ Run the standard-library regression suite without installing a test framework:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-執行標準庫回歸檢查不需要安裝測試框架；目前涵蓋訊號時間戳、分析證據驗證與 SQLite schema 遷移。
+執行標準庫回歸檢查不需要安裝測試框架；目前涵蓋訊號時間戳、分析證據驗證、SQLite 遷移，以及 API 調查、引用快照與單次工程師審核流程。
 
 ## Project structure
 
