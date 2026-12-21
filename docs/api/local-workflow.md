@@ -40,9 +40,9 @@ The frontend checks API health first. It loads API incidents and documents when 
 5. `POST /v1/incidents/{id}/reviews` records `confirmed`, `false_positive`, or `needs_more_data`, plus reviewer and note. The incident moves to `reviewed`; a second review returns conflict instead of silently overwriting history.
 6. `GET /v1/incidents/{id}` returns the incident, complete linked analysis evidence, captured knowledge citations, structured investigation report when created through `/v1/investigations`, and review history.
 
-`indus-ops-register` 會把 CSV 分析結果送入 API、計算來源 CSV 雜湊，並先和分析摘要比對；來源不一致或摘要缺少雜湊時會停止，避免把另一份檔案錯綁到分析紀錄。通過後才會將每列映射成視窗證據；設備尚未登錄時也會先建立設備資料。若 CSV 已含告警欄位便直接保存，否則依分數是否超過 P95 門檻計算告警。`--investigate` 會協調 PHM 證據與 Knowledge 搜尋，建立待審事件並保存引用快照。
+`indus-ops-register` 會把 CSV 分析結果送入 API、計算來源 CSV 雜湊，並先和分析摘要比對；來源不一致或摘要缺少雜湊時會停止，避免把另一份檔案錯綁到分析紀錄。若摘要記載明確基線，必須透過 `--baseline-csv` 提供並驗證該檔雜湊。通過後才會將每列映射成視窗證據；設備尚未登錄時也會先建立設備資料。若 CSV 已含告警欄位便直接保存，否則依分數是否超過 P95 門檻計算告警。`--investigate` 會協調 PHM 證據與 Knowledge 搜尋，建立待審事件並保存引用快照。
 
-The `indus-ops-register` command connects CSV analysis output to the API. It hashes the source CSV and compares it with the analysis summary first; it stops if the source differs or the summary has no digest, preventing evidence from being attached to the wrong file. It then maps each row to window evidence and creates the equipment record when absent. It uses stored alert columns when present, or derives alert flags by comparing each score with its P95 threshold. `--investigate` coordinates PHM evidence and Knowledge search, creates an open incident, and snapshots the returned citations.
+The `indus-ops-register` command connects CSV analysis output to the API. It hashes the source CSV and compares it with the analysis summary first; it stops if the source differs or the summary has no digest, preventing evidence from being attached to the wrong file. When the summary names an explicit baseline, pass it with `--baseline-csv`; its digest is checked too. The command then maps each row to window evidence and creates the equipment record when absent. It uses stored alert columns when present, or derives alert flags by comparing each score with its P95 threshold. `--investigate` coordinates PHM evidence and Knowledge search, creates an open incident, and snapshots the returned citations.
 
 建立調查前，先索引 repo 內的合成維護參考文件；Knowledge 資料庫若為空，事件仍會建立，但不會有引用：
 
@@ -60,6 +60,7 @@ indus-ops-register \
   artifacts/csv-analysis-with-baseline/summary.json \
   artifacts/demo/signal.csv \
   --equipment-id DEMO-PUMP-001 --equipment-name "Synthetic pump rig" \
+  --baseline-csv artifacts/demo/healthy-baseline.csv \
   --investigate --query "bearing repeated impact high frequency vibration" \
   --incident-title "Synthetic bearing investigation"
 ```
@@ -69,8 +70,6 @@ indus-ops-register \
 The registered analysis includes the normal baseline file name and SHA-256 when an explicit baseline CSV was used. The seeded demo generates healthy training and calibration windows in memory, so it records their counts without inventing a baseline file hash. Neither the raw signal nor baseline CSV is uploaded. The deterministic investigation report explicitly says the root cause is undetermined and human review is required.
 
 ## Knowledge source indexing and retrieval | 知識來源索引與檢索
-
-Index the synthetic maintenance references supplied in this repository:
 
 The indexing loop above submits each source once. Search returns ranked excerpts with document ID, revision, content hash, chunk number, and character offsets. The baseline uses BM25 lexical retrieval; it does not generate a diagnosis or rewrite the cited text. Duplicate content with the same revision returns HTTP 409 instead of replacing the earlier record.
 

@@ -106,6 +106,7 @@ def main() -> None:
     parser.add_argument("--equipment-name", required=True)
     parser.add_argument("--equipment-type", default="rotating_equipment")
     parser.add_argument("--site", default="local-demo")
+    parser.add_argument("--baseline-csv", type=Path, help="分析摘要使用的正常基線 CSV；會先驗證雜湊 / Normal baseline CSV used by the summary; its digest is verified before registration")
     incident_action = parser.add_mutually_exclusive_group()
     incident_action.add_argument("--create-incident", action="store_true", help="create a basic linked incident")
     incident_action.add_argument("--investigate", action="store_true", help="run PHM + Knowledge evidence workflow")
@@ -127,6 +128,18 @@ def main() -> None:
             raise ValueError("analysis summary has no source SHA-256; regenerate it with the current analyzer")
         if source_digest.lower() != str(expected_source_digest).lower():
             raise ValueError("source CSV SHA-256 does not match the analysis summary")
+        baseline_filename = summary.get("baseline_filename")
+        expected_baseline_digest = summary.get("baseline_sha256")
+        if bool(baseline_filename) != bool(expected_baseline_digest):
+            raise ValueError("analysis summary has incomplete baseline provenance")
+        if expected_baseline_digest:
+            if args.baseline_csv is None:
+                raise ValueError("analysis used a baseline CSV; pass it with --baseline-csv to verify its SHA-256")
+            baseline_digest = sha256_file(args.baseline_csv)
+            if baseline_digest.lower() != str(expected_baseline_digest).lower():
+                raise ValueError("baseline CSV SHA-256 does not match the analysis summary")
+        elif args.baseline_csv is not None:
+            raise ValueError("analysis summary does not identify an explicit baseline CSV")
         change_points = summary.get("change_points_window_index", summary.get("change_point_window_indexes", []))
         equipment = request_json(args.api_url, "/v1/equipment")
         if not isinstance(equipment, list):
