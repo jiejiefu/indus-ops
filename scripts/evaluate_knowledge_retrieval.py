@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from indus_ops.knowledge import search_chunks, split_chunks
+from indus_ops.retrieval import FTS5ChunkIndex, reciprocal_rank_fusion
 
 
 def _load_corpus(knowledge_dir: Path) -> list[dict[str, Any]]:
@@ -53,6 +54,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--knowledge-dir", type=Path, default=Path("data/synthetic/knowledge"))
     parser.add_argument("--queries", type=Path, default=Path("data/synthetic/knowledge/eval_queries.json"))
+    parser.add_argument("--retriever", choices=("bm25", "fts5", "rrf_bm25_fts5"), default="bm25")
     parser.add_argument("--top-k", type=int, default=5)
     parser.add_argument("--output", type=Path, default=Path("artifacts/knowledge-eval/bm25-baseline.json"))
     args = parser.parse_args()
@@ -61,31 +63,44 @@ def main() -> None:
     payload = json.loads(args.queries.read_text(encoding="utf-8"))
     queries = payload["queries"]
 
+    fts_index = FTS5ChunkIndex()
+    fts_index.index_chunks(chunks)
+
     results: list[dict[str, Any]] = []
     by_category: dict[str, list[dict[str, Any]]] = defaultdict(list)
 
-    for item in queries:
-        expected = set(item["expected_sources"])
-        hits = search_chunks(item["query"], chunks, limit=args.top_k, equipment_type="rotating_equipment")
-        rank: int | None = None
-        for index, hit in enumerate(hits, start=1):
-            if hit["source_name"] in expected:
-                rank = index
-                break
-        row = {
-            "id": item["id"],
-            "category": item["category"],
-            "query": item["query"],
-            "expected_sources": sorted(expected),
-            "rank": rank,
-            "returned_sources": [hit["source_name"] for hit in hits],
-        }
-        results.append(row)
-        by_category[item["category"]].append(row)
+    try:
+        for item in queries:
+            expected = set(item["expected_sources"])
+            if args.retriever == "bm25":
+                hits = search_chunks(item["query"], chunks, limit=args.top_k, equipment_type="rotating_equipment")
+            elif args.retriever == "fts5":
+                hits = fts_index.search(item["query"], limit=args.top_k, equipment_type="rotating_equipment")
+            else:
+                bm25_hits = search_chunks(item["query"], chunks, limit=max(args.top_k * 2, 10), equipment_type="rotating_equipment")
+                fts_hits = fts_index.search(item["query"], limit=max(args.top_k * 2, 10), equipment_type="rotating_equipment")
+                hits = reciprocal_rank_fusion([bm25_hits, fts_hits], limit=args.top_k)
+            rank: int | None = None
+            for index, hit in enumerate(hits, start=1):
+                if hit["source_name"] in expected:
+                    rank = index
+                    break
+            row = {
+                "id": item["id"],
+                "category": item["category"],
+                "query": item["query"],
+                "expected_sources": sorted(expected),
+                "rank": rank,
+                "returned_sources": [hit["source_name"] for hit in hits],
+            }
+            results.append(row)
+            by_category[item["category"]].append(row)
+    finally:
+        fts_index.close()
 
     summary = {
         "synthetic_only": True,
-        "retriever": "bm25_lexical_char2gram_v1",
+        "retriever": args.retriever,
         "corpus_document_count": len({chunk["source_name"] for chunk in chunks}),
         "corpus_chunk_count": len(chunks),
         "top_k": args.top_k,

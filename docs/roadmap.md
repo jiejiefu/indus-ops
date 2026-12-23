@@ -50,7 +50,7 @@ This document captures the phased evolution plan for Indus Ops from a local MVP 
 **目標**：在導入 LLM 前，先量化檢索品質並維持可追溯引用契約。
 
 - [x] **建立檢索基準集（Retrieval Eval）**：於 `data/synthetic/knowledge/` 新增 3 份繁中示意維護參考與 [eval_queries.json](../data/synthetic/knowledge/eval_queries.json)（12 題，涵蓋英文、繁中與跨語/改寫查詢），並以 [evaluate_knowledge_retrieval.py](../scripts/evaluate_knowledge_retrieval.py) 建立 BM25 基線（`overall` R@1/3/5 = 0.917、MRR = 0.917；`en_exact` / `zh_exact` = 1.000；`cross_lingual_or_paraphrase` = 0.750，結果存於 [bm25-baseline.json](../artifacts/knowledge-eval/bm25-baseline.json)）。
-- [ ] **索引與混合檢索介面**：評估 SQLite FTS5 或增量索引取代全表載入；將語意檢索（embedding / vector）設計為**選擇性 adapter**，僅在 benchmark 證實能提升召回率或跨語言查詢表現時保留。
+- [x] **索引與混合檢索介面**：新增 [retrieval.py](../src/indus_ops/retrieval.py) 提供標準庫 SQLite FTS5 索引（`FTS5ChunkIndex`）、Reciprocal Rank Fusion（`reciprocal_rank_fusion`）、選擇性 `EmbeddingProvider` Protocol 與 `hybrid_search_chunks`（未注入模型時退回 BM25）。FTS5 與純 Python BM25 在 12 題基準集表現一致（R@1/3/5 = 0.917、MRR = 0.917），但詞彙檢索仍無法命中改寫查詢 `baseplate anchor bolts shaking`，證實需待後續選擇性導入語意嵌入模型。
 - [ ] **受約束調查摘要層（Optional LLM Orchestration）**：在 `src/indus_ops/investigation.py` 既有確定性報告之上加入選擇性摘要；強制每項陳述引用 `chunk_id` 或 `window_index`、禁止重算或捏造數值，且無 LLM 時維持完整 fallback。
 
 **完成條件**：具備可重現的檢索指標報表；摘要層可通過「無引用/越界引用」驗證並支援離線 fallback。
