@@ -79,7 +79,12 @@ This document captures the phased evolution plan for Indus Ops from a local MVP 
 - [x] **跨負載門檻校準與視覺化研究圖表**：完成 [plot_public_dataset_research.py](../scripts/plot_public_dataset_research.py) 與 3 張可重現圖表（`docs/modelops/figures/`），實證 `isolation_forest + median + 5.0×MAD` 將 CWRU 48 kHz 跨負載 specificity 由 **0.838 提升至 0.932**（F1 **0.992**），而 `one_class_svm` / `lof` 仍停留在 **0.500–0.554**。
 - [x] **Hybrid RAG 實測（本機 Ollama `bge-m3`）**：於 12 題雙語檢索基準實測 `BM25 + bge-m3 RRF`，`overall R@3/R@5` 由 **0.917 → 1.000**、`MRR` 由 **0.917 → 0.944**，`cross_lingual_or_paraphrase R@3` 由 **0.750 → 1.000**（[hybrid-bge-m3.json](../artifacts/knowledge-eval/hybrid-bge-m3.json)）；並已接進 `api.py` / `investigation.py`（預設維持離線 BM25，啟用 `use_hybrid` 時不可用自動退回）。
 - [x] **互動式異常視窗時間軸**：於 [App.tsx](../frontend/src/App.tsx) 新增可點擊的視窗時間軸（標記 PELT 變點與模型告警），並修正 `.page-heading h1` 之 `text-wrap: balance`。
-- [ ] **生產化能力（按需啟動）**：API 驗證與授權（Auth / RBAC）、可追溯的多輪審核/重新開啟狀態機、PostgreSQL 遷移路徑與 schema migration 工具。
+- [x] **企業級 6 分頁控制台與 50 份半導體知識庫**：擴充為「總覽 / 事件調查 / 設備清冊 / 維護知識庫 / 模型與基準 / 系統與治理」，並於「模型與基準」補齊 CWRU / NASA IMS / 合成資料說明卡片。
+- [ ] **生產化能力（企業生產級下一階段，按需啟動）**：
+  - Docker Compose 一鍵啟動（FastAPI + Frontend + 可選 Ollama）。
+  - 網頁端即時／批次 CSV 上傳分析頁（拖拉 CSV 直接計算特徵、繪圖並建立事件）。
+  - API 驗證與授權（Auth / RBAC）與可追溯的多輪審核／重新開啟狀態機。
+  - PostgreSQL 遷移路徑、schema migration 工具與 ONNX 推論部署基準。
 
 ---
 

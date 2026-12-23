@@ -13,15 +13,40 @@ const ALL_KNOWLEDGE_DOCS: Array<KnowledgeLibraryDoc & { domain: string }> = [
 const KNOWLEDGE_DOMAINS = ["全部領域", ...Array.from(new Set(ALL_KNOWLEDGE_DOCS.map((d) => d.domain)))];
 import type { Citation, Incident, KnowledgeResult } from "./types";
 
-type Tab = "overview" | "incidents" | "benchmarks" | "knowledge";
+type Tab = "overview" | "incidents" | "assets" | "benchmarks" | "knowledge" | "governance";
 type Connection = "checking" | "online" | "demo";
 type Theme = "light" | "dark";
 
-const tabs: Array<{ id: Tab; label: string }> = [
-  { id: "overview", label: "總覽" },
-  { id: "incidents", label: "事件調查" },
-  { id: "benchmarks", label: "模型與基準" },
-  { id: "knowledge", label: "維護知識庫" },
+const navGroups: Array<{ label: string; items: Array<{ id: Tab; label: string }> }> = [
+  {
+    label: "監控與調查",
+    items: [
+      { id: "overview", label: "總覽" },
+      { id: "incidents", label: "事件調查" },
+    ],
+  },
+  {
+    label: "資產與知識",
+    items: [
+      { id: "assets", label: "設備清冊" },
+      { id: "knowledge", label: "維護知識庫" },
+    ],
+  },
+  {
+    label: "模型與治理",
+    items: [
+      { id: "benchmarks", label: "模型與基準" },
+      { id: "governance", label: "系統與治理" },
+    ],
+  },
+];
+const allTabs = navGroups.flatMap((g) => g.items);
+
+const DEMO_ASSETS = [
+  { id: "DEMO-PUMP-001", name: "軸承故障示意泵浦", domain: "Rotating Equipment", fs: "2,000 Hz", nyquist: "1,000 Hz", featureSet: "core_bp_env", status: "告警待審" },
+  { id: "DRY-PUMP-04", name: "Sub-fab 乾式真空幫浦", domain: "Sub-fab 真空尾氣", fs: "2,000 Hz", nyquist: "1,000 Hz", featureSet: "core_bp_env", status: "告警待審" },
+  { id: "CHILLER-P02", name: "蝕刻機台冷卻水循環幫浦", domain: "Facility 廠務公用", fs: "2,000 Hz", nyquist: "1,000 Hz", featureSet: "core_bp_env", status: "告警待審" },
+  { id: "FFU-BAY3-12", name: "無塵室風扇濾網機組", domain: "Cleanroom FFU", fs: "2,000 Hz", nyquist: "1,000 Hz", featureSet: "extended", status: "已審核" },
 ];
 
 function dateLabel(value: string): string {
@@ -275,11 +300,16 @@ function App() {
           </div>
         </a>
         <nav aria-label="主要導覽">
-          {tabs.map((item) => (
-            <button key={item.id} className={`nav-item ${tab === item.id ? "active" : ""}`} onClick={() => setTab(item.id)}>
-              <span>{item.label}</span>
-              {item.id === "incidents" && openCount > 0 && <b className="nav-count">{openCount}</b>}
-            </button>
+          {navGroups.map((group) => (
+            <div key={group.label} className="nav-group">
+              <div className="nav-group-label">{group.label}</div>
+              {group.items.map((item) => (
+                <button key={item.id} className={`nav-item ${tab === item.id ? "active" : ""}`} onClick={() => setTab(item.id)}>
+                  <span>{item.label}</span>
+                  {item.id === "incidents" && openCount > 0 && <b className="nav-count">{openCount}</b>}
+                </button>
+              ))}
+            </div>
           ))}
         </nav>
         <div className="sidebar-bottom">
@@ -291,7 +321,7 @@ function App() {
 
       <main className="main-area" id="top">
         <header className="topbar">
-          <div className="breadcrumb">{tabs.find((item) => item.id === tab)?.label}</div>
+          <div className="breadcrumb">{allTabs.find((item) => item.id === tab)?.label}</div>
           <div className="topbar-actions">
             <span className={`status-badge ${connection}`} aria-live="polite">
               {connection === "checking" ? "連線檢查中" : connection === "online" ? "本機 API 已連線" : "唯讀展示快照"}
@@ -456,6 +486,30 @@ function App() {
                 </div>
               </section>
 
+              <section className="panel mb-24">
+                <div className="panel-header"><h2>資料集說明（公開基準 vs 合成示意）</h2></div>
+                <div className="dataset-cards">
+                  <article className="dataset-card">
+                    <span className="status-badge online">公開基準 · 人工單點故障</span>
+                    <h3>CWRU Bearing Dataset（Case Western Reserve University）</h3>
+                    <p>美國凱斯西儲大學提供的經典馬達軸承振動基準。我們使用 <strong>48,000 Hz（Normal + DE48）</strong>，透過放電加工（EDM）在內圈/外圈/滾珠植入故障，涵蓋 4 組負載轉速（1797 / 1772 / 1750 / 1730 RPM）。適合驗證<strong>跨負載泛化與門檻漂移</strong>，但不代表早期漸進退化。</p>
+                    <small className="mono">來源：engineering.case.edu/bearingdatacenter · srigas/CWRU_Bearing_NumPy</small>
+                  </article>
+                  <article className="dataset-card">
+                    <span className="status-badge checking">公開基準 · Run-to-Failure</span>
+                    <h3>NASA Ames IMS Bearing Dataset（2nd_test）</h3>
+                    <p>美國 NASA 發布的軸承<strong>全壽命自然退化</strong>資料集，每 10 分鐘記錄 1 秒、<strong>20,480 Hz</strong> 波形，共 984 筆快照（約 6.83 天）直到 Bearing 1 外圈失效。我們同時監控同機台健康對照軸承 Bearing 2，用來評估<strong>早期預警提前量與健康誤報抑制</strong>。</p>
+                    <small className="mono">來源：data.nasa.gov/dataset/ims-bearings</small>
+                  </article>
+                  <article className="dataset-card">
+                    <span className="status-badge neutral">合成示意 · Seed 可重現</span>
+                    <h3>Indus Ops 合成振動資料</h3>
+                    <p>本專案預設 <strong>2,000 Hz（Nyquist 上限 1,000 Hz）</strong> 的無單位示意訊號，含轉速/負載漂移、運轉待機週期與良性暫態干擾。僅供端到端流程展示與 seed 敏感度消融，<strong>不可當作真實機台驗證結果</strong>。</p>
+                    <small className="mono">產生器：src/ai_engine/signals.py</small>
+                  </article>
+                </div>
+              </section>
+
               <div className="bench-grid">
                 <section className="panel">
                   <div className="panel-header"><h2>CWRU 48 kHz 跨負載門檻校準（Leave-One-RPM-Out）</h2></div>
@@ -558,6 +612,76 @@ function App() {
                     </tbody>
                   </table>
                 </div>
+              </section>
+            </>
+          )}
+
+          {tab === "assets" && (
+            <>
+              <section className="page-heading">
+                <div>
+                  <h1>設備清冊與感測規格</h1>
+                  <p>檢視已登錄機台之取樣率、Nyquist 上限、預設特徵集與當前事件狀態（示意清冊）。</p>
+                </div>
+                <span className="status-badge neutral">{DEMO_ASSETS.length} 台展示設備</span>
+              </section>
+              <section className="panel">
+                <div className="panel-header"><h2>設備清單</h2></div>
+                <div className="table-wrap">
+                  <table className="data-table">
+                    <thead><tr><th>設備 ID</th><th>名稱</th><th>領域</th><th>取樣率</th><th>Nyquist 上限</th><th>特徵集</th><th>狀態</th></tr></thead>
+                    <tbody>
+                      {DEMO_ASSETS.map((a) => (
+                        <tr key={a.id}>
+                          <td className="mono"><strong>{a.id}</strong></td>
+                          <td>{a.name}</td>
+                          <td>{a.domain}</td>
+                          <td className="mono">{a.fs}</td>
+                          <td className="mono">{a.nyquist}</td>
+                          <td className="mono">{a.featureSet}</td>
+                          <td><span className={`status-badge ${a.status === "告警待審" ? "open" : "reviewed"}`}>{a.status}</span></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </>
+          )}
+
+          {tab === "governance" && (
+            <>
+              <section className="page-heading">
+                <div>
+                  <h1>系統架構與治理規則</h1>
+                  <p>確保數值可重現、引用可追溯、模型與人工責任邊界清楚。</p>
+                </div>
+              </section>
+              <div className="bench-grid">
+                <section className="panel">
+                  <div className="panel-header"><h2>核心設計原則（ADR 0001–0006）</h2></div>
+                  <ul className="metric-list">
+                    <li><span>數值計算歸屬</span><strong>確定性 Python 負責</strong></li>
+                    <li><span>LLM / Agent 邊界</span><strong>禁止重算或判定根因</strong></li>
+                    <li><span>預設取樣率 / Nyquist</span><strong>2,000 Hz / 1,000 Hz</strong></li>
+                    <li><span>原始波形存放</span><strong>不入 SQLite，僅存 SHA-256</strong></li>
+                    <li><span>審核狀態機</span><strong>單次人工鎖定軌跡</strong></li>
+                  </ul>
+                </section>
+                <section className="panel">
+                  <div className="panel-header"><h2>本機 AI / RAG 元件狀態</h2></div>
+                  <ul className="metric-list">
+                    <li><span>稀疏檢索基線</span><strong>BM25 + SQLite FTS5</strong></li>
+                    <li><span>語意嵌入模型（可選）</span><strong>Ollama bge-m3 (RRF)</strong></li>
+                    <li><span>重排模型（可選）</span><strong>bge-reranker-v2-m3 (自動回退)</strong></li>
+                    <li><span>深度學習模型（可選）</span><strong>PyTorch Dense AE</strong></li>
+                    <li><span>摘要驗證契約</span><strong>summary_contract.py</strong></li>
+                  </ul>
+                </section>
+              </div>
+              <section className="panel mt-24">
+                <div className="panel-header"><h2>後續尚未開發項目（Roadmap）</h2></div>
+                <p className="panel-note">本專案目前為高完整度的本機 MVP 與作品集展示平台；距離企業生產部署仍待補齊：API 驗證與 RBAC 權限控管、多輪審核與重啟狀態機、PostgreSQL 遷移、Docker Compose 一鍵啟動、ONNX 推論部署，以及真實廠務串流接入。</p>
               </section>
             </>
           )}

@@ -68,6 +68,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .mt-12 { margin-top: 12px; }
 .mt-24 { margin-top: 24px; }
+.mb-24 { margin-bottom: 24px; }
 
 .app-shell { display: flex; min-height: 100vh; }
 
@@ -96,7 +97,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 }
 .brand-name { display: block; font-size: 18px; font-weight: 700; line-height: 1.2; }
 .brand-subtitle { display: block; color: var(--sidebar-muted); font-size: 13px; }
-.sidebar nav { display: grid; gap: 6px; margin-top: 32px; }
+.sidebar nav { display: grid; gap: 16px; margin-top: 28px; }
+.nav-group { display: grid; gap: 4px; }
+.nav-group-label { padding: 0 12px 4px; color: var(--sidebar-muted); font-size: 13px; font-weight: 600; opacity: 0.85; }
 .nav-item {
   display: flex;
   align-items: center;
@@ -350,6 +353,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .timeline-caption { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
 
 .bench-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.dataset-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.dataset-card { display: grid; gap: 8px; padding: 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-subtle); align-content: start; }
+.dataset-card h3 { margin: 0; font-size: 16px; }
+.dataset-card p { margin: 0; font-size: 14px; color: var(--ink-soft); line-height: 1.55; }
+.dataset-card small { color: var(--muted); font-size: 13px; word-break: break-all; }
 .table-wrap { overflow-x: auto; }
 .data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .data-table th, .data-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
@@ -384,7 +392,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 
 @media (max-width: 1100px) {
   .kpi-grid, .evidence-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .overview-grid, .incidents-layout, .bench-grid, .citation-grid, .kb-layout { grid-template-columns: 1fr; }
+  .overview-grid, .incidents-layout, .bench-grid, .citation-grid, .kb-layout, .dataset-cards { grid-template-columns: 1fr; }
 }
 
 .hypotheses-grid { display: grid; gap: 12px; }
