@@ -13,14 +13,16 @@ import numpy as np
 from sklearn.preprocessing import StandardScaler
 
 from ai_engine.anomaly import binary_classification_metrics, classical_anomaly_scores, ranking_metrics, train_autoencoder_scores
-from ai_engine.features import ALL_FEATURE_NAMES, CORE_FEATURE_NAMES, extract_features
+from ai_engine.features import ALL_FEATURE_NAMES, BP_ENVELOPE_FEATURE_NAMES, CORE_FEATURE_NAMES, FULL_FEATURE_NAMES, extract_features
 from ai_engine.signals import SignalScenario, generate_signal, list_scenarios
 from ai_engine.change_points import detect_change_points
 
 
 FEATURE_SETS: dict[str, tuple[str, ...]] = {
     "core": CORE_FEATURE_NAMES,
+    "core_bp_env": CORE_FEATURE_NAMES + BP_ENVELOPE_FEATURE_NAMES,
     "extended": ALL_FEATURE_NAMES,
+    "full": FULL_FEATURE_NAMES,
 }
 CLASSICAL_MODELS = ("isolation_forest", "one_class_svm", "lof")
 COUNT_NAMES = ("true_positive", "false_positive", "false_negative", "true_negative")
@@ -63,7 +65,7 @@ def main() -> None:
     parser.add_argument("--start-seed", type=int, default=10)
     parser.add_argument("--duration", type=float, default=30.0)
     parser.add_argument("--condition", choices=list_scenarios(), default="bearing_fault")
-    parser.add_argument("--feature-set", choices=tuple(FEATURE_SETS.keys()), default="core", help="feature subset to evaluate (core or extended)")
+    parser.add_argument("--feature-set", choices=tuple(FEATURE_SETS.keys()), default="core", help="feature subset to evaluate (core, core_bp_env, extended, or full)")
     parser.add_argument("--skip-deep-learning", action="store_true", help="omit the optional PyTorch dense autoencoder")
     parser.add_argument("--output", type=Path, default=Path("artifacts/model-evaluation/synthetic-multiseed-summary.json"))
     args = parser.parse_args()

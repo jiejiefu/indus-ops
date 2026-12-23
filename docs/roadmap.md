@@ -39,7 +39,7 @@ This document captures the phased evolution plan for Indus Ops from a local MVP 
 - [x] 新增 GitHub Actions CI workflow（[ci.yml](../.github/workflows/ci.yml)），自動執行 Python `unittest`、合成評估 smoke check 與前端 build。
 - [x] **擴充決定性振動特徵**（`src/ai_engine/features.py`）：新增 Kurtosis（超額峰度）、Skewness（偏態）、正規化頻譜熵（`spectral_entropy`）、Hilbert 包絡 RMS 與包絡峰度（受 1,000 Hz Nyquist 上限約束）；保留 `CORE_FEATURE_NAMES` 供消融比較並維持預設不變。
 - [x] **多情境與消融評估（Ablation）**：擴充 `scripts/evaluate_synthetic_models.py` 支援 `--condition`、`--feature-set core|extended` 與門檻無關的 `PR-AUC` / `ROC-AUC`；已完成 `bearing_fault`、`misalignment`、`looseness` 三情境 10-seed 比較（結果見 [synthetic-evaluation.md](modelops/synthetic-evaluation.md)）。
-- [ ] **微弱軸承衝擊強化（後續）**：因 `extended` 在 `bearing_fault` 略降，但在不對中與鬆動顯著提升，後續評估特徵子集篩選與高頻帶通包絡解調。
+- [x] **微弱軸承衝擊強化**：新增 300–900 Hz 零相位帶通 + Hilbert 包絡特徵（`bp_envelope_rms`、`bp_envelope_kurtosis`）；`core_bp_env`（9 項）在 `bearing_fault` 10-seed 評估全面優於 `core` 與 `full`（`lof` F1 0.570 → **0.751**、`one_class_svm` F1 0.584 → **0.705**）。
 
 **完成條件**：CI 在 PR/push 綠燈通過；新舊特徵在同一組 fixed seeds 下完成可重現比較，並將結果更新至 `docs/modelops/synthetic-evaluation.md`。
 
@@ -49,7 +49,7 @@ This document captures the phased evolution plan for Indus Ops from a local MVP 
 
 **目標**：在導入 LLM 前，先量化檢索品質並維持可追溯引用契約。
 
-- [ ] **建立檢索基準集（Retrieval Eval）**：擴充 `data/synthetic/knowledge/` 繁中與英文維護參考文件，定義帶有預期 `chunk_id` 的查詢集，量化 BM25 基線的 `Recall@k` 與 `MRR`。
+- [x] **建立檢索基準集（Retrieval Eval）**：於 `data/synthetic/knowledge/` 新增 3 份繁中示意維護參考與 [eval_queries.json](../data/synthetic/knowledge/eval_queries.json)（12 題，涵蓋英文、繁中與跨語/改寫查詢），並以 [evaluate_knowledge_retrieval.py](../scripts/evaluate_knowledge_retrieval.py) 建立 BM25 基線（`overall` R@1/3/5 = 0.917、MRR = 0.917；`en_exact` / `zh_exact` = 1.000；`cross_lingual_or_paraphrase` = 0.750，結果存於 [bm25-baseline.json](../artifacts/knowledge-eval/bm25-baseline.json)）。
 - [ ] **索引與混合檢索介面**：評估 SQLite FTS5 或增量索引取代全表載入；將語意檢索（embedding / vector）設計為**選擇性 adapter**，僅在 benchmark 證實能提升召回率或跨語言查詢表現時保留。
 - [ ] **受約束調查摘要層（Optional LLM Orchestration）**：在 `src/indus_ops/investigation.py` 既有確定性報告之上加入選擇性摘要；強制每項陳述引用 `chunk_id` 或 `window_index`、禁止重算或捏造數值，且無 LLM 時維持完整 fallback。
 

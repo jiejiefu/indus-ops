@@ -43,7 +43,19 @@ PYTHONPATH=src python scripts/evaluate_synthetic_models.py \
 | `looseness` | `one_class_svm` | 0.550 → 0.676 | 0.777 → 0.844 | 0.739 → 0.807 |
 | `looseness` | `lof` | 0.495 → 0.699 | 0.767 → 0.819 | 0.727 → 0.777 |
 
-**觀察**：`extended` 特徵在 `misalignment` 與 `looseness` 上顯著提升 F1 與 PR/ROC-AUC，但在 `bearing_fault` 上整體略降（`core` 預設維持不變）。後續若要提升微弱軸承衝擊偵測，建議針對特徵子集篩選或高頻帶通後再做包絡解調驗證。
+**觀察**：`extended` 特徵在 `misalignment` 與 `looseness` 上顯著提升 F1 與 PR/ROC-AUC，但在 `bearing_fault` 上整體略降（`core` 預設維持不變）。
+
+### `bearing_fault` 高頻帶通包絡解調比較（300–900 Hz）
+
+在 `bearing_fault` 情境額外比較 `core_bp_env`（原 7 項 + `bp_envelope_rms` / `bp_envelope_kurtosis`，共 9 項）與 `full`（全部 14 項）：
+
+| 模型 | F1 (`core` / `core_bp_env` / `full`) | PR-AUC (`core` / `core_bp_env` / `full`) | ROC-AUC (`core` / `core_bp_env` / `full`) |
+| :--- | :---: | :---: | :---: |
+| `isolation_forest` | 0.349 / **0.503** / 0.277 | 0.730 / **0.852** / 0.748 | 0.746 / **0.847** / 0.784 |
+| `one_class_svm` | 0.584 / **0.705** / 0.693 | 0.807 / **0.880** / 0.859 | 0.778 / **0.852** / 0.831 |
+| `lof` | 0.570 / **0.751** / 0.705 | 0.797 / **0.864** / 0.850 | 0.760 / **0.817** / 0.806 |
+
+`core_bp_env` 在三個模型上皆明顯優於 `core` 與 `full`，顯示先隔離低頻轉頻諧波再做包絡解調比單純堆疊全域統計特徵有效；但此結果仍僅限於同一合成器，尚未在公開真實軸承資料集驗證。
 
 ## Interpretation | 解讀限制
 
