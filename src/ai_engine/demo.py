@@ -19,7 +19,7 @@ from sklearn.preprocessing import StandardScaler
 
 from .anomaly import binary_classification_metrics, classical_anomaly_scores, model_catalog, train_autoencoder_scores
 from .change_points import detect_change_points
-from .features import extract_features
+from .features import FEATURE_SETS, extract_features
 from .signals import SignalScenario, generate_signal, list_scenarios
 
 
@@ -32,6 +32,7 @@ def main() -> None:
     parser.add_argument("--activity-cycle-seconds", type=float, default=18.0, help="operation/standby cycle; use 0 to keep continuous operation")
     parser.add_argument("--standby-fraction", type=float, default=0.18)
     parser.add_argument("--out-dir", type=Path, default=Path("artifacts/demo"))
+    parser.add_argument("--feature-set", choices=tuple(FEATURE_SETS.keys()), default="core_bp_env", help="feature subset for anomaly scoring and change points")
     parser.add_argument("--skip-deep-learning", action="store_true", help="skip the optional PyTorch autoencoder")
     args = parser.parse_args()
     if args.duration < 4:
@@ -46,7 +47,7 @@ def main() -> None:
     )
     time_s, signal, labels = generate_signal(scenario, seed=args.seed)
     features = extract_features(signal, scenario.sample_rate_hz)
-    feature_names = ["rms", "peak", "crest_factor", "dominant_frequency_hz", "power_0_100_hz", "power_100_500_hz", "power_500_nyquist_hz"]
+    feature_names = list(FEATURE_SETS[args.feature_set])
     matrix = features[feature_names].to_numpy()
     baseline_scenario = SignalScenario(
         condition="healthy",
@@ -124,6 +125,8 @@ def main() -> None:
         "sample_count": int(signal.size),
         "duration_s": float(signal.size / scenario.sample_rate_hz),
         "window_seconds": 1.0,
+        "feature_set": args.feature_set,
+        "feature_names": feature_names,
         "fault_start_s": scenario.fault_start_s,
         "activity_cycle_s": scenario.activity_cycle_s,
         "standby_fraction": scenario.standby_fraction,

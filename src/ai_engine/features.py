@@ -39,6 +39,13 @@ BP_ENVELOPE_FEATURE_NAMES: tuple[str, ...] = (
 ALL_FEATURE_NAMES: tuple[str, ...] = CORE_FEATURE_NAMES + EXTENDED_FEATURE_NAMES
 FULL_FEATURE_NAMES: tuple[str, ...] = ALL_FEATURE_NAMES + BP_ENVELOPE_FEATURE_NAMES
 
+FEATURE_SETS: dict[str, tuple[str, ...]] = {
+    "core": CORE_FEATURE_NAMES,
+    "core_bp_env": CORE_FEATURE_NAMES + BP_ENVELOPE_FEATURE_NAMES,
+    "extended": ALL_FEATURE_NAMES,
+    "full": FULL_FEATURE_NAMES,
+}
+
 
 def _bandpass_envelope_features(chunk: np.ndarray, sample_rate_hz: float) -> tuple[float, float]:
     """對高頻段做零相位帶通後取 Hilbert 包絡，回傳包絡 RMS 與超額峰度。

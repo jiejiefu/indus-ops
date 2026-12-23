@@ -21,7 +21,7 @@ from sklearn.preprocessing import StandardScaler
 from .anomaly import classical_anomaly_scores, train_autoencoder_scores
 from .change_points import detect_change_points
 from .csv_io import load_signal_csv
-from .features import CORE_FEATURE_NAMES, extract_features
+from .features import FEATURE_SETS, extract_features
 
 
 def _sha256_file(path: Path) -> str:
@@ -46,6 +46,7 @@ def main() -> None:
     parser.add_argument("--baseline-signal-column", help="基線訊號欄；預設自動偵測 / Baseline signal column; auto-detect by default")
     parser.add_argument("--baseline-time-column", help="基線時間欄 / Baseline time column")
     parser.add_argument("--baseline-signal-unit", help="基線訊號量綱；必須與輸入相同，預設沿用 --signal-unit / Baseline unit; must match input, defaults to --signal-unit")
+    parser.add_argument("--feature-set", choices=tuple(FEATURE_SETS.keys()), default="core_bp_env", help="異常模型與變點使用的特徵集 / Feature subset for scoring and change points")
     parser.add_argument("--skip-deep-learning", action="store_true", help="略過 PyTorch autoencoder / Skip PyTorch autoencoder")
     parser.add_argument("--out-dir", type=Path, default=Path("artifacts/csv-analysis"))
     args = parser.parse_args()
@@ -54,7 +55,7 @@ def main() -> None:
     try:
         series = load_signal_csv(args.input_csv, args.sample_rate, args.signal_column, args.time_column, signal_unit=args.signal_unit)
         features = extract_features(series.signal, series.sample_rate_hz, args.window_seconds)
-        feature_cols = list(CORE_FEATURE_NAMES)
+        feature_cols = list(FEATURE_SETS[args.feature_set])
         values = features[feature_cols].to_numpy()
         change_points = detect_change_points(StandardScaler().fit_transform(values), model="rbf", penalty=1.0) if len(values) >= 4 else []
         baseline_values = None
@@ -115,6 +116,8 @@ def main() -> None:
         "sample_count": int(series.signal.size),
         "duration_s": float(series.signal.size / series.sample_rate_hz),
         "window_seconds": args.window_seconds,
+        "feature_set": args.feature_set,
+        "feature_names": feature_cols,
         "change_points_window_index": change_points,
         "anomaly_scores": (
             {name: {"threshold_p95": thresholds[name], "flagged_windows": int(np.count_nonzero(scores > thresholds[name]))} for name, scores in score_values.items()}
