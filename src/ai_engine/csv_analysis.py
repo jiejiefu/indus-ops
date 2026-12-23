@@ -21,7 +21,7 @@ from sklearn.preprocessing import StandardScaler
 from .anomaly import classical_anomaly_scores, train_autoencoder_scores
 from .change_points import detect_change_points
 from .csv_io import load_signal_csv
-from .features import extract_features
+from .features import CORE_FEATURE_NAMES, extract_features
 
 
 def _sha256_file(path: Path) -> str:
@@ -54,7 +54,8 @@ def main() -> None:
     try:
         series = load_signal_csv(args.input_csv, args.sample_rate, args.signal_column, args.time_column, signal_unit=args.signal_unit)
         features = extract_features(series.signal, series.sample_rate_hz, args.window_seconds)
-        values = features[["rms", "peak", "crest_factor", "dominant_frequency_hz", "power_0_100_hz", "power_100_500_hz", "power_500_nyquist_hz"]].to_numpy()
+        feature_cols = list(CORE_FEATURE_NAMES)
+        values = features[feature_cols].to_numpy()
         change_points = detect_change_points(StandardScaler().fit_transform(values), model="rbf", penalty=1.0) if len(values) >= 4 else []
         baseline_values = None
         if args.baseline_csv:
@@ -64,7 +65,7 @@ def main() -> None:
             if not np.isclose(baseline_series.sample_rate_hz, series.sample_rate_hz, rtol=0.01):
                 raise ValueError("基線與輸入取樣率不同 / Baseline and input sample rates differ")
             baseline_features = extract_features(baseline_series.signal, baseline_series.sample_rate_hz, args.window_seconds)
-            baseline_values = baseline_features[features.columns[4:11]].to_numpy()
+            baseline_values = baseline_features[feature_cols].to_numpy()
             if baseline_values.shape[0] < 30:
                 raise ValueError("P95 門檻校準至少需 30 個正常特徵視窗 / P95 threshold calibration needs at least 30 normal feature windows")
     except (ValueError, OSError) as exc:

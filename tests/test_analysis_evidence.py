@@ -7,10 +7,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import numpy as np
 from pydantic import ValidationError
 
-from ai_engine.anomaly import binary_classification_metrics
+from ai_engine.anomaly import binary_classification_metrics, ranking_metrics
 from ai_engine.csv_io import load_signal_csv
+from ai_engine.features import ALL_FEATURE_NAMES, CORE_FEATURE_NAMES, EXTENDED_FEATURE_NAMES, extract_features
 from indus_ops.database import AnalysisMetadataError, Database
 from indus_ops.schemas import AnalysisRunCreate
 
@@ -180,6 +182,31 @@ class CsvTimestampTests(unittest.TestCase):
             csv_path.write_text("".join(rows), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "不規則"):
                 load_signal_csv(csv_path)
+
+
+class ExtendedFeatureAndRankingTests(unittest.TestCase):
+    """驗證擴充特徵的有限值保護與 PR/ROC AUC 邊界行為。 / Verify extended feature safety and ranking metrics."""
+
+    def test_extract_features_includes_extended_columns_and_handles_constant_signal(self) -> None:
+        constant = np.full(2_000, 1.25, dtype=np.float64)
+        frame = extract_features(constant, sample_rate_hz=2_000, window_s=1.0)
+        self.assertEqual(len(frame), 1)
+        for name in ALL_FEATURE_NAMES:
+            self.assertIn(name, frame.columns)
+            self.assertTrue(np.isfinite(frame.loc[0, name]))
+        self.assertEqual(frame.loc[0, "kurtosis"], 0.0)
+        self.assertEqual(frame.loc[0, "skewness"], 0.0)
+        self.assertEqual(frame.loc[0, "envelope_kurtosis"], 0.0)
+        self.assertEqual(len(CORE_FEATURE_NAMES), 7)
+        self.assertEqual(len(EXTENDED_FEATURE_NAMES), 5)
+
+    def test_ranking_metrics_return_auc_and_handle_single_class(self) -> None:
+        scores = ranking_metrics([0, 0, 1, 1], [0.1, 0.2, 0.8, 0.9])
+        self.assertEqual(scores["pr_auc"], 1.0)
+        self.assertEqual(scores["roc_auc"], 1.0)
+        single = ranking_metrics([0, 0, 0], [0.1, 0.2, 0.3])
+        self.assertIsNone(single["pr_auc"])
+        self.assertIsNone(single["roc_auc"])
 
 
 if __name__ == "__main__":

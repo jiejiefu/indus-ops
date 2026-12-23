@@ -1,0 +1,99 @@
+# 開發路線圖 | Development Roadmap
+
+本文件記錄 Indus Ops 從本機 MVP（v0.1.0）往可驗證、可擴充的工業設備健康調查平台演進的階段規劃。路線圖依循 [AGENTS.md](../AGENTS.md) 與 [架構決策](architecture/README.md) 的原則：數值計算由可重現的 Python 程式負責、合成資料標示為示意用途、大型模型採選擇性依賴。
+
+This document captures the phased evolution plan for Indus Ops from a local MVP (v0.1.0) toward a verifiable, extensible industrial equipment health investigation platform. All phases follow [AGENTS.md](../AGENTS.md) and the [architecture decisions](architecture/README.md): deterministic Python owns numeric calculations, synthetic data is labeled illustrative, and large models remain optional dependencies.
+
+---
+
+## 現況基準（v0.1.0）| Current Baseline
+
+目前已打通本機端到端閉環：**PHM 訊號分析 → Knowledge BM25 檢索 → 確定性調查報告 → 工程師單次審核**。
+
+- **PHM 訊號引擎（`src/ai_engine/`）**：2,000 Hz（Nyquist 上限 1,000 Hz，非感測器保證頻寬）可重現合成訊號、1 秒視窗時頻特徵、PELT 變點偵測、三種傳統異常模型（Isolation Forest、One-Class SVM、LOF）與選擇性 PyTorch dense autoencoder。
+- **證據與事件後端（`src/indus_ops/`）**：FastAPI + SQLite 保存分析中繼資料、SHA-256 雜湊、單位標籤（`signal_unit`）、知識切塊引用與單次人工審核紀錄，不儲存原始波形。
+- **前端介面（`frontend/`）**：React + Vite + TypeScript，支援連線本機 API 或退回唯讀靜態展示（GitHub Pages）。
+- **回歸檢查**：`tests/` 以標準庫 `unittest` 驗證時間戳規則、證據契約、SQLite 遷移與 API 調查流程。
+
+### 關鍵基線數據（合成 `bearing_fault` 10-seed 評估）
+
+來源：[synthetic-multiseed-summary.json](../artifacts/model-evaluation/synthetic-multiseed-summary.json)（詳見 [synthetic-evaluation.md](modelops/synthetic-evaluation.md)；僅代表合成器 seed 敏感度，非現場效能驗證）。
+
+| 模型 | Threshold (P95) | Pooled Precision | Pooled Recall | Pooled F1 | Pooled Specificity |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `one_class_svm` | -1.1272 | 0.884 | 0.436 | 0.584 | 0.950 |
+| `lof` | 1.3487 | 0.881 | 0.421 | 0.570 | 0.950 |
+| `dense_autoencoder` | 3.0129 | 0.821 | 0.229 | 0.358 | 0.956 |
+| `isolation_forest` | 0.5503 | 0.938 | 0.214 | 0.349 | 0.988 |
+
+**主要觀察**：目前高 Precision / Specificity 但早期漸進故障 Recall 偏低（0.21–0.44）；同時評估尚未涵蓋不對中、鬆動與健康暫態干擾案例。
+
+---
+
+## 分階段路線圖 | Phased Roadmap
+
+### Phase 1：工程品質與 PHM 偵測力強化（近期）
+
+**目標**：在不新增大型依賴的前提下，建立自動化 CI 護欄，並強化早期微弱異常的可解釋偵測力。
+
+- [x] 新增 GitHub Actions CI workflow（[ci.yml](../.github/workflows/ci.yml)），自動執行 Python `unittest`、合成評估 smoke check 與前端 build。
+- [x] **擴充決定性振動特徵**（`src/ai_engine/features.py`）：新增 Kurtosis（超額峰度）、Skewness（偏態）、正規化頻譜熵（`spectral_entropy`）、Hilbert 包絡 RMS 與包絡峰度（受 1,000 Hz Nyquist 上限約束）；保留 `CORE_FEATURE_NAMES` 供消融比較並維持預設不變。
+- [x] **多情境與消融評估（Ablation）**：擴充 `scripts/evaluate_synthetic_models.py` 支援 `--condition`、`--feature-set core|extended` 與門檻無關的 `PR-AUC` / `ROC-AUC`；已完成 `bearing_fault`、`misalignment`、`looseness` 三情境 10-seed 比較（結果見 [synthetic-evaluation.md](modelops/synthetic-evaluation.md)）。
+- [ ] **微弱軸承衝擊強化（後續）**：因 `extended` 在 `bearing_fault` 略降，但在不對中與鬆動顯著提升，後續評估特徵子集篩選與高頻帶通包絡解調。
+
+**完成條件**：CI 在 PR/push 綠燈通過；新舊特徵在同一組 fixed seeds 下完成可重現比較，並將結果更新至 `docs/modelops/synthetic-evaluation.md`。
+
+---
+
+### Phase 2：Knowledge 檢索升級與受約束 Agent 編排（中期）
+
+**目標**：在導入 LLM 前，先量化檢索品質並維持可追溯引用契約。
+
+- [ ] **建立檢索基準集（Retrieval Eval）**：擴充 `data/synthetic/knowledge/` 繁中與英文維護參考文件，定義帶有預期 `chunk_id` 的查詢集，量化 BM25 基線的 `Recall@k` 與 `MRR`。
+- [ ] **索引與混合檢索介面**：評估 SQLite FTS5 或增量索引取代全表載入；將語意檢索（embedding / vector）設計為**選擇性 adapter**，僅在 benchmark 證實能提升召回率或跨語言查詢表現時保留。
+- [ ] **受約束調查摘要層（Optional LLM Orchestration）**：在 `src/indus_ops/investigation.py` 既有確定性報告之上加入選擇性摘要；強制每項陳述引用 `chunk_id` 或 `window_index`、禁止重算或捏造數值，且無 LLM 時維持完整 fallback。
+
+**完成條件**：具備可重現的檢索指標報表；摘要層可通過「無引用/越界引用」驗證並支援離線 fallback。
+
+---
+
+### Phase 3：ModelOps 與外部資料集驗證（中長期）
+
+**目標**：從合成 seed 敏感度測試，進一步建立可對外驗證的領域轉移（domain shift）與資源效能評估。
+
+- [ ] **公開資料集適配器（Public Dataset Adapter）**：選用授權明確的公開軸承/旋轉機械資料集（不提交大型原始資料到 Git），撰寫獨立前處理與重取樣腳本，驗證跨工況與跨設備泛化。
+- [ ] **模型版本與資源基準紀錄**：擴充評估輸出紀錄（特徵版本、超參數、PR-AUC、CPU 推論延遲、尖峰 RAM），支援多版本並排比較。
+- [ ] **選擇性 TimesFM 2.5 forecasting baseline**：依 [timesfm-evaluation.md](modelops/timesfm-evaluation.md) 規格以獨立 adapter 實作，僅對每秒特徵序列（如 RMS/頻帶能量）進行預測殘差比較，與 seasonal-naive / moving-average 基線對照；不加入核心依賴，也不直接處理 2 kHz 原始波形。
+- [ ] **推論部署最佳化評估**：視需求評估 ONNX 匯出（例如 `dense_autoencoder` 或後續時序模型）與本機延遲量測。
+
+**完成條件**：至少完成一組授權明確的公開資料集驗證紀錄，或完成 TimesFM 2.5 與簡易基線的定量取捨報告。
+
+---
+
+### Phase 4：前端調查體驗與生產化邊界（長期）
+
+**目標**：提升人工審核效率，並按實際多使用者需求推進基礎設施升級。
+
+- [ ] **前端互動調查體驗**：
+  - 可互動異常時間軸：點擊 `window_index` 高亮對應特徵值、模型分數與 PELT 變點。
+  - 引用檢視強化：展開前後文並清楚呈現 `source_sha256`、`revision` 與字元位移。
+  - 事件列表篩選（設備、審核狀態、觸發模型）與可追溯報告匯出（JSON / Markdown）。
+- [ ] **生產化能力（按需啟動）**：API 驗證與授權（Auth / RBAC）、可追溯的多輪審核/重新開啟狀態機、PostgreSQL 遷移路徑與 schema migration 工具。
+
+---
+
+## 優先順序矩陣 | Priority Matrix
+
+| 優先級 | 工作項目 | 理由 |
+| :--- | :--- | :--- |
+| **P0** | Python CI workflow + 前端建置檢查 | 保護既有證據契約與可重現流程 |
+| **P1** | 領域振動特徵（Kurtosis、Envelope 等）+ 多情境與 PR-AUC 評估 | 直接改善早期微弱故障 Recall 偏低問題 |
+| **P1** | Knowledge 檢索 Eval 集 + 混合檢索介面 | 在引入 LLM 之前先確保引用召回率可量測 |
+| **P2** | 公開授權資料集 adapter + 可選 LLM 摘要層 | 強化外部驗證與技術說服力 |
+| **P3** | TimesFM 2.5 adapter、Auth/RBAC、PostgreSQL、ONNX | 避免核心基準完備前過度工程化 |
+
+## 暫緩事項 | Non-goals
+
+- 不將大型 foundation model 權重或私有設備資料提交至 Git。
+- 不將合成 demo 評估指標包裝為真實設備驗證結果或自動維護指令。
+- 不讓 LLM 或 foundation model 取代 RMS、FFT、PSD、包絡或異常分數等確定性數值計算。

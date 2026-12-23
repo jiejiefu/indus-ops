@@ -16,9 +16,34 @@ The default evaluates 10 bearing-fault seeds. It uses healthy seeds 101–108 fo
 
 預設評估 10 個軸承故障 seed。健康 seed 101–108 用於訓練，201–204 用於各模型 P95 門檻校準。只要一秒視窗與模擬器標記的故障區段重疊，就標記為正例；這也涵蓋漸進或較弱的故障時段，並不表示每個樣本都有離散脈衝。結果寫入 `artifacts/model-evaluation/synthetic-multiseed-summary.json`。
 
-Use `--runs` and `--start-seed` to choose the fault-seed range. Use `--skip-deep-learning` when the optional PyTorch dependency is unavailable. The report includes pooled confusion counts and metrics plus mean and standard deviation of per-seed precision, recall, F1, and specificity.
+Use `--runs` and `--start-seed` to choose the fault-seed range. Use `--condition` to evaluate other synthetic scenarios (such as `misalignment` or `looseness`), and `--feature-set core|extended` to compare the original 7 features (`core`) against the 12 features including kurtosis, skewness, spectral entropy, and Hilbert envelope features (`extended`). Use `--skip-deep-learning` when the optional PyTorch dependency is unavailable. The report includes pooled confusion counts, threshold-free `PR-AUC` / `ROC-AUC`, plus mean and standard deviation of per-seed precision, recall, F1, and specificity.
 
-可用 `--runs` 與 `--start-seed` 指定故障 seed 範圍；沒有選擇性 PyTorch 依賴時可加 `--skip-deep-learning`。報告包含 pooled confusion counts、各項整體指標，以及逐 seed Precision、Recall、F1、Specificity 的平均值與標準差。
+可用 `--runs` 與 `--start-seed` 指定故障 seed 範圍，以 `--condition` 切換不同合成情境（如 `misalignment`、`looseness`），並以 `--feature-set core|extended` 比較原始 7 項特徵（`core`）與加入峰度、偏態、頻譜熵及 Hilbert 包絡特徵後的 12 項特徵（`extended`）；沒有選擇性 PyTorch 依賴時可加 `--skip-deep-learning`。報告包含 pooled confusion counts、門檻無關的 `PR-AUC` / `ROC-AUC`，以及逐 seed Precision、Recall、F1、Specificity 的平均值與標準差。
+
+## Feature ablation | 特徵消融比較（10 seeds，不含選用 PyTorch）
+
+以下為固定訓練 seed 101–108、校準 seed 201–204、評估 seed 10–19（各 30 秒，1 秒視窗）的可重現結果。**此比較仍僅限於同一合成器，不代表現場資料效能。**
+
+```bash
+PYTHONPATH=src python scripts/evaluate_synthetic_models.py \
+  --condition <bearing_fault|misalignment|looseness> \
+  --feature-set <core|extended> --skip-deep-learning \
+  --output /tmp/ablation-<condition>-<feature-set>.json
+```
+
+| 情境 | 模型 | F1 (`core` → `extended`) | PR-AUC (`core` → `extended`) | ROC-AUC (`core` → `extended`) |
+| :--- | :--- | :---: | :---: | :---: |
+| `bearing_fault` | `isolation_forest` | 0.349 → 0.279 | 0.730 → 0.679 | 0.746 → 0.725 |
+| `bearing_fault` | `one_class_svm` | 0.584 → 0.485 | 0.807 → 0.774 | 0.778 → 0.760 |
+| `bearing_fault` | `lof` | 0.570 → 0.577 | 0.797 → 0.769 | 0.760 → 0.747 |
+| `misalignment` | `isolation_forest` | 0.330 → 0.658 | 0.769 → 0.840 | 0.792 → 0.868 |
+| `misalignment` | `one_class_svm` | 0.333 → 0.773 | 0.766 → 0.910 | 0.792 → 0.896 |
+| `misalignment` | `lof` | 0.289 → 0.792 | 0.705 → 0.883 | 0.713 → 0.843 |
+| `looseness` | `isolation_forest` | 0.322 → 0.378 | 0.706 → 0.760 | 0.728 → 0.778 |
+| `looseness` | `one_class_svm` | 0.550 → 0.676 | 0.777 → 0.844 | 0.739 → 0.807 |
+| `looseness` | `lof` | 0.495 → 0.699 | 0.767 → 0.819 | 0.727 → 0.777 |
+
+**觀察**：`extended` 特徵在 `misalignment` 與 `looseness` 上顯著提升 F1 與 PR/ROC-AUC，但在 `bearing_fault` 上整體略降（`core` 預設維持不變）。後續若要提升微弱軸承衝擊偵測，建議針對特徵子集篩選或高頻帶通後再做包絡解調驗證。
 
 ## Interpretation | 解讀限制
 

@@ -7,6 +7,7 @@ from typing import Literal
 import numpy as np
 from numpy.typing import ArrayLike
 from sklearn.ensemble import IsolationForest
+from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.neighbors import LocalOutlierFactor
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import OneClassSVM
@@ -44,6 +45,28 @@ def binary_classification_metrics(labels: ArrayLike, predictions: ArrayLike) -> 
         "recall": recall,
         "f1": f1,
         "specificity": specificity,
+    }
+
+
+def ranking_metrics(labels: ArrayLike, scores: ArrayLike) -> dict[str, float | None]:
+    """計算與門檻無關的 PR-AUC 與 ROC-AUC；單一類別時回傳 None。
+
+    Compute threshold-free PR-AUC and ROC-AUC; return None for single-class labels.
+    """
+    truth = np.asarray(labels)
+    values = np.asarray(scores, dtype=np.float64)
+    if truth.ndim != 1 or values.ndim != 1 or truth.shape != values.shape or truth.size == 0:
+        raise ValueError("labels and scores must be non-empty 1-D arrays of equal length")
+    if not np.isin(truth, (False, True, 0, 1)).all():
+        raise ValueError("labels must contain only binary values")
+    if not np.isfinite(values).all():
+        raise ValueError("scores must contain only finite values")
+    binary = truth.astype(int)
+    if np.unique(binary).size < 2:
+        return {"pr_auc": None, "roc_auc": None}
+    return {
+        "pr_auc": float(average_precision_score(binary, values)),
+        "roc_auc": float(roc_auc_score(binary, values)),
     }
 
 
