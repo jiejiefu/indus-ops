@@ -1,21 +1,25 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "./api";
+import { CWRU_THRESHOLD_ROWS, IMS_SUMMARY_ROWS, RETRIEVAL_ROWS, SYNTHETIC_ABLATION_ROWS } from "./benchmarks";
 import demoSnapshot from "./demo-data.json";
 import type { Citation, Incident, KnowledgeResult } from "./types";
 
-type Tab = "overview" | "incidents" | "knowledge";
+type Tab = "overview" | "incidents" | "benchmarks" | "knowledge";
 type Connection = "checking" | "online" | "demo";
 type Theme = "light" | "dark";
 
 const tabs: Array<{ id: Tab; label: string }> = [
-  { id: "overview", label: "工作台" },
-  { id: "incidents", label: "事件紀錄" },
-  { id: "knowledge", label: "維護文件" },
+  { id: "overview", label: "總覽" },
+  { id: "incidents", label: "事件調查" },
+  { id: "benchmarks", label: "模型與基準" },
+  { id: "knowledge", label: "維護知識庫" },
 ];
 
 function dateLabel(value: string): string {
   const date = new Date(value);
-  return Number.isNaN(date.valueOf()) ? value : date.toLocaleString("zh-TW", { dateStyle: "medium", timeStyle: "short" });
+  return Number.isNaN(date.valueOf())
+    ? value
+    : date.toLocaleString("zh-TW", { dateStyle: "medium", timeStyle: "short" });
 }
 
 function shortHash(value?: string): string {
@@ -58,7 +62,7 @@ function incidentToMarkdown(incident: Incident): string {
     "",
     "## Analysis Evidence",
     evidence
-      ? `- Equipment: \`${evidence.equipment_id ?? "—"}\`\n- Source: \`${evidence.source_filename ?? "—"}\` (\`${evidence.source_sha256 ?? "—"}\`)\n- Sample Rate: ${evidence.sample_rate_hz ?? "—"} Hz (Nyquist ${evidence.nyquist_hz ?? "—"} Hz)\n- Signal Unit: \`${evidence.signal_unit ?? "unspecified"}\``
+      ? `- Equipment: \`${evidence.equipment_id ?? "—"}\`\n- Source: \`${evidence.source_filename ?? "—"}\` (\`${evidence.source_sha256 ?? "—"}\`)\n- Sample Rate: ${evidence.sample_rate_hz ?? "—"} Hz (Nyquist ${evidence.nyquist_hz ?? "—"} Hz)\n- Signal Unit: \`${evidence.signal_unit ?? "unspecified"}\`\n- Feature Set: \`${evidence.feature_set ?? "core"}\``
       : "_No structured analysis evidence._",
     "",
     "## Signal Findings",
@@ -80,7 +84,7 @@ function CitationCard({ citation, score, scoreLabel = "BM25" }: { citation: Cita
         {typeof score === "number" && <span className="match-score">{scoreLabel} {score.toFixed(3)}</span>}
       </div>
       <h4>{citation.title}</h4>
-      <p className="citation-source">{citation.source_name}，字元 {citation.start_char}–{citation.end_char}</p>
+      <p className="citation-source">{citation.source_name}（字元 {citation.start_char}–{citation.end_char}）</p>
       <blockquote>{citation.excerpt}</blockquote>
       <div className="citation-hash">SHA-256 <code>{shortHash(citation.source_sha256)}</code></div>
     </article>
@@ -103,6 +107,8 @@ function App() {
   const [selected, setSelected] = useState<Incident | null>(null);
   const [error, setError] = useState("");
   const [searchText, setSearchText] = useState("");
+  const [useHybrid, setUseHybrid] = useState(false);
+  const [retrievalMethod, setRetrievalMethod] = useState<string>("bm25");
   const [searchResults, setSearchResults] = useState<KnowledgeResult[]>([]);
   const [searching, setSearching] = useState(false);
   const [reviewNote, setReviewNote] = useState("");
@@ -133,18 +139,19 @@ function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    if (themeColor) themeColor.content = theme === "dark" ? "#1c201c" : "#f2f0e9";
+    if (themeColor) themeColor.content = theme === "dark" ? "#11161d" : "#f4f6f9";
     try {
       localStorage.setItem("indus-ops-theme", theme);
     } catch {
-      // 偏好儲存失敗時仍保留本次頁面選擇。 / Keep the in-page choice when storage is unavailable.
+      // 偏好儲存失敗時仍保留本次頁面選擇。
     }
   }, [theme]);
 
   useEffect(() => {
     let active = true;
     if (!selectedId) {
-      setSelected(null);
+      if (incidents.length > 0) setSelectedId(incidents[0].id);
+      else setSelected(null);
       return () => { active = false; };
     }
     if (connection === "demo") {
@@ -188,9 +195,11 @@ function App() {
           const matched = terms.filter((term) => searchable.includes(term));
           return matched.length ? [{ citation, score: matched.length / terms.length }] : [];
         });
+        setRetrievalMethod("demo-keyword");
         setSearchResults(localResults as KnowledgeResult[]);
       } else {
-        const response = await api.search(searchText.trim());
+        const response = await api.search(searchText.trim(), useHybrid);
+        setRetrievalMethod(response.retrieval_method ?? (useHybrid ? "hybrid" : "bm25"));
         setSearchResults(response.results);
       }
     } catch (caught) {
@@ -201,8 +210,7 @@ function App() {
   }
 
   async function submitReview(disposition: "confirmed" | "false_positive" | "needs_more_data") {
-    if (!selected) return;
-    if (connection !== "online") return;
+    if (!selected || connection !== "online") return;
     setReviewing(true);
     setError("");
     try {
@@ -226,8 +234,11 @@ function App() {
     <div className="app-shell">
       <aside className="sidebar">
         <a className="brand" href="#top" onClick={() => setTab("overview")}>
-          <span className="brand-name">Indus Ops</span>
-          <span className="brand-subtitle">設備調查紀錄</span>
+          <span className="brand-mark" aria-hidden="true">IO</span>
+          <div>
+            <span className="brand-name">Indus Ops</span>
+            <span className="brand-subtitle">設備健康與事件平台</span>
+          </div>
         </a>
         <nav aria-label="主要導覽">
           {tabs.map((item) => (
@@ -238,109 +249,349 @@ function App() {
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <p>模型提供線索，判讀由工程師負責。</p>
+          <div className="env-row"><span>取樣預設</span><strong>2,000 Hz</strong></div>
+          <div className="env-row"><span>Nyquist</span><strong>1,000 Hz</strong></div>
+          <div className="env-row"><span>特徵集</span><strong>core_bp_env</strong></div>
         </div>
       </aside>
 
       <main className="main-area" id="top">
         <header className="topbar">
           <div className="breadcrumb">{tabs.find((item) => item.id === tab)?.label}</div>
-          <div className="topbar-actions"><div className={`api-status ${connection}`} aria-live="polite">{connection === "checking" ? "正在連線" : connection === "online" ? "本機 API 已連線" : "合成資料，唯讀"}</div><button className="theme-toggle" onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-label={`切換為${theme === "light" ? "深色" : "淺色"}模式`}>{theme === "light" ? "深色模式" : "淺色模式"}</button></div>
+          <div className="topbar-actions">
+            <span className={`status-badge ${connection}`} aria-live="polite">
+              {connection === "checking" ? "連線檢查中" : connection === "online" ? "本機 API 已連線" : "唯讀展示快照"}
+            </span>
+            <button className="btn-secondary" onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
+              {theme === "light" ? "深色模式" : "淺色模式"}
+            </button>
+          </div>
         </header>
+
         <div className="page-content">
-          {error && <div className="notice error-notice"><div><b>操作未完成</b><small>{error}</small></div><button onClick={() => setError("")}>關閉</button></div>}
+          {error && (
+            <div className="banner banner-error">
+              <div><strong>操作未完成</strong><span>{error}</span></div>
+              <button className="btn-link" onClick={() => setError("")}>關閉</button>
+            </div>
+          )}
           {connection === "demo" && (
-            <div className="demo-note"><span>{demoSnapshot.notice}</span><button onClick={() => void refresh()}>重新連線</button></div>
+            <div className="banner banner-info">
+              <span>{demoSnapshot.notice}</span>
+              <button className="btn-link" onClick={() => void refresh()}>重新連線 API</button>
+            </div>
           )}
 
           {tab === "overview" && (
             <>
               <section className="page-heading">
-                <div><h1>設備調查工作台</h1><p>追蹤異常線索、檢視來源，並記錄工程師判讀。</p></div>
-                <button className="quiet-button" onClick={() => void refresh()}>重新整理</button>
+                <div>
+                  <h1>設備健康監控總覽</h1>
+                  <p>整合振動訊號特徵、異常偵測基準、維護知識檢索與工程師審核流程。</p>
+                </div>
+                <div className="heading-actions">
+                  <button className="btn-secondary" onClick={() => void refresh()}>重新整理</button>
+                  <button className="btn-primary" onClick={() => setTab("benchmarks")}>檢視基準報告</button>
+                </div>
               </section>
-              <section className="stats-strip" aria-label="工作台摘要">
-                <div><span>待審事件</span><b>{openCount}</b></div>
-                <div><span>已完成審核</span><b>{reviewedCount}</b></div>
-                <div><span>知識來源</span><b>{documents.length}</b></div>
-                <div><span>預設取樣率</span><b>2,000 <small>Hz</small></b></div>
+
+              <section className="kpi-grid" aria-label="平台摘要指標">
+                <div className="kpi-card"><span>待審核事件</span><strong>{openCount}</strong><small>需工程師人工判定</small></div>
+                <div className="kpi-card"><span>已完成審核</span><strong>{reviewedCount}</strong><small>單次審核軌跡鎖定</small></div>
+                <div className="kpi-card"><span>已索引文件</span><strong>{documents.length}</strong><small>含 SHA-256 與字元位置</small></div>
+                <div className="kpi-card"><span>預設特徵集</span><strong className="mono">core_bp_env</strong><small>9 項（含 300–900 Hz 包絡）</small></div>
               </section>
 
               <div className="overview-grid">
-                <section className="featured-case">
-                  <div className="section-heading"><h2>最新調查</h2><button className="text-button" onClick={() => setTab("incidents")}>所有事件</button></div>
-                  {incidents.length === 0 ? <EmptyState title="目前沒有事件" text="完成一次訊號分析後，調查紀錄會列在這裡。" /> : (
+                <section className="panel">
+                  <div className="panel-header">
+                    <h2>最新調查事件</h2>
+                    <button className="btn-link" onClick={() => setTab("incidents")}>檢視全部事件</button>
+                  </div>
+                  {incidents.length === 0 ? (
+                    <EmptyState title="目前沒有事件" text="完成一次訊號分析後，調查紀錄會列在這裡。" />
+                  ) : (
                     <>
-                      <IncidentRow incident={incidents[0]} summary={connection === "demo" ? "30 秒合成軸承訊號，含變動轉速、負載與運轉／待機週期。" : undefined} onClick={() => selectIncident(incidents[0].id)} />
-                      {connection === "demo" && <p className="model-recap">合成案例逐窗指標（P/R/F1；門檻由獨立健康校準集估計）：{(incidents[0] as Incident & { model_recap?: string }).model_recap}</p>}
-                      {connection === "demo" && <figure className="signal-preview"><img src={`${import.meta.env.BASE_URL}demo-analysis.png`} alt="合成軸承振動訊號與四種模型相對 P95 門檻的分析圖" /><figcaption>合成軸承案例 · 30 秒 · 2 kHz · 模型分數以各自留出門檻為基準</figcaption></figure>}
-                      {incidents.length > 1 && <div className="incident-list">{incidents.slice(1, 5).map((incident) => <IncidentRow key={incident.id} incident={incident} onClick={() => selectIncident(incident.id)} />)}</div>}
+                      <IncidentRow incident={incidents[0]} onClick={() => selectIncident(incidents[0].id)} />
+                      {connection === "demo" && (
+                        <figure className="signal-preview">
+                          <img src={`${import.meta.env.BASE_URL}demo-analysis.png`} alt="合成軸承振動訊號與四種模型相對 P95 門檻的分析圖" />
+                          <figcaption>合成軸承案例（30 秒、2,000 Hz、core_bp_env）：各模型分數已扣除留出健康校準 P95 門檻</figcaption>
+                        </figure>
+                      )}
+                      {incidents.length > 1 && (
+                        <div className="incident-list">
+                          {incidents.slice(1, 5).map((incident) => (
+                            <IncidentRow key={incident.id} incident={incident} onClick={() => selectIncident(incident.id)} />
+                          ))}
+                        </div>
+                      )}
                     </>
                   )}
                 </section>
-                <section className="knowledge-quick">
-                  <div className="section-heading"><h2>查詢維護文件</h2><button className="text-button" onClick={() => setTab("knowledge")}>瀏覽文件</button></div>
-                  <p>搜尋已索引的檢查指引與維護紀錄，結果保留原文位置。</p>
-                  <form className="search-form" onSubmit={runSearch}><input value={searchText} onChange={(event) => setSearchText(event.target.value)} placeholder="輸入設備現象或檢查方式" aria-label="知識搜尋" /><button disabled={searching || connection === "checking"}>{searching ? "搜尋中" : "搜尋"}</button></form>
-                  <div className="source-count">目前有 <b>{documents.length}</b> 份參考文件</div>
-                  {searchResults.length > 0 && <div className="compact-results">{searchResults.slice(0, 3).map((result) => <button key={result.citation.chunk_id} onClick={() => setTab("knowledge")}><span>{result.citation.title}</span><small>{result.citation.source_name}，修訂版 {result.citation.revision}</small></button>)}</div>}
-                </section>
-              </div>
-              <p className="illustrative-note">合成訊號與模型分數僅供流程展示，不代表經驗證的設備診斷或維護建議。</p>
 
-              <section className="evidence-tiers" aria-label="已驗證之評估層級">
-                <div className="section-heading"><h2>評估層級與實測摘要</h2><span className="tier-note">皆附可重現腳本，未混淆合成與公開基準</span></div>
-                <div className="tier-grid">
-                  <article className="tier-card">
-                    <div className="tier-kind">合成 seed 敏感度（示意）</div>
-                    <h3>10-seed 軸承與多情境消融</h3>
-                    <p>預設 <code>core_bp_env</code>（9 項，含 300–900 Hz 帶通包絡）於 <code>bearing_fault</code> 將 LOF F1 由 0.570 提升至 <b>0.751</b>。</p>
-                    <small>2,000 Hz · Nyquist 1,000 Hz</small>
-                  </article>
-                  <article className="tier-card">
-                    <div className="tier-kind">公開基準 · 跨負載泛化</div>
-                    <h3>CWRU Leave-One-RPM-Out</h3>
-                    <p><code>isolation_forest</code> 搭配 <code>median + 5.0×MAD</code> 將 48 kHz 跨負載 specificity 由 0.838 提至 <b>0.932</b>（F1 <b>0.992</b>）。</p>
-                    <small>48 kHz vs 抗混疊降取樣 2 kHz</small>
-                  </article>
-                  <article className="tier-card">
-                    <div className="tier-kind">公開基準 · Run-to-Failure</div>
-                    <h3>NASA IMS <code>2nd_test</code></h3>
-                    <p>原生 20.48 kHz 提前 <b>74–75 小時</b>偵測 B1 退化；<code>core_bp_env</code> 將 B2 健康早期誤報壓低至 <b>0.067–0.107</b>。</p>
-                    <small>984 筆快照 · 每 10 分鐘 1 筆</small>
-                  </article>
-                  <article className="tier-card">
-                    <div className="tier-kind">知識檢索 · 雙語基準</div>
-                    <h3>Hybrid BM25 + <code>bge-m3</code> RRF</h3>
-                    <p>12 題雙語查詢中，整體 R@3/R@5 由 0.917 提升至 <b>1.000</b>（MRR <b>0.944</b>），跨語/改寫查詢 R@3 達 <b>1.000</b>。</p>
-                    <small>Ollama 不可用時自動退回 BM25</small>
-                  </article>
+                <div className="side-stack">
+                  <section className="panel">
+                    <div className="panel-header">
+                      <h2>快速檢索維護文件</h2>
+                      <button className="btn-link" onClick={() => setTab("knowledge")}>開啟知識庫</button>
+                    </div>
+                    <form className="search-row" onSubmit={runSearch}>
+                      <input value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="輸入現象，如 bearing impact" aria-label="知識搜尋" />
+                      <button className="btn-primary" disabled={searching || connection === "checking"}>{searching ? "搜尋中" : "搜尋"}</button>
+                    </form>
+                    <div className="quick-chips">
+                      {["bearing repeated impact", "軸承潤滑 包絡峰度", "baseplate anchor bolts shaking"].map((q) => (
+                        <button key={q} type="button" className="chip" onClick={() => setSearchText(q)}>{q}</button>
+                      ))}
+                    </div>
+                    {searchResults.length > 0 && (
+                      <div className="compact-results">
+                        {searchResults.slice(0, 3).map((res) => (
+                          <button key={res.citation.chunk_id} onClick={() => setTab("knowledge")}>
+                            <strong>{res.citation.title}</strong>
+                            <span>{res.citation.source_name} · 修訂版 {res.citation.revision}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </section>
+
+                  <section className="panel">
+                    <div className="panel-header"><h2>最新驗證快照</h2></div>
+                    <ul className="metric-list">
+                      <li><span>CWRU 48 kHz (`IF + MAD 5.0`)</span><strong>Spec 0.932 / F1 0.992</strong></li>
+                      <li><span>NASA IMS 20.48 kHz (B1 提前量)</span><strong>74.2–75.2 小時</strong></li>
+                      <li><span>NASA IMS 健康對照誤報 (B2)</span><strong>0.067–0.107</strong></li>
+                      <li><span>Hybrid BM25 + bge-m3 R@3</span><strong>1.000 (MRR 0.944)</strong></li>
+                    </ul>
+                  </section>
                 </div>
-              </section>
+              </div>
             </>
           )}
 
           {tab === "incidents" && (
             <>
-              <section className="page-heading"><div><h1>事件紀錄</h1><p>檢視分析證據、文件引用，並記下工程師判讀。</p></div><button className="quiet-button" onClick={() => void refresh()}>重新整理</button></section>
+              <section className="page-heading">
+                <div>
+                  <h1>事件調查紀錄</h1>
+                  <p>檢視來源雜湊、視窗時間軸、模型告警與維護引用，並執行工程師審核。</p>
+                </div>
+                <button className="btn-secondary" onClick={() => void refresh()}>重新整理</button>
+              </section>
               <div className="incidents-layout">
-                <section className="queue-panel"><div className="section-heading"><h2>全部紀錄 <small>{filteredIncidents.length}</small></h2><div className="filter-group" role="group" aria-label="事件狀態篩選">{([["all", "全部"], ["open", "待審"], ["reviewed", "已審"]] as const).map(([key, label]) => <button key={key} className={`text-button ${statusFilter === key ? "active" : ""}`} onClick={() => setStatusFilter(key)}>{label}</button>)}</div></div>
-                  <input className="queue-search" value={incidentQuery} onChange={(event) => setIncidentQuery(event.target.value)} placeholder="篩選標題、摘要或 ID" aria-label="篩選事件" />
-                  {filteredIncidents.length === 0 ? <EmptyState title="沒有符合條件的事件" text="切換狀態篩選、清除關鍵字或完成一次訊號分析。" /> : filteredIncidents.map((incident) => <IncidentRow key={incident.id} incident={incident} onClick={() => setSelectedId(incident.id)} selected={incident.id === selectedId} />)}
+                <section className="panel queue-panel">
+                  <div className="panel-header">
+                    <h2>事件清單（{filteredIncidents.length}）</h2>
+                    <div className="segmented" role="group" aria-label="事件狀態篩選">
+                      {([["all", "全部"], ["open", "待審"], ["reviewed", "已審"]] as const).map(([key, label]) => (
+                        <button key={key} className={statusFilter === key ? "active" : ""} onClick={() => setStatusFilter(key)}>{label}</button>
+                      ))}
+                    </div>
+                  </div>
+                  <input className="queue-search" value={incidentQuery} onChange={(e) => setIncidentQuery(e.target.value)} placeholder="搜尋標題、摘要或 ID" aria-label="篩選事件" />
+                  <div className="queue-scroll">
+                    {filteredIncidents.length === 0 ? (
+                      <EmptyState title="沒有符合條件的事件" text="切換狀態篩選或清除關鍵字。" />
+                    ) : (
+                      filteredIncidents.map((incident) => (
+                        <IncidentRow key={incident.id} incident={incident} onClick={() => setSelectedId(incident.id)} selected={incident.id === selectedId} />
+                      ))
+                    )}
+                  </div>
                 </section>
-                <section className="detail-panel">
-                  {!selected ? <EmptyState title={selectedId ? "載入事件資料…" : "選擇一筆事件"} text="事件詳情會顯示訊號證據、模型告警和來源引用。" /> : <IncidentDetail incident={selected} connection={connection} reviewNote={reviewNote} setReviewNote={setReviewNote} reviewing={reviewing} submitReview={submitReview} />}
+
+                <section className="panel detail-panel">
+                  {!selected ? (
+                    <EmptyState title={selectedId ? "載入事件資料…" : "選擇一筆事件"} text="左側點選事件即可檢視完整分析證據與審核紀錄。" />
+                  ) : (
+                    <IncidentDetail incident={selected} connection={connection} reviewNote={reviewNote} setReviewNote={setReviewNote} reviewing={reviewing} submitReview={submitReview} />
+                  )}
                 </section>
               </div>
             </>
           )}
 
+          {tab === "benchmarks" && (
+            <>
+              <section className="page-heading">
+                <div>
+                  <h1>模型評估與公開基準</h1>
+                  <p>區分合成 seed 敏感度與公開資料集評估，所有數據皆對應 repo 內可重現腳本。</p>
+                </div>
+              </section>
+
+              <div className="bench-grid">
+                <section className="panel">
+                  <div className="panel-header"><h2>CWRU 48 kHz 跨負載門檻校準（Leave-One-RPM-Out）</h2></div>
+                  <div className="table-wrap">
+                    <table className="data-table">
+                      <thead>
+                        <tr><th>模型</th><th>ROC-AUC</th><th>P95 (F1 / Spec)</th><th>P99 (F1 / Spec)</th><th>Med+3.5·MAD</th><th>Med+5.0·MAD</th></tr>
+                      </thead>
+                      <tbody>
+                        {CWRU_THRESHOLD_ROWS.map((row) => (
+                          <tr key={row.model} className={row.highlight ? "row-highlight" : ""}>
+                            <td className="mono">{row.model}</td>
+                            <td className="mono">{row.rocAuc}</td>
+                            <td className="mono">{row.p95}</td>
+                            <td className="mono">{row.p99}</td>
+                            <td className="mono">{row.mad35}</td>
+                            <td className="mono"><strong>{row.mad50}</strong></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <figure className="bench-figure">
+                    <img src={`${import.meta.env.BASE_URL}figures/cwru-threshold-calibration.png`} alt="CWRU 跨負載門檻校準比較圖" />
+                  </figure>
+                </section>
+
+                <section className="panel">
+                  <div className="panel-header"><h2>取樣頻寬對軸承偵測影響</h2></div>
+                  <p className="panel-note">原生 48 kHz / 20.48 kHz 與抗混疊降取樣至 2 kHz 的實測對比，驗證不能把預設 Nyquist 上限視為保證有效頻寬。</p>
+                  <figure className="bench-figure">
+                    <img src={`${import.meta.env.BASE_URL}figures/sampling-rate-bandwidth-impact.png`} alt="取樣率頻寬影響比較圖" />
+                  </figure>
+                  <div className="panel-header sub-header"><h2>雙語知識檢索基準（12 題）</h2></div>
+                  <div className="table-wrap">
+                    <table className="data-table">
+                      <thead>
+                        <tr><th>方法</th><th>R@1</th><th>R@3</th><th>MRR</th><th>跨語/改寫 R@3</th></tr>
+                      </thead>
+                      <tbody>
+                        {RETRIEVAL_ROWS.map((row) => (
+                          <tr key={row.method}>
+                            <td>{row.method}</td>
+                            <td className="mono">{row.overallR1}</td>
+                            <td className="mono"><strong>{row.overallR3}</strong></td>
+                            <td className="mono"><strong>{row.mrr}</strong></td>
+                            <td className="mono"><strong>{row.xlingR3}</strong></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              </div>
+
+              <section className="panel mt-24">
+                <div className="panel-header"><h2>NASA IMS `2nd_test` Run-to-Failure 早期退化（984 筆快照）</h2></div>
+                <div className="table-wrap">
+                  <table className="data-table">
+                    <thead>
+                      <tr><th>取樣率</th><th>特徵集</th><th>模型</th><th>B1 首次連續告警（提前量）</th><th>B1 後期告警率</th><th>B2 健康對照早期誤報</th></tr>
+                    </thead>
+                    <tbody>
+                      {IMS_SUMMARY_ROWS.map((row) => (
+                        <tr key={`${row.fs}-${row.featureSet}-${row.model}`}>
+                          <td className="mono">{row.fs}</td>
+                          <td className="mono">{row.featureSet}</td>
+                          <td className="mono">{row.model}</td>
+                          <td className="mono">{row.b1Lead}</td>
+                          <td className="mono">{row.b1Late}</td>
+                          <td className="mono"><strong>{row.b2Early}</strong></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <figure className="bench-figure">
+                  <img src={`${import.meta.env.BASE_URL}figures/ims-2nd-test-lof-timeline.png`} alt="NASA IMS 2nd_test LOF 時間軸比較圖" />
+                </figure>
+              </section>
+
+              <section className="panel mt-24">
+                <div className="panel-header"><h2>合成資料多情境消融（10 seeds，僅供流程與敏感度參考）</h2></div>
+                <div className="table-wrap">
+                  <table className="data-table">
+                    <thead>
+                      <tr><th>情境</th><th>模型</th><th>core F1</th><th>core_bp_env F1</th><th>extended F1</th><th>最佳 PR-AUC</th></tr>
+                    </thead>
+                    <tbody>
+                      {SYNTHETIC_ABLATION_ROWS.map((row) => (
+                        <tr key={`${row.condition}-${row.model}`}>
+                          <td className="mono">{row.condition}</td>
+                          <td className="mono">{row.model}</td>
+                          <td className="mono">{row.coreF1}</td>
+                          <td className="mono"><strong>{row.bpEnvF1}</strong></td>
+                          <td className="mono">{row.extendedF1}</td>
+                          <td className="mono">{row.prAucBest}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </>
+          )}
+
           {tab === "knowledge" && (
             <>
-              <section className="page-heading"><div><h1>維護文件</h1><p>搜尋結果連回文件版本、來源雜湊與原文位置。</p></div><span className="source-total">{documents.length} 份文件</span></section>
-              <section className="knowledge-search-panel"><form className="large-search" onSubmit={runSearch}><input value={searchText} onChange={(event) => setSearchText(event.target.value)} placeholder="搜尋振動特徵、檢查方式或設備現象" aria-label="知識來源搜尋" /><button disabled={searching || connection === "checking"}>{searching ? "搜尋中" : "搜尋"}</button></form><div className="quick-queries" aria-label="範例查詢">{["bearing repeated impact", "軸承潤滑 包絡峰度", "baseplate anchor bolts shaking"].map((sample) => <button key={sample} type="button" className="query-chip" onClick={() => setSearchText(sample)}>{sample}</button>)}</div><p className="search-hint">{connection === "demo" ? "這是靜態快照的示例關鍵字比對；連接 API 後使用 BM25 或 Ollama bge-m3 Hybrid RRF 檢索。" : "英文詞與繁體中文字元 n-gram；結果附原文引用。"}</p></section>
-              {searchResults.length > 0 && <section className="results-section"><div className="section-heading"><h2>搜尋結果 <small>{searchResults.length}</small></h2></div><div className="citation-grid">{searchResults.map((result) => <CitationCard key={result.citation.chunk_id} citation={{ ...result.citation, excerpt: result.excerpt }} score={result.score} scoreLabel={connection === "demo" ? "比對" : "BM25"} />)}</div></section>}
-              <section className="results-section"><div className="section-heading"><h2>已索引文件</h2></div>{documents.length === 0 ? <EmptyState title="尚未索引文件" text="啟動 API 後，使用 indus-ops-index-knowledge 索引合成維護指引。" /> : <div className="document-list">{documents.map((document) => <article className="document-card" key={document.id}><h3>{document.title}</h3><p>{document.source_name}，修訂版 {document.revision}</p><span>{document.chunk_count} 個文字區段</span></article>)}</div>}</section>
+              <section className="page-heading">
+                <div>
+                  <h1>維護知識庫</h1>
+                  <p>檢索結果保留文件版本、來源雜湊與原文位移，支援離線 BM25 與本機 Ollama `bge-m3` Hybrid RAG。</p>
+                </div>
+                <span className="status-badge neutral">{documents.length} 份已索引文件</span>
+              </section>
+
+              <section className="panel">
+                <form className="search-row" onSubmit={runSearch}>
+                  <input value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="搜尋振動特徵、檢查方式或設備現象" aria-label="知識來源搜尋" />
+                  <label className="toggle-check">
+                    <input type="checkbox" checked={useHybrid} onChange={(e) => setUseHybrid(e.target.checked)} disabled={connection !== "online"} />
+                    <span>Hybrid RAG (bge-m3)</span>
+                  </label>
+                  <button className="btn-primary" disabled={searching || connection === "checking"}>{searching ? "搜尋中" : "搜尋"}</button>
+                </form>
+                <div className="quick-chips">
+                  {["bearing repeated impact", "軸承潤滑 包絡峰度", "baseplate anchor bolts shaking", "shaft offset thermal growth 2x"].map((q) => (
+                    <button key={q} type="button" className="chip" onClick={() => setSearchText(q)}>{q}</button>
+                  ))}
+                </div>
+                <p className="panel-note">
+                  {connection === "demo"
+                    ? "目前為唯讀靜態快照，僅執行示例關鍵字比對；啟動本機 API 後可切換 BM25 與 Ollama bge-m3 Hybrid RRF。"
+                    : `目前檢索模式：${retrievalMethod}（若 Ollama 未啟動會自動平滑退回 BM25）。`}
+                </p>
+              </section>
+
+              {searchResults.length > 0 && (
+                <section className="panel mt-24">
+                  <div className="panel-header"><h2>搜尋結果（{searchResults.length}）</h2></div>
+                  <div className="citation-grid">
+                    {searchResults.map((result) => (
+                      <CitationCard key={result.citation.chunk_id} citation={{ ...result.citation, excerpt: result.excerpt }} score={result.score} scoreLabel={connection === "demo" ? "比對" : retrievalMethod} />
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              <section className="panel mt-24">
+                <div className="panel-header"><h2>已索引文件清單</h2></div>
+                {documents.length === 0 ? (
+                  <EmptyState title="尚未索引文件" text="啟動 API 後，使用 indus-ops-index-knowledge 索引參考文件。" />
+                ) : (
+                  <div className="table-wrap">
+                    <table className="data-table">
+                      <thead><tr><th>標題</th><th>檔案名稱</th><th>修訂版</th><th>切塊數</th></tr></thead>
+                      <tbody>
+                        {documents.map((doc) => (
+                          <tr key={doc.id}>
+                            <td><strong>{doc.title}</strong></td>
+                            <td className="mono">{doc.source_name}</td>
+                            <td className="mono">{doc.revision}</td>
+                            <td className="mono">{doc.chunk_count}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
             </>
           )}
         </div>
@@ -349,14 +600,18 @@ function App() {
   );
 }
 
-function IncidentRow({ incident, onClick, selected = false, summary }: { incident: Incident; onClick: () => void; selected?: boolean; summary?: string }) {
+function IncidentRow({ incident, onClick, selected = false }: { incident: Incident; onClick: () => void; selected?: boolean }) {
   const isOpen = incident.status === "open";
   const report = incident.investigation_report;
   const alerts = Object.values(report?.signal_findings?.model_alerts ?? {}).reduce((total, item) => total + item.window_indexes.length, 0);
   return (
     <button className={`incident-row ${selected ? "selected" : ""}`} onClick={onClick}>
-      <span className="incident-copy"><b>{incident.title}</b><small>{summary ?? incident.summary}</small><span className="incident-id">{incident.id.slice(0, 8)}　{dateLabel(incident.created_at)}</span></span>
-      <span className="incident-row-meta">{alerts > 0 && <small>{alerts} 個告警視窗</small>}<b className={`status-pill ${isOpen ? "open" : "reviewed"}`}>{isOpen ? "待審核" : "已審核"}</b></span>
+      <div className="incident-copy">
+        <strong>{incident.title}</strong>
+        <p>{incident.summary}</p>
+        <span className="incident-meta">{incident.id.slice(0, 8)} · {dateLabel(incident.created_at)}{alerts > 0 ? ` · ${alerts} 個告警視窗` : ""}</span>
+      </div>
+      <span className={`status-badge ${isOpen ? "open" : "reviewed"}`}>{isOpen ? "待審核" : "已審核"}</span>
     </button>
   );
 }
@@ -384,23 +639,57 @@ function IncidentDetail({
   const windowCount = Math.max(
     1,
     Math.ceil((evidence?.sample_count ?? 0) / Math.max(1, (evidence?.sample_rate_hz ?? 1) * (evidence?.window_seconds ?? 1))),
-    ...((findings?.change_point_window_indexes ?? []).map((i) => i + 1)),
+    ...(findings?.change_point_window_indexes ?? []).map((i) => i + 1),
     ...modelAlerts.flatMap(([, d]) => d.window_indexes.map((i) => i + 1)),
   );
   const cpSet = new Set(findings?.change_point_window_indexes ?? []);
   const activeModels = activeWindow === null ? [] : modelAlerts.filter(([, d]) => d.window_indexes.includes(activeWindow)).map(([name]) => name);
+
   return (
     <div className="detail-content">
-      <div className="detail-heading"><div><h2>{incident.title}</h2><div className="detail-subline"><span className={`status-pill ${incident.status === "open" ? "open" : "reviewed"}`}>{incident.status === "open" ? "待審核" : "已審核"}</span><span>{incident.id}</span></div></div><div className="detail-actions"><span className="detail-date">建立於<br /><b>{dateLabel(incident.created_at)}</b></span><div className="export-actions"><button className="quiet-button" onClick={() => downloadFile(`incident-${incident.id.slice(0, 8)}.json`, JSON.stringify(incident, null, 2), "application/json")}>匯出 JSON</button><button className="quiet-button" onClick={() => downloadFile(`incident-${incident.id.slice(0, 8)}.md`, incidentToMarkdown(incident), "text/markdown;charset=utf-8")}>匯出 MD</button></div></div></div>
-      <p className="incident-summary">{incident.summary}</p>
-      <p className="review-required"><b>工程師判讀</b><span>模型告警與文件檢索只提供線索，根因尚未確認。</span></p>
+      <div className="detail-header">
+        <div>
+          <h2>{incident.title}</h2>
+          <div className="detail-subline">
+            <span className={`status-badge ${incident.status === "open" ? "open" : "reviewed"}`}>{incident.status === "open" ? "待審核" : "已審核"}</span>
+            <span className="mono">{incident.id}</span>
+            <span>{dateLabel(incident.created_at)}</span>
+          </div>
+        </div>
+        <div className="export-actions">
+          <button className="btn-secondary" onClick={() => downloadFile(`incident-${incident.id.slice(0, 8)}.json`, JSON.stringify(incident, null, 2), "application/json")}>匯出 JSON</button>
+          <button className="btn-secondary" onClick={() => downloadFile(`incident-${incident.id.slice(0, 8)}.md`, incidentToMarkdown(incident), "text/markdown;charset=utf-8")}>匯出 Markdown</button>
+        </div>
+      </div>
 
-      <section className="detail-section"><div className="section-title"><h3>分析證據</h3></div>
-        {!evidence ? <p className="muted">此事件沒有結構化調查報告。</p> : <div className="evidence-grid"><Evidence label="設備" value={evidence.equipment_id ?? "—"} /><Evidence label="取樣率" value={`${evidence.sample_rate_hz?.toLocaleString() ?? "—"} Hz`} /><Evidence label="Nyquist 上限" value={`${evidence.nyquist_hz?.toLocaleString() ?? "—"} Hz`} /><Evidence label="訊號單位" value={evidence.signal_unit ?? "未指定"} /><Evidence label="資料點數" value={evidence.sample_count?.toLocaleString() ?? "—"} /><Evidence label="特徵視窗" value={`${evidence.window_seconds ?? "—"} s`} /><Evidence label="特徵集" value={evidence.feature_set ?? "core"} mono /><Evidence label="來源檔案" value={evidence.source_filename ?? "—"} /><Evidence label="來源 SHA-256" value={shortHash(evidence.source_sha256)} mono /></div>}
+      <p className="detail-summary">{incident.summary}</p>
+      <div className="banner banner-warning"><strong>人工審核要求：</strong>模型告警與檢索引用僅提供調查線索，根因尚未確認。</div>
+
+      <section className="detail-section">
+        <h3>分析證據與追溯</h3>
+        {!evidence ? (
+          <p className="muted">此事件沒有結構化調查報告。</p>
+        ) : (
+          <div className="evidence-grid">
+            <Evidence label="設備識別" value={evidence.equipment_id ?? "—"} />
+            <Evidence label="取樣率" value={`${evidence.sample_rate_hz?.toLocaleString() ?? "—"} Hz`} />
+            <Evidence label="Nyquist 上限" value={`${evidence.nyquist_hz?.toLocaleString() ?? "—"} Hz`} />
+            <Evidence label="訊號單位" value={evidence.signal_unit ?? "未指定"} />
+            <Evidence label="資料點數" value={evidence.sample_count?.toLocaleString() ?? "—"} />
+            <Evidence label="視窗長度" value={`${evidence.window_seconds ?? "—"} s`} />
+            <Evidence label="特徵集" value={evidence.feature_set ?? "core"} mono />
+            <Evidence label="來源檔案" value={evidence.source_filename ?? "—"} />
+            <Evidence label="來源 SHA-256" value={shortHash(evidence.source_sha256)} mono />
+          </div>
+        )}
       </section>
 
-      <section className="detail-section"><div className="section-title"><h3>訊號模型結果</h3></div>
-        <div className="finding-strip"><div><span>變點視窗</span><b>{findings?.change_point_window_indexes?.length ? findings.change_point_window_indexes.join(", ") : "未偵測到"}</b></div><div><span>觸發模型</span><b>{modelAlerts.length || "0"}</b></div></div>
+      <section className="detail-section">
+        <h3>訊號模型與異常視窗時間軸</h3>
+        <div className="finding-strip">
+          <div><span>PELT 變點視窗</span><strong>{findings?.change_point_window_indexes?.length ? findings.change_point_window_indexes.join(", ") : "未偵測到"}</strong></div>
+          <div><span>觸發告警模型數</span><strong>{modelAlerts.length}</strong></div>
+        </div>
         {windowCount > 1 && windowCount <= 60 && (
           <div className="timeline-block">
             <div className="timeline-strip" role="group" aria-label="異常視窗時間軸">
@@ -412,7 +701,6 @@ function IncidentDetail({
                     key={index}
                     type="button"
                     className={`timeline-cell ${hitCount > 0 ? "alert" : ""} ${isCp ? "cp" : ""} ${activeWindow === index ? "active" : ""}`}
-                    aria-label={`視窗 ${index}${hitCount ? `，${hitCount} 個模型告警` : ""}${isCp ? "，PELT 變點" : ""}`}
                     onClick={() => setActiveWindow(activeWindow === index ? null : index)}
                   >
                     {index}
@@ -422,21 +710,43 @@ function IncidentDetail({
             </div>
             <p className="timeline-caption">
               {activeWindow === null
-                ? "點選視窗編號檢視該窗觸發模型與變點標記（虛線框為 PELT 變點，底色為模型告警）。"
+                ? "點選視窗編號檢視該窗模型告警與變點標記（橘底＝告警、紅虛框＝PELT 變點）。"
                 : `視窗 ${activeWindow}：${cpSet.has(activeWindow) ? "PELT 變點" : "非變點"}；${activeModels.length ? `觸發 ${activeModels.map((n) => n.replaceAll("_", " ")).join(", ")}` : "無模型告警"}`}
             </p>
           </div>
         )}
-        {modelAlerts.length > 0 && <div className="model-list">{modelAlerts.map(([name, detail]) => <div className="model-row" key={name}><span className="model-name">{name.replaceAll("_", " ")}</span><span>告警視窗 {detail.window_indexes.join(", ")}</span><b>{detail.window_indexes.length}</b></div>)}</div>}
+        {modelAlerts.length > 0 && (
+          <div className="table-wrap mt-12">
+            <table className="data-table">
+              <thead><tr><th>模型</th><th>告警視窗索引</th><th>告警數</th></tr></thead>
+              <tbody>
+                {modelAlerts.map(([name, detail]) => (
+                  <tr key={name}>
+                    <td className="mono">{name}</td>
+                    <td className="mono">{detail.window_indexes.join(", ")}</td>
+                    <td className="mono"><strong>{detail.window_indexes.length}</strong></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
 
-      <section className="detail-section"><div className="section-title"><h3>知識引用</h3><span className="section-count">{incident.knowledge_citations.length} 份</span></div>
-        {incident.knowledge_citations.length > 0 ? <div className="detail-citations">{incident.knowledge_citations.map((citation) => <CitationCard key={citation.chunk_id} citation={citation} />)}</div> : <p className="muted">此調查沒有擷取到相關知識來源。</p>}
+      <section className="detail-section">
+        <h3>維護文件引用（{incident.knowledge_citations.length}）</h3>
+        {incident.knowledge_citations.length > 0 ? (
+          <div className="citation-grid">
+            {incident.knowledge_citations.map((citation) => <CitationCard key={citation.chunk_id} citation={citation} />)}
+          </div>
+        ) : (
+          <p className="muted">此調查沒有擷取到相關知識來源。</p>
+        )}
       </section>
 
       {report?.grounded_summary?.claims && report.grounded_summary.claims.length > 0 && (
         <section className="detail-section">
-          <div className="section-title"><h3>受約束引用摘要</h3><span className="section-count">{report.grounded_summary.generator ?? "deterministic"}</span></div>
+          <h3>受約束引用摘要（{report.grounded_summary.generator ?? "deterministic"}）</h3>
           <ul className="grounded-claims">
             {report.grounded_summary.claims.map((claim, idx) => (
               <li key={idx}>
@@ -448,18 +758,45 @@ function IncidentDetail({
         </section>
       )}
 
-      {incident.status === "open" ? <section className="review-form"><div className="section-title"><h3>記錄審核結果</h3></div><label htmlFor="review-note">審核備註</label><textarea id="review-note" value={reviewNote} onChange={(event) => setReviewNote(event.target.value)} placeholder="記錄觀察、補充證據或需要追查的項目" rows={3} disabled={connection !== "online"} /><div className="review-actions"><button className="review-button confirmed" disabled={reviewing || connection !== "online"} onClick={() => submitReview("confirmed")}>確認異常</button><button className="review-button false-positive" disabled={reviewing || connection !== "online"} onClick={() => submitReview("false_positive")}>標記誤報</button><button className="review-button more-data" disabled={reviewing || connection !== "online"} onClick={() => submitReview("needs_more_data")}>需要更多資料</button></div>{connection === "demo" && <small className="readonly-note">展示資料為唯讀；連接 API 後可記錄審核。</small>}</section> : <section className="reviewed-banner"><b>此事件已完成審核</b><small>{incident.reviewed_at ? dateLabel(incident.reviewed_at) : "審核記錄已保存"}</small></section>}
-      {report?.tool_trace && <details className="trace-details"><summary>檢視工具執行紀錄</summary><div>{report.tool_trace.map((tool, index) => <div className="trace-row" key={`${tool.tool}-${index}`}><code>{String(index + 1).padStart(2, "0")}</code><b>{tool.tool}</b><span>{tool.result ?? `${tool.result_count ?? 0} 筆結果`}</span></div>)}</div></details>}
+      {incident.status === "open" ? (
+        <section className="review-form">
+          <h3>工程師審核處置</h3>
+          <textarea value={reviewNote} onChange={(e) => setReviewNote(e.target.value)} placeholder="填寫現場確認結果、補充量測或後續追查事項" rows={3} disabled={connection !== "online"} />
+          <div className="review-actions">
+            <button className="btn-danger" disabled={reviewing || connection !== "online"} onClick={() => submitReview("confirmed")}>確認異常</button>
+            <button className="btn-secondary" disabled={reviewing || connection !== "online"} onClick={() => submitReview("false_positive")}>標記誤報</button>
+            <button className="btn-primary" disabled={reviewing || connection !== "online"} onClick={() => submitReview("needs_more_data")}>需要更多資料</button>
+          </div>
+          {connection === "demo" && <p className="muted">唯讀展示模式不可提交審核；請連接本機 FastAPI 後操作。</p>}
+        </section>
+      ) : (
+        <div className="banner banner-success"><strong>已完成審核：</strong>{incident.reviewed_at ? dateLabel(incident.reviewed_at) : "審核紀錄已保存"}</div>
+      )}
+
+      {report?.tool_trace && (
+        <details className="trace-details">
+          <summary>檢視工具執行軌跡（{report.tool_trace.length} 步驟）</summary>
+          <div className="trace-list">
+            {report.tool_trace.map((tool, index) => (
+              <div className="trace-row" key={`${tool.tool}-${index}`}>
+                <code className="mono">{String(index + 1).padStart(2, "0")}</code>
+                <strong>{tool.tool}</strong>
+                <span>{tool.result ?? `${tool.result_count ?? 0} 筆結果`}</span>
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
     </div>
   );
 }
 
 function Evidence({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {
-  return <div className="evidence-item"><span>{label}</span><b className={mono ? "mono" : ""}>{value}</b></div>;
+  return <div className="evidence-item"><span>{label}</span><strong className={mono ? "mono" : ""}>{value}</strong></div>;
 }
 
 function EmptyState({ title, text }: { title: string; text: string }) {
-  return <div className="empty-state"><b>{title}</b><p>{text}</p></div>;
+  return <div className="empty-state"><strong>{title}</strong><p>{text}</p></div>;
 }
 
 export default App;

@@ -56,6 +56,8 @@ pnpm --dir frontend install
 pnpm --dir frontend dev
 ```
 
+啟動後可於本機瀏覽器開啟終端機顯示的網址（預設 `http://localhost:5173`），包含「總覽」、「事件調查」、「模型與基準」（內嵌 CWRU / NASA IMS / 檢索實測圖表）與「維護知識庫」（連線 API 後可切換 `Hybrid RAG (bge-m3)`）。
+
 Set `VITE_API_BASE_URL` to use a reachable API. Without one, the interface falls back to the read-only static snapshot. GitHub Pages deploys from `main` through [the Pages workflow](.github/workflows/deploy-pages.yml).
 
 After regenerating the PHM demo, refresh the checked-in showcase snapshot with `python scripts/refresh_static_demo.py`.

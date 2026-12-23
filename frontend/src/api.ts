@@ -20,10 +20,11 @@ export const api = {
   incidents: () => request<Incident[]>("/v1/incidents?limit=100"),
   incident: (id: string) => request<Incident>(`/v1/incidents/${encodeURIComponent(id)}`),
   documents: () => request<Array<{ id: string; title: string; source_name: string; revision: string; chunk_count: number }>>("/v1/knowledge/documents"),
-  search: (query: string) => request<{ results: KnowledgeResult[] }>("/v1/knowledge/search", {
-    method: "POST",
-    body: JSON.stringify({ query, top_k: 6 }),
-  }),
+  search: (query: string, useHybrid = false) =>
+    request<{ retrieval_method?: string; results: KnowledgeResult[] }>("/v1/knowledge/search", {
+      method: "POST",
+      body: JSON.stringify({ query, top_k: 6, use_hybrid: useHybrid }),
+    }),
   review: (id: string, disposition: "confirmed" | "false_positive" | "needs_more_data", note: string) =>
     request<{ id: string }>(`/v1/incidents/${encodeURIComponent(id)}/reviews`, {
       method: "POST",
