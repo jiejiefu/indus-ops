@@ -136,6 +136,8 @@ class KnowledgeSearchRequest(BaseModel):
     query: str = Field(min_length=1, max_length=2_000)
     top_k: int = Field(default=5, ge=1, le=20)
     equipment_type: str | None = Field(default=None, max_length=100)
+    use_hybrid: bool = Field(default=False, description="啟用選擇性 Ollama embedding + BM25 RRF 混合檢索；失敗時退回 BM25")
+    use_ollama_rerank: bool = Field(default=False, description="嘗試以本機 Ollama /api/rerank 重排；不可用時退回原分數")
 
 
 class InvestigationCreate(BaseModel):
@@ -147,6 +149,8 @@ class InvestigationCreate(BaseModel):
     equipment_type: str | None = Field(default=None, max_length=100)
     created_by: str = Field(min_length=1, max_length=100)
     title: str | None = Field(default=None, max_length=200)
+    use_hybrid: bool = Field(default=False)
+    use_ollama_rerank: bool = Field(default=False)
 
 
 class RecordCreated(BaseModel):

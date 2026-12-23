@@ -13,7 +13,8 @@ from pathlib import Path
 from typing import Any
 
 from indus_ops.knowledge import search_chunks, split_chunks
-from indus_ops.retrieval import FTS5ChunkIndex, reciprocal_rank_fusion
+from indus_ops.ollama_adapter import OllamaEmbeddingProvider, rerank_with_ollama
+from indus_ops.retrieval import FTS5ChunkIndex, hybrid_search_chunks, reciprocal_rank_fusion
 
 
 def _load_corpus(knowledge_dir: Path) -> list[dict[str, Any]]:
@@ -54,7 +55,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--knowledge-dir", type=Path, default=Path("data/synthetic/knowledge"))
     parser.add_argument("--queries", type=Path, default=Path("data/synthetic/knowledge/eval_queries.json"))
-    parser.add_argument("--retriever", choices=("bm25", "fts5", "rrf_bm25_fts5"), default="bm25")
+    parser.add_argument(
+        "--retriever",
+        choices=("bm25", "fts5", "rrf_bm25_fts5", "hybrid_ollama", "hybrid_ollama_rerank"),
+        default="bm25",
+    )
+    parser.add_argument("--embedding-model", default="bge-m3")
     parser.add_argument("--top-k", type=int, default=5)
     parser.add_argument("--output", type=Path, default=Path("artifacts/knowledge-eval/bm25-baseline.json"))
     args = parser.parse_args()
@@ -65,6 +71,11 @@ def main() -> None:
 
     fts_index = FTS5ChunkIndex()
     fts_index.index_chunks(chunks)
+    embedding_provider = (
+        OllamaEmbeddingProvider(model=args.embedding_model)
+        if args.retriever in ("hybrid_ollama", "hybrid_ollama_rerank")
+        else None
+    )
 
     results: list[dict[str, Any]] = []
     by_category: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -76,10 +87,20 @@ def main() -> None:
                 hits = search_chunks(item["query"], chunks, limit=args.top_k, equipment_type="rotating_equipment")
             elif args.retriever == "fts5":
                 hits = fts_index.search(item["query"], limit=args.top_k, equipment_type="rotating_equipment")
-            else:
+            elif args.retriever == "rrf_bm25_fts5":
                 bm25_hits = search_chunks(item["query"], chunks, limit=max(args.top_k * 2, 10), equipment_type="rotating_equipment")
                 fts_hits = fts_index.search(item["query"], limit=max(args.top_k * 2, 10), equipment_type="rotating_equipment")
                 hits = reciprocal_rank_fusion([bm25_hits, fts_hits], limit=args.top_k)
+            else:
+                hits = hybrid_search_chunks(
+                    item["query"],
+                    chunks,
+                    limit=max(args.top_k * 2, 10) if args.retriever == "hybrid_ollama_rerank" else args.top_k,
+                    equipment_type="rotating_equipment",
+                    embedding_provider=embedding_provider,
+                )
+                if args.retriever == "hybrid_ollama_rerank":
+                    hits = rerank_with_ollama(item["query"], hits, top_k=args.top_k)
             rank: int | None = None
             for index, hit in enumerate(hits, start=1):
                 if hit["source_name"] in expected:
@@ -112,7 +133,7 @@ def main() -> None:
     args.output.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     overall = summary["overall"]
-    print(f"Wrote BM25 retrieval eval ({summary['corpus_document_count']} docs, {len(results)} queries) to {args.output}")
+    print(f"Wrote {args.retriever} retrieval eval ({summary['corpus_document_count']} docs, {len(results)} queries) to {args.output}")
     print(
         f"overall: R@1={overall['recall_at_1']:.3f} R@3={overall['recall_at_3']:.3f} "
         f"R@5={overall['recall_at_5']:.3f} MRR={overall['mrr']:.3f}"

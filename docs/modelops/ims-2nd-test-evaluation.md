@@ -43,6 +43,8 @@ PYTHONPATH=src python scripts/evaluate_ims_run_to_failure.py \
 
 Bearing 1 在原生 20,480 Hz 下，四組特徵集的 PELT 第一個變點皆穩定落在 **index 540**。
 
+![NASA IMS 2nd_test LOF Timeline](figures/ims-2nd-test-lof-timeline.png)
+
 ### 2. 抗混疊降取樣 2,048 Hz（Nyquist 上限 1,024 Hz，`scipy.signal.resample_poly`）
 
 | 特徵集 | 模型 | Bearing 1 首次連續告警（提前量） | B1 early / late 告警率 | Bearing 2 首次連續告警（提前量） | B2 early / late 告警率 |

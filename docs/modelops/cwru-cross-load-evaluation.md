@@ -58,6 +58,23 @@ PYTHONPATH=src python scripts/evaluate_cwru_cross_load.py \
 2. **跨負載門檻漂移（Threshold Shift）是主要誤報來源**：在 48 kHz 下，即使 `one_class_svm` 與 `lof` 的排序能力達到 **ROC-AUC = 1.000**，直接套用其他負載的 **P95 門檻** 仍使 `specificity` 掉至 **0.541–0.568**（約 43–46% 健康視窗誤報）；相較之下 `isolation_forest` 在跨負載下穩定許多（specificity **0.838**）。
 3. **低取樣率下的特徵選擇差異**：在 2 kHz 時，`core_bp_env` 對 `isolation_forest` 有小幅增益（PR-AUC 0.994 → **0.996**、ROC-AUC 0.938 → **0.954**），但堆疊全域高階統計的 `extended` / `full` 在跨負載下反而使 Recall 下降。
 
+## 跨負載門檻校準研究 | Threshold Calibration Study（48 kHz, `core_bp_env`）
+
+重現腳本：[plot_public_dataset_research.py](../../scripts/plot_public_dataset_research.py)（摘要存於 [threshold-calibration-summary.json](../../artifacts/model-evaluation/threshold-calibration-summary.json)）。
+
+| 模型 | ROC-AUC | `p95` (F1 / Spec) | `p99` (F1 / Spec) | `mad_3.5` (F1 / Spec) | `mad_5.0` (F1 / Spec) |
+| :--- | ---: | :---: | :---: | :---: | :---: |
+| `isolation_forest` | 0.980 | 0.987 / 0.838 | 0.977 / 0.838 | 0.991 / 0.770 | **0.992 / 0.932** |
+| `one_class_svm` | 1.000 | 0.983 / 0.554 | 0.983 / 0.554 | 0.982 / 0.541 | 0.983 / 0.554 |
+| `lof` | 1.000 | 0.983 / 0.554 | 0.983 / 0.554 | 0.980 / 0.500 | 0.980 / 0.500 |
+
+- **`isolation_forest` + `median + 5.0 × MAD`** 將跨負載 specificity 從 **0.838 提升至 0.932**（誤報減半以上），同時維持 **Recall 0.990 / Precision 0.995 / F1 0.992**。
+- **`one_class_svm` 與 `lof`** 即使拉高到 `p99` 或 `mad_5.0`，specificity 仍卡在 **0.500–0.554**：代表密度型模型對未見過負載的分數分佈直接偏移，**單純調門檻無法根治**，必須改採分層工況校準或選擇樹狀隔離模型。
+
+![CWRU Cross-Load Threshold Calibration](figures/cwru-threshold-calibration.png)
+
+![Sampling Rate Bandwidth Impact](figures/sampling-rate-bandwidth-impact.png)
+
 ## 限制與後續方向
 
 - CWRU 為人工單點加工（EDM）故障，且測試檔皆已達明顯異常程度，**不代表早期漸進退化**。

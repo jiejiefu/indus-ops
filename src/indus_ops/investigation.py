@@ -10,6 +10,9 @@ from uuid import uuid4
 
 from .database import Database, MissingRecordError, utc_now
 from .knowledge import search_chunks
+from .ollama_adapter import OllamaEmbeddingProvider, rerank_with_ollama
+from .retrieval import hybrid_search_chunks
+from .summary_contract import build_deterministic_summary
 
 
 def run_investigation(
@@ -20,6 +23,8 @@ def run_investigation(
     top_k: int = 5,
     equipment_type: str | None = None,
     title: str | None = None,
+    use_hybrid: bool = False,
+    use_ollama_rerank: bool = False,
 ) -> dict[str, Any]:
     """呼叫分析與文件檢索工具，建立可追溯且待人工確認的調查報告。
 
@@ -40,7 +45,25 @@ def run_investigation(
     }
 
     knowledge_chunks = database.list_knowledge_chunks(equipment_type)
-    matches = search_chunks(query, knowledge_chunks, limit=top_k, equipment_type=equipment_type)
+    retrieval_method = "bm25_lexical_v1"
+    if use_hybrid:
+        try:
+            matches = hybrid_search_chunks(
+                query,
+                knowledge_chunks,
+                limit=max(top_k * 2, 10) if use_ollama_rerank else top_k,
+                equipment_type=equipment_type,
+                embedding_provider=OllamaEmbeddingProvider(),
+            )
+            retrieval_method = "hybrid_bm25_ollama_rrf_v1"
+        except RuntimeError:
+            matches = search_chunks(query, knowledge_chunks, limit=top_k, equipment_type=equipment_type)
+            retrieval_method = "bm25_lexical_fallback_v1"
+    else:
+        matches = search_chunks(query, knowledge_chunks, limit=top_k, equipment_type=equipment_type)
+    if use_ollama_rerank and matches:
+        matches = rerank_with_ollama(query, matches, top_k=top_k)
+        retrieval_method = f"{retrieval_method}+rerank"
     citations = [
         {
             "chunk_id": item["chunk_id"],
@@ -89,18 +112,20 @@ def run_investigation(
             "model_alerts": model_alerts,
             "alerted_model_count": len(model_alerts),
         },
+        "retrieval_method": retrieval_method,
         "knowledge_results": citations,
         "limitations": [
             "Model alerts indicate score threshold crossings; they do not establish a fault cause.",
-            "Knowledge matches are lexical retrieval results and may omit relevant paraphrases.",
+            "Knowledge matches are retrieved excerpts; lexical fallback may omit relevant paraphrases.",
             "No maintenance action is recommended without qualified engineer review.",
         ],
         "tool_trace": [
             {"tool": "get_analysis_run", "input": {"analysis_run_id": analysis_run_id}, "result": "analysis evidence loaded"},
-            {"tool": "search_knowledge", "input": {"query": query, "top_k": top_k, "equipment_type": equipment_type}, "result_count": len(citations)},
+            {"tool": "search_knowledge", "input": {"query": query, "top_k": top_k, "equipment_type": equipment_type, "retrieval_method": retrieval_method}, "result_count": len(citations)},
             {"tool": "create_incident", "input": {"analysis_run_id": analysis_run_id, "incident_id": incident_id}, "result": "open incident created"},
         ],
     }
+    report["grounded_summary"] = build_deterministic_summary(report)
     summary = (
         f"Evidence collection found change points at windows {change_points}; "
         f"{len(model_alerts)} model(s) flagged at least one window and {len(citations)} knowledge excerpt(s) matched. "

@@ -82,7 +82,7 @@ button:active { transform: translateY(1px); }
 .theme-toggle:hover, .quiet-button:hover { color: var(--ink); background: var(--paper-raised); }
 .page-content { width: min(100% - 80px, 1160px); margin: 0 auto; padding: 39px 0 64px; }
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
-.page-heading h1 { max-width: 18ch; margin: 0; color: var(--ink); font-family: var(--display-face); font-size: clamp(29px, 3vw, 39px); font-weight: 600; letter-spacing: -.035em; line-height: 1.12; overflow-wrap: break-word; }
+.page-heading h1 { max-width: 18ch; margin: 0; color: var(--ink); font-family: var(--display-face); font-size: clamp(29px, 3vw, 39px); font-weight: 600; letter-spacing: -.035em; line-height: 1.12; overflow-wrap: break-word; text-wrap: balance; }
 .page-heading p { max-width: 62ch; margin: 8px 0 0; color: var(--muted); font-size: 14px; }
 
 .demo-note, .notice { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding: 10px 0; color: var(--muted); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 12px; }
@@ -258,8 +258,55 @@ button:active { transform: translateY(1px); }
 }
 
 .export-actions .quiet-button {
-  padding: 0.28rem 0.65rem;
-  font-size: 0.8rem;
+  min-height: 30px;
+  padding: 4px 9px;
+  font-size: 11px;
+}
+
+.timeline-block {
+  margin-top: 12px;
+}
+
+.timeline-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(26px, 1fr));
+  gap: 3px;
+}
+
+.timeline-cell {
+  min-height: 26px;
+  padding: 2px 0;
+  color: var(--muted);
+  background: var(--paper-recessed);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  font-family: var(--measure-face);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.timeline-cell.alert {
+  color: var(--warning);
+  background: var(--warning-soft);
+  border-color: color-mix(in srgb, var(--warning) 45%, var(--line));
+}
+
+.timeline-cell.cp {
+  border-style: dashed;
+  border-color: var(--danger);
+}
+
+.timeline-cell.active {
+  color: var(--paper-raised);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.timeline-caption {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 11px;
 }
 
 @media (max-width: 720px) {

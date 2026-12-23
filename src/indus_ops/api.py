@@ -16,6 +16,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from .database import AnalysisMetadataError, Database, DuplicateKnowledgeError, MissingRecordError, StateConflictError
 from .investigation import run_investigation
 from .knowledge import search_chunks
+from .ollama_adapter import OllamaEmbeddingProvider, rerank_with_ollama
+from .retrieval import hybrid_search_chunks
 from .schemas import (
     AnalysisRunCreate,
     EquipmentCreate,
@@ -146,12 +148,30 @@ def create_app(database_path: str | Path | None = None) -> FastAPI:
 
     @application.post("/v1/knowledge/search", tags=["knowledge"])
     def search_knowledge(payload: KnowledgeSearchRequest) -> dict[str, Any]:
-        """以 BM25 搜尋，回傳精確來源引用，不生成未經引用的答案。
+        """搜尋知識來源，預設使用 BM25；啟用 use_hybrid 時可結合 Ollama embedding 並於失敗時平滑退回。
 
-        Search with BM25 and return exact source citations without generating uncited answers.
+        Search knowledge sources with BM25 by default, or optional Ollama hybrid RRF with fallback.
         """
         chunks = database.list_knowledge_chunks(payload.equipment_type)
-        matches = search_chunks(payload.query, chunks, payload.top_k, payload.equipment_type)
+        retrieval_method = "bm25-lexical-v1"
+        if payload.use_hybrid:
+            try:
+                matches = hybrid_search_chunks(
+                    payload.query,
+                    chunks,
+                    limit=max(payload.top_k * 2, 10) if payload.use_ollama_rerank else payload.top_k,
+                    equipment_type=payload.equipment_type,
+                    embedding_provider=OllamaEmbeddingProvider(),
+                )
+                retrieval_method = "hybrid-bm25-ollama-rrf-v1"
+            except RuntimeError:
+                matches = search_chunks(payload.query, chunks, payload.top_k, payload.equipment_type)
+                retrieval_method = "bm25-lexical-fallback-v1"
+        else:
+            matches = search_chunks(payload.query, chunks, payload.top_k, payload.equipment_type)
+        if payload.use_ollama_rerank and matches:
+            matches = rerank_with_ollama(payload.query, matches, top_k=payload.top_k)
+            retrieval_method = f"{retrieval_method}+rerank"
         results = [
             {
                 "score": round(item["score"], 6),
@@ -172,7 +192,7 @@ def create_app(database_path: str | Path | None = None) -> FastAPI:
             }
             for item in matches
         ]
-        return {"query": payload.query, "retrieval_method": "bm25-lexical-v1", "results": results}
+        return {"query": payload.query, "retrieval_method": retrieval_method, "results": results}
 
     @application.post("/v1/investigations", status_code=status.HTTP_201_CREATED, tags=["incidents"])
     def investigate(payload: InvestigationCreate) -> dict[str, Any]:
@@ -189,6 +209,8 @@ def create_app(database_path: str | Path | None = None) -> FastAPI:
                 top_k=payload.top_k,
                 equipment_type=payload.equipment_type,
                 title=payload.title,
+                use_hybrid=payload.use_hybrid,
+                use_ollama_rerank=payload.use_ollama_rerank,
             )
         except MissingRecordError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc

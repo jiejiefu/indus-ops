@@ -344,6 +344,15 @@ function IncidentDetail({
   const evidence = report?.analysis_evidence;
   const findings = report?.signal_findings;
   const modelAlerts = Object.entries(findings?.model_alerts ?? {});
+  const [activeWindow, setActiveWindow] = useState<number | null>(null);
+  const windowCount = Math.max(
+    1,
+    Math.ceil((evidence?.sample_count ?? 0) / Math.max(1, (evidence?.sample_rate_hz ?? 1) * (evidence?.window_seconds ?? 1))),
+    ...((findings?.change_point_window_indexes ?? []).map((i) => i + 1)),
+    ...modelAlerts.flatMap(([, d]) => d.window_indexes.map((i) => i + 1)),
+  );
+  const cpSet = new Set(findings?.change_point_window_indexes ?? []);
+  const activeModels = activeWindow === null ? [] : modelAlerts.filter(([, d]) => d.window_indexes.includes(activeWindow)).map(([name]) => name);
   return (
     <div className="detail-content">
       <div className="detail-heading"><div><h2>{incident.title}</h2><div className="detail-subline"><span className={`status-pill ${incident.status === "open" ? "open" : "reviewed"}`}>{incident.status === "open" ? "待審核" : "已審核"}</span><span>{incident.id}</span></div></div><div className="detail-actions"><span className="detail-date">建立於<br /><b>{dateLabel(incident.created_at)}</b></span><div className="export-actions"><button className="quiet-button" onClick={() => downloadFile(`incident-${incident.id.slice(0, 8)}.json`, JSON.stringify(incident, null, 2), "application/json")}>匯出 JSON</button><button className="quiet-button" onClick={() => downloadFile(`incident-${incident.id.slice(0, 8)}.md`, incidentToMarkdown(incident), "text/markdown;charset=utf-8")}>匯出 MD</button></div></div></div>
@@ -356,6 +365,32 @@ function IncidentDetail({
 
       <section className="detail-section"><div className="section-title"><h3>訊號模型結果</h3></div>
         <div className="finding-strip"><div><span>變點視窗</span><b>{findings?.change_point_window_indexes?.length ? findings.change_point_window_indexes.join(", ") : "未偵測到"}</b></div><div><span>觸發模型</span><b>{modelAlerts.length || "0"}</b></div></div>
+        {windowCount > 1 && windowCount <= 60 && (
+          <div className="timeline-block">
+            <div className="timeline-strip" role="group" aria-label="異常視窗時間軸">
+              {Array.from({ length: windowCount }, (_, index) => {
+                const hitCount = modelAlerts.filter(([, d]) => d.window_indexes.includes(index)).length;
+                const isCp = cpSet.has(index);
+                return (
+                  <button
+                    key={index}
+                    type="button"
+                    className={`timeline-cell ${hitCount > 0 ? "alert" : ""} ${isCp ? "cp" : ""} ${activeWindow === index ? "active" : ""}`}
+                    aria-label={`視窗 ${index}${hitCount ? `，${hitCount} 個模型告警` : ""}${isCp ? "，PELT 變點" : ""}`}
+                    onClick={() => setActiveWindow(activeWindow === index ? null : index)}
+                  >
+                    {index}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="timeline-caption">
+              {activeWindow === null
+                ? "點選視窗編號檢視該窗觸發模型與變點標記（虛線框為 PELT 變點，底色為模型告警）。"
+                : `視窗 ${activeWindow}：${cpSet.has(activeWindow) ? "PELT 變點" : "非變點"}；${activeModels.length ? `觸發 ${activeModels.map((n) => n.replaceAll("_", " ")).join(", ")}` : "無模型告警"}`}
+            </p>
+          </div>
+        )}
         {modelAlerts.length > 0 && <div className="model-list">{modelAlerts.map(([name, detail]) => <div className="model-row" key={name}><span className="model-name">{name.replaceAll("_", " ")}</span><span>告警視窗 {detail.window_indexes.join(", ")}</span><b>{detail.window_indexes.length}</b></div>)}</div>}
       </section>
 

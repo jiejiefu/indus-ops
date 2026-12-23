@@ -1,0 +1,235 @@
+{
+  "synthetic_only": true,
+  "retriever": "hybrid_ollama",
+  "corpus_document_count": 6,
+  "corpus_chunk_count": 9,
+  "top_k": 5,
+  "overall": {
+    "query_count": 12,
+    "recall_at_1": 0.9166666666666666,
+    "recall_at_3": 1.0,
+    "recall_at_5": 1.0,
+    "mrr": 0.9444444444444445
+  },
+  "by_category": {
+    "cross_lingual_or_paraphrase": {
+      "query_count": 4,
+      "recall_at_1": 0.75,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 0.8333333333333334
+    },
+    "en_exact": {
+      "query_count": 4,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    "zh_exact": {
+      "query_count": 4,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    }
+  },
+  "queries": [
+    {
+      "id": "en-bearing-1",
+      "category": "en_exact",
+      "query": "bearing repeated impact high frequency vibration lubricant contamination",
+      "expected_sources": [
+        "bearing-inspection.md"
+      ],
+      "rank": 1,
+      "returned_sources": [
+        "bearing-inspection.md",
+        "bearing-inspection.md",
+        "looseness-check.md",
+        "alignment-check.md",
+        "looseness-check-zh.md"
+      ]
+    },
+    {
+      "id": "en-bearing-2",
+      "category": "en_exact",
+      "query": "broadband high-frequency energy temperature change bearing defect",
+      "expected_sources": [
+        "bearing-inspection.md"
+      ],
+      "rank": 1,
+      "returned_sources": [
+        "bearing-inspection.md",
+        "bearing-inspection.md",
+        "alignment-check.md",
+        "alignment-check-zh.md",
+        "bearing-lubrication-zh.md"
+      ]
+    },
+    {
+      "id": "en-alignment-1",
+      "category": "en_exact",
+      "query": "coupling alignment axial radial vibration running speed harmonics",
+      "expected_sources": [
+        "alignment-check.md"
+      ],
+      "rank": 1,
+      "returned_sources": [
+        "alignment-check.md",
+        "looseness-check.md",
+        "bearing-inspection.md",
+        "looseness-check.md",
+        "alignment-check-zh.md"
+      ]
+    },
+    {
+      "id": "en-looseness-1",
+      "category": "en_exact",
+      "query": "mechanical looseness sensor mounting multiple harmonics structural",
+      "expected_sources": [
+        "looseness-check.md"
+      ],
+      "rank": 1,
+      "returned_sources": [
+        "looseness-check.md",
+        "alignment-check.md",
+        "looseness-check.md",
+        "alignment-check.md",
+        "bearing-inspection.md"
+      ]
+    },
+    {
+      "id": "zh-bearing-1",
+      "category": "zh_exact",
+      "query": "軸承溫度 潤滑油脂污染 包絡峰度 重複脈衝衝擊",
+      "expected_sources": [
+        "bearing-lubrication-zh.md"
+      ],
+      "rank": 1,
+      "returned_sources": [
+        "bearing-lubrication-zh.md",
+        "looseness-check-zh.md",
+        "alignment-check-zh.md",
+        "alignment-check.md",
+        "bearing-inspection.md"
+      ]
+    },
+    {
+      "id": "zh-bearing-2",
+      "category": "zh_exact",
+      "query": "高頻寬頻能量上升 軸承磨耗 潤滑不良",
+      "expected_sources": [
+        "bearing-lubrication-zh.md"
+      ],
+      "rank": 1,
+      "returned_sources": [
+        "bearing-lubrication-zh.md",
+        "looseness-check-zh.md",
+        "alignment-check-zh.md",
+        "bearing-inspection.md",
+        "looseness-check.md"
+      ]
+    },
+    {
+      "id": "zh-alignment-1",
+      "category": "zh_exact",
+      "query": "聯軸器 轉軸不對中 軸向徑向 2x 3x 諧波",
+      "expected_sources": [
+        "alignment-check-zh.md"
+      ],
+      "rank": 1,
+      "returned_sources": [
+        "alignment-check-zh.md",
+        "looseness-check-zh.md",
+        "bearing-lubrication-zh.md",
+        "alignment-check.md",
+        "bearing-inspection.md"
+      ]
+    },
+    {
+      "id": "zh-looseness-1",
+      "category": "zh_exact",
+      "query": "機械鬆動 螺栓基礎固定 次諧波 需要更多資料",
+      "expected_sources": [
+        "looseness-check-zh.md"
+      ],
+      "rank": 1,
+      "returned_sources": [
+        "looseness-check-zh.md",
+        "alignment-check-zh.md",
+        "bearing-lubrication-zh.md",
+        "looseness-check.md",
+        "alignment-check.md"
+      ]
+    },
+    {
+      "id": "xling-bearing-1",
+      "category": "cross_lingual_or_paraphrase",
+      "query": "grease degradation roller noise",
+      "expected_sources": [
+        "bearing-inspection.md",
+        "bearing-lubrication-zh.md"
+      ],
+      "rank": 1,
+      "returned_sources": [
+        "bearing-inspection.md",
+        "bearing-lubrication-zh.md",
+        "looseness-check.md",
+        "looseness-check-zh.md",
+        "bearing-inspection.md"
+      ]
+    },
+    {
+      "id": "xling-alignment-1",
+      "category": "cross_lingual_or_paraphrase",
+      "query": "shaft offset thermal growth 2x",
+      "expected_sources": [
+        "alignment-check-zh.md",
+        "alignment-check.md"
+      ],
+      "rank": 1,
+      "returned_sources": [
+        "alignment-check.md",
+        "alignment-check-zh.md",
+        "bearing-lubrication-zh.md",
+        "bearing-inspection.md",
+        "looseness-check.md"
+      ]
+    },
+    {
+      "id": "xling-looseness-1",
+      "category": "cross_lingual_or_paraphrase",
+      "query": "baseplate anchor bolts shaking",
+      "expected_sources": [
+        "looseness-check-zh.md",
+        "looseness-check.md"
+      ],
+      "rank": 3,
+      "returned_sources": [
+        "alignment-check.md",
+        "alignment-check.md",
+        "looseness-check-zh.md",
+        "looseness-check.md",
+        "bearing-inspection.md"
+      ]
+    },
+    {
+      "id": "xling-bearing-2",
+      "category": "cross_lingual_or_paraphrase",
+      "query": "轉動元件磨損 異音 高頻衝擊",
+      "expected_sources": [
+        "bearing-inspection.md",
+        "bearing-lubrication-zh.md"
+      ],
+      "rank": 1,
+      "returned_sources": [
+        "bearing-lubrication-zh.md",
+        "looseness-check-zh.md",
+        "alignment-check-zh.md",
+        "bearing-inspection.md",
+        "looseness-check.md"
+      ]
+    }
+  ]
+}
