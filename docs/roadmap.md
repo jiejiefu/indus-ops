@@ -51,7 +51,7 @@ This document captures the phased evolution plan for Indus Ops from a local MVP 
 
 - [x] **建立檢索基準集（Retrieval Eval）**：於 `data/synthetic/knowledge/` 新增 3 份繁中示意維護參考與 [eval_queries.json](../data/synthetic/knowledge/eval_queries.json)（12 題，涵蓋英文、繁中與跨語/改寫查詢），並以 [evaluate_knowledge_retrieval.py](../scripts/evaluate_knowledge_retrieval.py) 建立 BM25 基線（`overall` R@1/3/5 = 0.917、MRR = 0.917；`en_exact` / `zh_exact` = 1.000；`cross_lingual_or_paraphrase` = 0.750，結果存於 [bm25-baseline.json](../artifacts/knowledge-eval/bm25-baseline.json)）。
 - [x] **索引與混合檢索介面**：新增 [retrieval.py](../src/indus_ops/retrieval.py) 提供標準庫 SQLite FTS5 索引（`FTS5ChunkIndex`）、Reciprocal Rank Fusion（`reciprocal_rank_fusion`）、選擇性 `EmbeddingProvider` Protocol 與 `hybrid_search_chunks`（未注入模型時退回 BM25）。FTS5 與純 Python BM25 在 12 題基準集表現一致（R@1/3/5 = 0.917、MRR = 0.917），但詞彙檢索仍無法命中改寫查詢 `baseplate anchor bolts shaking`，證實需待後續選擇性導入語意嵌入模型。
-- [ ] **受約束調查摘要層（Optional LLM Orchestration）**：在 `src/indus_ops/investigation.py` 既有確定性報告之上加入選擇性摘要；強制每項陳述引用 `chunk_id` 或 `window_index`、禁止重算或捏造數值，且無 LLM 時維持完整 fallback。
+- [x] **受約束調查摘要層（Optional LLM Orchestration）**：新增 [summary_contract.py](../src/indus_ops/summary_contract.py) 強制每項陳述綁定合法 `chunk_id` 或 `window_index`、禁止覆寫 `root_cause_status`，並提供無 LLM 確定性 fallback；同時新增零額外依賴的本機 Ollama adapter（[ollama_adapter.py](../src/indus_ops/ollama_adapter.py)，對齊 `bge-m3` + `bge-reranker-v2-m3` Hybrid RAG 架構）。
 
 **完成條件**：具備可重現的檢索指標報表；摘要層可通過「無引用/越界引用」驗證並支援離線 fallback。
 
@@ -61,7 +61,8 @@ This document captures the phased evolution plan for Indus Ops from a local MVP 
 
 **目標**：從合成 seed 敏感度測試，進一步建立可對外驗證的領域轉移（domain shift）與資源效能評估。
 
-- [ ] **公開資料集適配器（Public Dataset Adapter）**：選用授權明確的公開軸承/旋轉機械資料集（不提交大型原始資料到 Git），撰寫獨立前處理與重取樣腳本，驗證跨工況與跨設備泛化。
+- [x] **公開資料集適配器（Public Dataset Adapter）**：已將本機暫存的 NASA IMS 與 CWRU `.npz` 移至忽略目錄 `data/external/` 並記錄來源（[public-dataset-plan.md](modelops/public-dataset-plan.md)）；完成 CWRU **leave-one-RPM-out** 跨負載評估腳本（[evaluate_cwru_cross_load.py](../scripts/evaluate_cwru_cross_load.py)）與 48 kHz vs 2 kHz 報告（[cwru-cross-load-evaluation.md](modelops/cwru-cross-load-evaluation.md)）。
+- [x] **NASA IMS run-to-failure 早期退化評估**：完成 [evaluate_ims_run_to_failure.py](../scripts/evaluate_ims_run_to_failure.py) 與 20,480 Hz vs 2,048 Hz 評估報告（[ims-2nd-test-evaluation.md](modelops/ims-2nd-test-evaluation.md)）。原生 20.48 kHz 提早約 **29–33 小時**偵測 Bearing 1 退化（74–75h 提前量），且 `core_bp_env` 將健康對照軸承 Bearing 2 的早期誤報率從 0.227–0.370 壓低至 **0.067–0.107**。
 - [ ] **模型版本與資源基準紀錄**：擴充評估輸出紀錄（特徵版本、超參數、PR-AUC、CPU 推論延遲、尖峰 RAM），支援多版本並排比較。
 - [ ] **選擇性 TimesFM 2.5 forecasting baseline**：依 [timesfm-evaluation.md](modelops/timesfm-evaluation.md) 規格以獨立 adapter 實作，僅對每秒特徵序列（如 RMS/頻帶能量）進行預測殘差比較，與 seasonal-naive / moving-average 基線對照；不加入核心依賴，也不直接處理 2 kHz 原始波形。
 - [ ] **推論部署最佳化評估**：視需求評估 ONNX 匯出（例如 `dense_autoencoder` 或後續時序模型）與本機延遲量測。

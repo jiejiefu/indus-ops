@@ -19,3 +19,9 @@ checkpoints/
 /frontend/node_modules/
 /frontend/dist/
 /frontend/.vite/
+
+# 外部公開資料集僅供本機驗證，不納入版本控制。
+# Keep downloaded public datasets local-only and out of Git.
+/data/external/
+/IMS/
+/CWRU_Bearing_NumPy/
