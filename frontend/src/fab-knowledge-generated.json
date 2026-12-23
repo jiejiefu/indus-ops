@@ -1,0 +1,1242 @@
+[
+  {
+    "id": "fab-litho-euv-stage-zh",
+    "title": "EUV 微影曝光機晶圓平台（EUV Scanner Wafer Stage）",
+    "source_name": "fab-litho-euv-stage-zh.md",
+    "domain": "Lithography 微影",
+    "equipment_type": "litho_stage",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "線性馬達導軌微震",
+      "氣浮軸承壓力波動",
+      "干涉儀支架低頻共振"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-litho-euv-stage-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "線性馬達導軌微震；氣浮軸承壓力波動；干涉儀支架低頻共振。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-litho-euv-stage-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "高精密低幅值振動下關注 1×/次諧波與位置追蹤誤差相關頻譜漂移。"
+      },
+      {
+        "chunk_id": "fab-litho-euv-stage-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "同步紀錄平台加速度、氣浮壓力、冷卻水流量與曝光對位誤差。"
+      }
+    ]
+  },
+  {
+    "id": "fab-litho-arfi-immersion-zh",
+    "title": "ArFi 浸潤式微影機流道（ArFi Immersion Scanner）",
+    "source_name": "fab-litho-arfi-immersion-zh.md",
+    "domain": "Lithography 微影",
+    "equipment_type": "litho_immersion",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "浸潤液噴嘴氣泡微衝擊",
+      "真空吸附環密封老化",
+      "泵浦脈動傳導"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-litho-arfi-immersion-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "浸潤液噴嘴氣泡微衝擊；真空吸附環密封老化；泵浦脈動傳導。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-litho-arfi-immersion-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "留意寬頻高頻噪聲與週期性壓力脈動引發的包絡波動。"
+      },
+      {
+        "chunk_id": "fab-litho-arfi-immersion-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "保留超純水流量、溫度、真空吸附壓力與鏡頭區微震量測。"
+      }
+    ]
+  },
+  {
+    "id": "fab-litho-track-coater-zh",
+    "title": "光阻塗布顯影機旋轉軸（Track Coater/Developer Spinner）",
+    "source_name": "fab-litho-track-coater-zh.md",
+    "domain": "Lithography 微影",
+    "equipment_type": "litho_track",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "主軸軸承早期磨耗",
+      "晶圓吸盤偏心不平衡",
+      "排氣風量振盪"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-litho-track-coater-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "主軸軸承早期磨耗；晶圓吸盤偏心不平衡；排氣風量振盪。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-litho-track-coater-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "加減速週期內觀察 1× 主頻幅值與高頻包絡峰度。"
+      },
+      {
+        "chunk_id": "fab-litho-track-coater-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄轉速階梯曲線、吸盤真空度、光阻滴注時序與溫濕度。"
+      }
+    ]
+  },
+  {
+    "id": "fab-litho-mask-stage-zh",
+    "title": "光罩對位平台驅動機構（Reticle Stage Drive）",
+    "source_name": "fab-litho-mask-stage-zh.md",
+    "domain": "Lithography 微影",
+    "equipment_type": "litho_mask_stage",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "滾珠螺桿間隙鬆動",
+      "伺服馬達電流高頻紋波",
+      "阻尼墊片疲勞"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-litho-mask-stage-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "滾珠螺桿間隙鬆動；伺服馬達電流高頻紋波；阻尼墊片疲勞。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-litho-mask-stage-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "加減速瞬態可能出現短暫衝擊，須與健康暫態區分。"
+      },
+      {
+        "chunk_id": "fab-litho-mask-stage-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "比對行程位置、伺服電流、定位收斂時間與加速度波形。"
+      }
+    ]
+  },
+  {
+    "id": "fab-litho-reticle-robot-zh",
+    "title": "光罩傳送機械手臂（Reticle Handler Robot）",
+    "source_name": "fab-litho-reticle-robot-zh.md",
+    "domain": "Lithography 微影",
+    "equipment_type": "automation_robot",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "諧波減速機齒面磨耗",
+      "皮帶張力鬆弛",
+      "終端夾爪緩衝退化"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-litho-reticle-robot-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "諧波減速機齒面磨耗；皮帶張力鬆弛；終端夾爪緩衝退化。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-litho-reticle-robot-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "觀察啟停瞬態後的共振衰減（ringdown）與週期性諧波。"
+      },
+      {
+        "chunk_id": "fab-litho-reticle-robot-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄手臂關節電流、重複定位誤差、週期次數與軸向振動。"
+      }
+    ]
+  },
+  {
+    "id": "fab-etch-icp-rf-match-zh",
+    "title": "ICP 乾式蝕刻機 RF 匹配器冷卻組（ICP Dry Etcher RF Match Cooling）",
+    "source_name": "fab-etch-icp-rf-match-zh.md",
+    "domain": "Etch 蝕刻",
+    "equipment_type": "etch_rf",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "冷卻風扇葉片不平衡",
+      "可變電容步進馬達卡滯",
+      "電氣風道共振"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-etch-icp-rf-match-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "冷卻風扇葉片不平衡；可變電容步進馬達卡滯；電氣風道共振。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-etch-icp-rf-match-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "關注風扇轉頻 1× 與機櫃結構共振頻帶能量。"
+      },
+      {
+        "chunk_id": "fab-etch-icp-rf-match-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄 RF 反射功率、風扇轉速、進排風溫度與振動 RMS。"
+      }
+    ]
+  },
+  {
+    "id": "fab-etch-ccp-chuck-zh",
+    "title": "CCP 氧化物蝕刻靜電吸盤冷卻（CCP Oxide Etcher ESC）",
+    "source_name": "fab-etch-ccp-chuck-zh.md",
+    "domain": "Etch 蝕刻",
+    "equipment_type": "etch_esc",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "冷卻液微氣蝕",
+      "氦氣背冷壓力不穩",
+      "壓環螺栓鬆動"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-etch-ccp-chuck-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "冷卻液微氣蝕；氦氣背冷壓力不穩；壓環螺栓鬆動。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-etch-ccp-chuck-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "高頻寬頻噪聲上升時需交叉比對冷卻迴路壓力。"
+      },
+      {
+        "chunk_id": "fab-etch-ccp-chuck-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "保留氦氣漏率、冷卻液壓差、RF 功率與腔體外殼振動。"
+      }
+    ]
+  },
+  {
+    "id": "fab-etch-plasma-stripper-zh",
+    "title": "電漿去光阻機排氣與閥件（Plasma Stripper Exhaust）",
+    "source_name": "fab-etch-plasma-stripper-zh.md",
+    "domain": "Etch 蝕刻",
+    "equipment_type": "etch_stripper",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "節流閥致動器磨耗",
+      "排氣風機積垢不平衡",
+      "法蘭密封鬆動"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-etch-plasma-stripper-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "節流閥致動器磨耗；排氣風機積垢不平衡；法蘭密封鬆動。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-etch-plasma-stripper-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "切換製程步驟時易出現暫態，應與持續性漂移區隔。"
+      },
+      {
+        "chunk_id": "fab-etch-plasma-stripper-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄腔體壓力、閥位回饋、排氣溫升與徑向振動。"
+      }
+    ]
+  },
+  {
+    "id": "fab-etch-wet-spin-tank-zh",
+    "title": "濕式蝕刻旋轉槽驅動（Wet Etch Spin Tank）",
+    "source_name": "fab-etch-wet-spin-tank-zh.md",
+    "domain": "Etch 蝕刻",
+    "equipment_type": "etch_wet",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "耐酸軸承潤滑劣化",
+      "化學液濺射造成不平衡",
+      "驅動皮帶滑移"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-etch-wet-spin-tank-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "耐酸軸承潤滑劣化；化學液濺射造成不平衡；驅動皮帶滑移。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-etch-wet-spin-tank-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "留意 1× 主頻上升與帶通包絡衝擊能量變化。"
+      },
+      {
+        "chunk_id": "fab-etch-wet-spin-tank-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄藥液流量、轉速、槽體溫控與感測器防水安裝狀態。"
+      }
+    ]
+  },
+  {
+    "id": "fab-etch-wafer-clamp-zh",
+    "title": "蝕刻腔體壓環與升降頂針（Wafer Clamp & Lift Pin）",
+    "source_name": "fab-etch-wafer-clamp-zh.md",
+    "domain": "Etch 蝕刻",
+    "equipment_type": "etch_clamp",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "升降頂針導套偏磨",
+      "波紋管疲勞微漏",
+      "連桿機構間隙增大"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-etch-wafer-clamp-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "升降頂針導套偏磨；波紋管疲勞微漏；連桿機構間隙增大。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-etch-wafer-clamp-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "週期性機械接觸產生重複衝擊，建議檢查變點位置。"
+      },
+      {
+        "chunk_id": "fab-etch-wafer-clamp-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "保留頂針行程時間、氣壓曲線、腔體真空與異音紀錄。"
+      }
+    ]
+  },
+  {
+    "id": "fab-dep-pecvd-gas-zh",
+    "title": "PECVD 氣體輸送與加熱管線（PECVD Gas Delivery）",
+    "source_name": "fab-dep-pecvd-gas-zh.md",
+    "domain": "Deposition 薄膜",
+    "equipment_type": "dep_pecvd",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "質量流量計脈動",
+      "加熱夾套固定鬆動",
+      "前級管路共振"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-dep-pecvd-gas-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "質量流量計脈動；加熱夾套固定鬆動；前級管路共振。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-dep-pecvd-gas-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "低頻脈動與管路支架剛性相關，常混淆為幫浦異常。"
+      },
+      {
+        "chunk_id": "fab-dep-pecvd-gas-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄 MFC 流量波形、管線溫度與支架接觸位置振動。"
+      }
+    ]
+  },
+  {
+    "id": "fab-dep-lpcvd-furnace-zh",
+    "title": "LPCVD 立式爐管升降機構（LPCVD Furnace Elevator）",
+    "source_name": "fab-dep-lpcvd-furnace-zh.md",
+    "domain": "Deposition 薄膜",
+    "equipment_type": "dep_lpcvd",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "絲桿軸承潤滑乾涸",
+      "爐門氣密墊老化",
+      "升降馬達煞車異音"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-dep-lpcvd-furnace-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "絲桿軸承潤滑乾涸；爐門氣密墊老化；升降馬達煞車異音。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-dep-lpcvd-furnace-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "升降啟停瞬間出現低頻高幅值，穩態運轉時監控包絡峰度。"
+      },
+      {
+        "chunk_id": "fab-dep-lpcvd-furnace-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄升降電流、爐管溫度、晶舟負載重量與軸向振動。"
+      }
+    ]
+  },
+  {
+    "id": "fab-dep-ald-valve-zh",
+    "title": "ALD 高速脈衝閥陣列（ALD Fast Valve Array）",
+    "source_name": "fab-dep-ald-valve-zh.md",
+    "domain": "Deposition 薄膜",
+    "equipment_type": "dep_ald",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "壓電/電磁閥瓣磨耗",
+      "閥座微粒卡滯",
+      "進氣壓力波動"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-dep-ald-valve-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "壓電/電磁閥瓣磨耗；閥座微粒卡滯；進氣壓力波動。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-dep-ald-valve-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "高速開關產生高頻脈衝群，2 kHz 預設僅能觀察低頻包絡趨勢。"
+      },
+      {
+        "chunk_id": "fab-dep-ald-valve-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄閥開關次數、脈衝寬度、壓力波形與氣源露點。"
+      }
+    ]
+  },
+  {
+    "id": "fab-dep-pvd-sputter-zh",
+    "title": "PVD 磁控濺鍍旋轉靶座（PVD Magnetron Sputter）",
+    "source_name": "fab-dep-pvd-sputter-zh.md",
+    "domain": "Deposition 薄膜",
+    "equipment_type": "dep_pvd",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "磁流體密封軸承磨耗",
+      "冷卻水轉接頭偏心",
+      "靶材安裝鬆動"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-dep-pvd-sputter-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "磁流體密封軸承磨耗；冷卻水轉接頭偏心；靶材安裝鬆動。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-dep-pvd-sputter-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "轉速穩定但高頻寬頻能量緩升，留意早期衝擊特徵。"
+      },
+      {
+        "chunk_id": "fab-dep-pvd-sputter-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄靶座轉速、冷卻水溫、濺鍍功率與真空壓強。"
+      }
+    ]
+  },
+  {
+    "id": "fab-dep-ecd-bath-pump-zh",
+    "title": "電鍍機台槽液循環幫浦（ECD Plating Bath Pump）",
+    "source_name": "fab-dep-ecd-bath-pump-zh.md",
+    "domain": "Deposition 薄膜",
+    "equipment_type": "dep_ecd",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "磁力驅動轉子磨耗",
+      "濾心堵塞引發氣蝕",
+      "軸承座微滲漏"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-dep-ecd-bath-pump-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "磁力驅動轉子磨耗；濾心堵塞引發氣蝕；軸承座微滲漏。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-dep-ecd-bath-pump-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "氣蝕表現為寬頻噪聲抬升與 crest factor 波動。"
+      },
+      {
+        "chunk_id": "fab-dep-ecd-bath-pump-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄流量、濾網壓差、槽液溫度與泵浦前後軸向振動。"
+      }
+    ]
+  },
+  {
+    "id": "fab-dep-mocvd-susceptor-zh",
+    "title": "MOCVD 高溫承載盤旋轉機構（MOCVD Susceptor Rotation）",
+    "source_name": "fab-dep-mocvd-susceptor-zh.md",
+    "domain": "Deposition 薄膜",
+    "equipment_type": "dep_mocvd",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "高溫軸承熱膨脹卡滯",
+      "氣浮轉速漂移",
+      "薄膜沉積偏重不平衡"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-dep-mocvd-susceptor-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "高溫軸承熱膨脹卡滯；氣浮轉速漂移；薄膜沉積偏重不平衡。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-dep-mocvd-susceptor-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "1× 轉頻能量隨沉積批次累積增加。"
+      },
+      {
+        "chunk_id": "fab-dep-mocvd-susceptor-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄轉速、加熱區溫度、載氣流量與批次厚度均勻度。"
+      }
+    ]
+  },
+  {
+    "id": "fab-cmp-platen-drive-zh",
+    "title": "CMP 研磨平台主驅動軸（CMP Platen Drive）",
+    "source_name": "fab-cmp-platen-drive-zh.md",
+    "domain": "CMP 平坦化",
+    "equipment_type": "cmp_platen",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "大型推力軸承疲勞",
+      "減速機齒輪點蝕",
+      "研磨墊貼附不均"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-cmp-platen-drive-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "大型推力軸承疲勞；減速機齒輪點蝕；研磨墊貼附不均。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-cmp-platen-drive-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "低轉速高扭力工況需關注時域峰度與低頻諧波。"
+      },
+      {
+        "chunk_id": "fab-cmp-platen-drive-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄馬達扭矩電流、下壓力（downforce）、轉速與平台振動。"
+      }
+    ]
+  },
+  {
+    "id": "fab-cmp-conditioner-arm-zh",
+    "title": "CMP 鑽石修整臂（CMP Conditioning Arm）",
+    "source_name": "fab-cmp-conditioner-arm-zh.md",
+    "domain": "CMP 平坦化",
+    "equipment_type": "cmp_conditioner",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "擺臂軸承鬆動",
+      "修整盤偏磨",
+      "氣壓缸壓力抖動"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-cmp-conditioner-arm-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "擺臂軸承鬆動；修整盤偏磨；氣壓缸壓力抖動。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-cmp-conditioner-arm-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "擺動週期與變點（PELT）可能重疊，須標註工況階段。"
+      },
+      {
+        "chunk_id": "fab-cmp-conditioner-arm-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄擺動頻率、修整盤壽命、下壓力與異音位置。"
+      }
+    ]
+  },
+  {
+    "id": "fab-cmp-slurry-pump-zh",
+    "title": "CMP 研磨液供應幫浦（CMP Slurry Supply Pump）",
+    "source_name": "fab-cmp-slurry-pump-zh.md",
+    "domain": "CMP 平坦化",
+    "equipment_type": "cmp_slurry",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "研磨顆粒磨蝕隔膜/葉輪",
+      "管路沉澱堵塞",
+      "脈動阻尼器失效"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-cmp-slurry-pump-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "研磨顆粒磨蝕隔膜/葉輪；管路沉澱堵塞；脈動阻尼器失效。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-cmp-slurry-pump-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "顆粒磨耗造成漸進寬頻能量上升與週期脈衝。"
+      },
+      {
+        "chunk_id": "fab-cmp-slurry-pump-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄研磨液濃度、出口壓力脈動、流量與更換週期。"
+      }
+    ]
+  },
+  {
+    "id": "fab-cmp-megasonic-cleaner-zh",
+    "title": "CMP 後段超音波清洗機（Post-CMP Megasonic Cleaner）",
+    "source_name": "fab-cmp-megasonic-cleaner-zh.md",
+    "domain": "CMP 平坦化",
+    "equipment_type": "cmp_cleaner",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "刷輪軸承磨耗",
+      "傳動皮帶打滑",
+      "水槽支架共振"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-cmp-megasonic-cleaner-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "刷輪軸承磨耗；傳動皮帶打滑；水槽支架共振。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-cmp-megasonic-cleaner-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "刷輪接觸壓力變化會造成短暫峰值，需結合多窗統計。"
+      },
+      {
+        "chunk_id": "fab-cmp-megasonic-cleaner-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄刷輪轉速、純水流量、清洗電流與機架振動。"
+      }
+    ]
+  },
+  {
+    "id": "fab-implant-wheel-drive-zh",
+    "title": "離子佈植高速旋轉盤（Implanter Wheel Drive）",
+    "source_name": "fab-implant-wheel-drive-zh.md",
+    "domain": "Implant & Thermal 佈植熱製程",
+    "equipment_type": "implant_wheel",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "高速真空軸承退化",
+      "晶圓載具動態不平衡",
+      "磁耦合器偏心"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-implant-wheel-drive-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "高速真空軸承退化；晶圓載具動態不平衡；磁耦合器偏心。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-implant-wheel-drive-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "高轉速下 1×/2× 諧波與高頻衝擊為關鍵指標（建議 ≥ 20 kHz）。"
+      },
+      {
+        "chunk_id": "fab-implant-wheel-drive-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄旋轉盤轉速、真空度、驅動電流與軸承溫度。"
+      }
+    ]
+  },
+  {
+    "id": "fab-thermal-rtp-blower-zh",
+    "title": "RTP 快速熱處理冷卻鼓風機（RTP Lamp Bank Blower）",
+    "source_name": "fab-thermal-rtp-blower-zh.md",
+    "domain": "Implant & Thermal 佈植熱製程",
+    "equipment_type": "thermal_rtp",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "風機葉輪積塵不平衡",
+      "軸承潤滑高溫劣化",
+      "風門連桿鬆動"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-thermal-rtp-blower-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "風機葉輪積塵不平衡；軸承潤滑高溫劣化；風門連桿鬆動。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-thermal-rtp-blower-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "高溫啟停循環易引發熱膨脹對心偏移。"
+      },
+      {
+        "chunk_id": "fab-thermal-rtp-blower-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄燈管功率、風壓、軸承座溫度與徑向振動。"
+      }
+    ]
+  },
+  {
+    "id": "fab-thermal-diffusion-loader-zh",
+    "title": "擴散爐自動裝載機構（Diffusion Furnace Loader）",
+    "source_name": "fab-thermal-diffusion-loader-zh.md",
+    "domain": "Implant & Thermal 佈植熱製程",
+    "equipment_type": "thermal_loader",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "導軌滑塊磨耗",
+      "鏈條/皮帶間隙增大",
+      "感測器支架共振"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-thermal-diffusion-loader-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "導軌滑塊磨耗；鏈條/皮帶間隙增大；感測器支架共振。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-thermal-diffusion-loader-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "低速間歇運動以波形峰值與變點偵測為主。"
+      },
+      {
+        "chunk_id": "fab-thermal-diffusion-loader-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄裝載行程、伺服扭矩、定位誤差與溫區狀態。"
+      }
+    ]
+  },
+  {
+    "id": "fab-thermal-anneal-manifold-zh",
+    "title": "退火冷卻水歧管閥件（Anneal Cooling Manifold）",
+    "source_name": "fab-thermal-anneal-manifold-zh.md",
+    "domain": "Implant & Thermal 佈植熱製程",
+    "equipment_type": "thermal_manifold",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "水錘衝擊（Water Hammer）",
+      "流量控制閥震盪",
+      "管夾橡膠老化"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-thermal-anneal-manifold-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "水錘衝擊（Water Hammer）；流量控制閥震盪；管夾橡膠老化。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-thermal-anneal-manifold-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "突發性短脈衝易觸發誤報，應確認是否伴隨閥門切換。"
+      },
+      {
+        "chunk_id": "fab-thermal-anneal-manifold-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄冷卻水壓、閥開度、回水溫度與管路振動。"
+      }
+    ]
+  },
+  {
+    "id": "fab-subfab-roots-booster-zh",
+    "title": "魯氏增壓真空幫浦（Roots Booster Pump）",
+    "source_name": "fab-subfab-roots-booster-zh.md",
+    "domain": "Sub-fab 真空尾氣",
+    "equipment_type": "subfab_roots",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "同步齒輪磨耗",
+      "轉子間隙摩擦",
+      "入口異物撞擊"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-subfab-roots-booster-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "同步齒輪磨耗；轉子間隙摩擦；入口異物撞擊。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-subfab-roots-booster-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "齒輪嚙合頻率與 2× 轉頻能量變化具參考價值。"
+      },
+      {
+        "chunk_id": "fab-subfab-roots-booster-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄入口壓力、排氣溫度、馬達電流與齒輪箱油況。"
+      }
+    ]
+  },
+  {
+    "id": "fab-subfab-screw-pump-zh",
+    "title": "無油螺旋真空幫浦（Oil-free Screw Vacuum Pump）",
+    "source_name": "fab-subfab-screw-pump-zh.md",
+    "domain": "Sub-fab 真空尾氣",
+    "equipment_type": "subfab_screw",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "螺旋轉子塗層剝落",
+      "軸端機械軸封磨耗",
+      "冷卻套結垢溫升"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-subfab-screw-pump-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "螺旋轉子塗層剝落；軸端機械軸封磨耗；冷卻套結垢溫升。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-subfab-screw-pump-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "搭配 core_bp_env 觀察早期軸承衝擊並監控低頻負載漂移。"
+      },
+      {
+        "chunk_id": "fab-subfab-screw-pump-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄 N2 purge、冷卻水流量、電流與殼體溫度。"
+      }
+    ]
+  },
+  {
+    "id": "fab-subfab-thermal-oxidizer-zh",
+    "title": "燃燒式尾氣處理機風機（Thermal Oxidizer Scrubber）",
+    "source_name": "fab-subfab-thermal-oxidizer-zh.md",
+    "domain": "Sub-fab 真空尾氣",
+    "equipment_type": "subfab_scrubber",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "高溫風機軸承退化",
+      "燃燒室壓差震盪",
+      "膨脹節鬆動"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-subfab-thermal-oxidizer-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "高溫風機軸承退化；燃燒室壓差震盪；膨脹節鬆動。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-subfab-thermal-oxidizer-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "低頻脈動與燃燒負載相關，須避免誤判為軸承損傷。"
+      },
+      {
+        "chunk_id": "fab-subfab-thermal-oxidizer-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄燃燒溫度、進氣流量、壓差與風機振動。"
+      }
+    ]
+  },
+  {
+    "id": "fab-subfab-wet-scrubber-pump-zh",
+    "title": "濕式洗滌塔循環泵（Wet Scrubber Spray Pump）",
+    "source_name": "fab-subfab-wet-scrubber-pump-zh.md",
+    "domain": "Sub-fab 真空尾氣",
+    "equipment_type": "subfab_wet_scrubber",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "藥液結晶堵塞造成氣蝕",
+      "葉輪腐蝕不平衡",
+      "聯軸器橡膠老化"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-subfab-wet-scrubber-pump-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "藥液結晶堵塞造成氣蝕；葉輪腐蝕不平衡；聯軸器橡膠老化。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-subfab-wet-scrubber-pump-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "寬頻噪聲抬升與波峰因數波動常指向流道異常。"
+      },
+      {
+        "chunk_id": "fab-subfab-wet-scrubber-pump-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄洗滌液 pH、壓差、電流與徑向振動。"
+      }
+    ]
+  },
+  {
+    "id": "fab-subfab-exhaust-damper-zh",
+    "title": "製程排氣風管風門（Exhaust Duct Damper）",
+    "source_name": "fab-subfab-exhaust-damper-zh.md",
+    "domain": "Sub-fab 真空尾氣",
+    "equipment_type": "subfab_damper",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "風門軸套磨耗",
+      "流體渦流振動",
+      "執行器齒輪鬆動"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-subfab-exhaust-damper-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "風門軸套磨耗；流體渦流振動；執行器齒輪鬆動。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-subfab-exhaust-damper-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "風管低頻共振在風速變化時尤為明顯。"
+      },
+      {
+        "chunk_id": "fab-subfab-exhaust-damper-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄風管負壓、風門角度、風速與鄰近風機轉速。"
+      }
+    ]
+  },
+  {
+    "id": "fab-subfab-foreline-valve-zh",
+    "title": "前級管路蝶閥機構（Foreline Butterfly Valve）",
+    "source_name": "fab-subfab-foreline-valve-zh.md",
+    "domain": "Sub-fab 真空尾氣",
+    "equipment_type": "subfab_valve",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "閥板副產物堆積卡滯",
+      "密封圈老化微漏",
+      "驅動減速箱異音"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-subfab-foreline-valve-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "閥板副產物堆積卡滯；密封圈老化微漏；驅動減速箱異音。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-subfab-foreline-valve-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "閥門動作瞬間出現衝擊，穩態期間監控基線漂移。"
+      },
+      {
+        "chunk_id": "fab-subfab-foreline-valve-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄閥動作時間、真空壓力回復曲線與驅動電流。"
+      }
+    ]
+  },
+  {
+    "id": "fab-fac-upw-hp-pump-zh",
+    "title": "超純水高壓多級泵浦（UPW High-Pressure Pump）",
+    "source_name": "fab-fac-upw-hp-pump-zh.md",
+    "domain": "Facility 廠務公用",
+    "equipment_type": "facility_upw",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "多級葉輪汽蝕磨耗",
+      "平衡盤磨損軸向竄動",
+      "軸承潤滑劣化"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-fac-upw-hp-pump-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "多級葉輪汽蝕磨耗；平衡盤磨損軸向竄動；軸承潤滑劣化。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-fac-upw-hp-pump-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "軸向振動相對徑向升高時需留意平衡機構狀態。"
+      },
+      {
+        "chunk_id": "fab-fac-upw-hp-pump-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄入口/出口壓力、流量、電導率與三軸振動。"
+      }
+    ]
+  },
+  {
+    "id": "fab-fac-cda-compressor-zh",
+    "title": "無油離心式空壓機（CDA）（CDA Centrifugal Compressor）",
+    "source_name": "fab-fac-cda-compressor-zh.md",
+    "domain": "Facility 廠務公用",
+    "equipment_type": "facility_cda",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "葉輪喘振（Surge）",
+      "高速齒輪軸承磨耗",
+      "冷卻器結垢"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-fac-cda-compressor-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "葉輪喘振（Surge）；高速齒輪軸承磨耗；冷卻器結垢。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-fac-cda-compressor-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "喘振出現劇烈低頻壓力與振動脈動，不可僅依賴單一 RMS。"
+      },
+      {
+        "chunk_id": "fab-fac-cda-compressor-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄供氣壓力、電流、露點、油溫與喘振閥開度。"
+      }
+    ]
+  },
+  {
+    "id": "fab-fac-chiller-screw-zh",
+    "title": "冰水主機螺旋壓縮機（Chiller Screw Compressor）",
+    "source_name": "fab-fac-chiller-screw-zh.md",
+    "domain": "Facility 廠務公用",
+    "equipment_type": "facility_chiller",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "螺桿軸承磨耗",
+      "冷媒壓力不穩",
+      "聯軸器對心偏移"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-fac-chiller-screw-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "螺桿軸承磨耗；冷媒壓力不穩；聯軸器對心偏移。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-fac-chiller-screw-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "結合 2×/3× 諧波與帶通包絡特徵監控不同季節負載。"
+      },
+      {
+        "chunk_id": "fab-fac-chiller-screw-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄冷凍負載、冷媒高低壓、油位與電流。"
+      }
+    ]
+  },
+  {
+    "id": "fab-fac-cooling-tower-fan-zh",
+    "title": "冷卻水塔大型風扇（Cooling Tower Fan）",
+    "source_name": "fab-fac-cooling-tower-fan-zh.md",
+    "domain": "Facility 廠務公用",
+    "equipment_type": "facility_cooling_tower",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "葉片角度偏移不平衡",
+      "直角減速機齒輪磨耗",
+      "傳動軸鬆動"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-fac-cooling-tower-fan-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "葉片角度偏移不平衡；直角減速機齒輪磨耗；傳動軸鬆動。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-fac-cooling-tower-fan-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "低轉速大葉片需較長分析視窗（例如 2–4 秒）解析主頻。"
+      },
+      {
+        "chunk_id": "fab-fac-cooling-tower-fan-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄風扇轉速、環境溫濕度、減速機油品與支架振動。"
+      }
+    ]
+  },
+  {
+    "id": "fab-fac-chem-diaphragm-zh",
+    "title": "化學品供應氣動隔膜泵（Chemical Supply Diaphragm Pump）",
+    "source_name": "fab-fac-chem-diaphragm-zh.md",
+    "domain": "Facility 廠務公用",
+    "equipment_type": "facility_chem_pump",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "隔膜疲勞微裂",
+      "止回球閥磨損",
+      "供氣壓力脈動"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-fac-chem-diaphragm-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "隔膜疲勞微裂；止回球閥磨損；供氣壓力脈動。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-fac-chem-diaphragm-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "脈動波形為正常特徵，應追蹤週期對稱性與異常峰值。"
+      },
+      {
+        "chunk_id": "fab-fac-chem-diaphragm-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄供應壓力、流量、洩漏偵測與隔膜更換履歷。"
+      }
+    ]
+  },
+  {
+    "id": "fab-fac-transformer-fan-zh",
+    "title": "變電站變壓器冷卻風扇（Transformer Cooling Fan）",
+    "source_name": "fab-fac-transformer-fan-zh.md",
+    "domain": "Facility 廠務公用",
+    "equipment_type": "facility_transformer",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "扇葉積垢偏重",
+      "馬達軸承異音",
+      "固定架共振"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-fac-transformer-fan-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "扇葉積垢偏重；馬達軸承異音；固定架共振。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-fac-transformer-fan-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "連續低負載運轉，留意高頻噪聲與溫度趨勢。"
+      },
+      {
+        "chunk_id": "fab-fac-transformer-fan-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄油溫、線圈溫度、負載電流與風扇轉速。"
+      }
+    ]
+  },
+  {
+    "id": "fab-auto-oht-vehicle-zh",
+    "title": "OHT 空中走行搬運車（OHT Overhead Hoist Vehicle）",
+    "source_name": "fab-auto-oht-vehicle-zh.md",
+    "domain": "Automation & Backend 自動化封測",
+    "equipment_type": "automation_oht",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "行走輪聚氨酯磨耗",
+      "軌道接縫衝擊",
+      "提升鋼帶張力不均"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-auto-oht-vehicle-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "行走輪聚氨酯磨耗；軌道接縫衝擊；提升鋼帶張力不均。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-auto-oht-vehicle-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "行經軌道接縫會產生週期性正常衝擊，應標註區段位置。"
+      },
+      {
+        "chunk_id": "fab-auto-oht-vehicle-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄車號、軌道區段、行駛速度、載重與輪軸振動。"
+      }
+    ]
+  },
+  {
+    "id": "fab-auto-efem-robot-zh",
+    "title": "EFEM 晶圓搬運機械臂（EFEM Wafer Handling Robot）",
+    "source_name": "fab-auto-efem-robot-zh.md",
+    "domain": "Automation & Backend 自動化封測",
+    "equipment_type": "automation_efem",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "減速機背隙增大",
+      "真空吸嘴漏氣",
+      "皮帶磨耗粉塵"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-auto-efem-robot-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "減速機背隙增大；真空吸嘴漏氣；皮帶磨耗粉塵。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-auto-efem-robot-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "重點觀察加減速結束後的微震衰減時間是否拉長。"
+      },
+      {
+        "chunk_id": "fab-auto-efem-robot-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄手臂關節電流、真空吸附壓力、週期時間與定位誤差。"
+      }
+    ]
+  },
+  {
+    "id": "fab-backend-wire-bonder-zh",
+    "title": "打線機焊頭機構（Wire Bonder Bond Head）",
+    "source_name": "fab-backend-wire-bonder-zh.md",
+    "domain": "Automation & Backend 自動化封測",
+    "equipment_type": "backend_bonder",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "線性導軌微振",
+      "超音波換能器鬆動",
+      "音圈馬達溫升漂移"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-backend-wire-bonder-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "線性導軌微振；超音波換能器鬆動；音圈馬達溫升漂移。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-backend-wire-bonder-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "高頻動作週期短，須確認取樣率是否足以覆蓋目標頻帶。"
+      },
+      {
+        "chunk_id": "fab-backend-wire-bonder-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄焊線拉推力、換能器阻抗、行程波形與良率趨勢。"
+      }
+    ]
+  },
+  {
+    "id": "fab-backend-die-saw-zh",
+    "title": "晶圓切割機高速主軸（Die Saw Air-Bearing Spindle）",
+    "source_name": "fab-backend-die-saw-zh.md",
+    "domain": "Automation & Backend 自動化封測",
+    "equipment_type": "backend_diesaw",
+    "revision": "1.0",
+    "chunk_count": 3,
+    "failure_modes": [
+      "空氣軸承供氣波動",
+      "刀片偏擺/崩缺",
+      "切割冷卻水壓不穩"
+    ],
+    "chunks": [
+      {
+        "chunk_id": "fab-backend-die-saw-zh:0",
+        "heading": "常見潛在機構件異常原因",
+        "content": "空氣軸承供氣波動；刀片偏擺/崩缺；切割冷卻水壓不穩。均需結合工況與現場檢視確認。"
+      },
+      {
+        "chunk_id": "fab-backend-die-saw-zh:1",
+        "heading": "訊號觀察重點",
+        "content": "高轉速切割主軸異常會伴隨 1× 主頻與高頻能量驟升。"
+      },
+      {
+        "chunk_id": "fab-backend-die-saw-zh:2",
+        "heading": "建議蒐集證據",
+        "content": "紀錄主軸轉速、電流、刀片磨耗量、空氣壓力與切割品質。"
+      }
+    ]
+  }
+]

@@ -1,7 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "./api";
 import { CWRU_THRESHOLD_ROWS, IMS_SUMMARY_ROWS, RETRIEVAL_ROWS, SYNTHETIC_ABLATION_ROWS } from "./benchmarks";
+import { AGENT_HYPOTHESES_BY_INCIDENT, DEFAULT_BEARING_HYPOTHESES, EXTRA_DEMO_INCIDENTS, KNOWLEDGE_LIBRARY } from "./demo-cases";
+import type { KnowledgeLibraryDoc } from "./demo-cases";
 import demoSnapshot from "./demo-data.json";
+import generatedFabDocs from "./fab-knowledge-generated.json";
+
+const ALL_KNOWLEDGE_DOCS: Array<KnowledgeLibraryDoc & { domain: string }> = [
+  ...KNOWLEDGE_LIBRARY.map((doc) => ({ ...doc, domain: "Core & Sub-fab 基礎核心" })),
+  ...(generatedFabDocs as Array<KnowledgeLibraryDoc & { domain: string }>),
+];
+const KNOWLEDGE_DOMAINS = ["全部領域", ...Array.from(new Set(ALL_KNOWLEDGE_DOCS.map((d) => d.domain)))];
 import type { Citation, Incident, KnowledgeResult } from "./types";
 
 type Tab = "overview" | "incidents" | "benchmarks" | "knowledge";
@@ -115,6 +124,23 @@ function App() {
   const [reviewing, setReviewing] = useState(false);
   const [statusFilter, setStatusFilter] = useState<"all" | "open" | "reviewed">("all");
   const [incidentQuery, setIncidentQuery] = useState("");
+  const [selectedDocId, setSelectedDocId] = useState<string>(ALL_KNOWLEDGE_DOCS[0].id);
+  const [kbDomain, setKbDomain] = useState<string>("全部領域");
+  const [kbFilter, setKbFilter] = useState<string>("");
+
+  const filteredDocs = useMemo(() => {
+    const q = kbFilter.trim().toLocaleLowerCase();
+    return ALL_KNOWLEDGE_DOCS.filter((doc) => {
+      if (kbDomain !== "全部領域" && doc.domain !== kbDomain) return false;
+      if (!q) return true;
+      return `${doc.title} ${doc.equipment_type} ${doc.domain} ${doc.failure_modes.join(" ")}`.toLocaleLowerCase().includes(q);
+    });
+  }, [kbDomain, kbFilter]);
+
+  const demoIncidents = useMemo(
+    () => [...(demoSnapshot.incidents as Incident[]), ...EXTRA_DEMO_INCIDENTS],
+    [],
+  );
 
   const refresh = useCallback(async () => {
     try {
@@ -126,11 +152,19 @@ function App() {
       setError("");
     } catch {
       setConnection("demo");
-      setIncidents(demoSnapshot.incidents as Incident[]);
-      setDocuments(demoSnapshot.documents);
+      setIncidents(demoIncidents);
+      setDocuments(
+        ALL_KNOWLEDGE_DOCS.map(({ id, title, source_name, revision, chunk_count }) => ({
+          id,
+          title,
+          source_name,
+          revision,
+          chunk_count,
+        })),
+      );
       setError("");
     }
-  }, []);
+  }, [demoIncidents]);
 
   useEffect(() => {
     void refresh();
@@ -155,7 +189,7 @@ function App() {
       return () => { active = false; };
     }
     if (connection === "demo") {
-      setSelected(demoSnapshot.incidents.find((incident) => incident.id === selectedId) as Incident ?? null);
+      setSelected(demoIncidents.find((incident) => incident.id === selectedId) ?? null);
       return () => { active = false; };
     }
     if (connection !== "online") {
@@ -168,7 +202,7 @@ function App() {
       if (active) setError(caught instanceof Error ? caught.message : "無法讀取事件");
     });
     return () => { active = false; };
-  }, [selectedId, connection, incidents]);
+  }, [selectedId, connection, incidents, demoIncidents]);
 
   const openCount = useMemo(() => incidents.filter((incident) => incident.status === "open").length, [incidents]);
   const reviewedCount = incidents.length - openCount;
@@ -189,7 +223,7 @@ function App() {
     try {
       if (connection === "demo") {
         const terms = searchText.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-        const examples = demoSnapshot.incidents.flatMap((incident) => incident.knowledge_citations);
+        const examples = demoIncidents.flatMap((incident) => incident.knowledge_citations);
         const localResults = examples.flatMap((citation) => {
           const searchable = `${citation.title} ${citation.source_name} ${citation.excerpt}`.toLocaleLowerCase();
           const matched = terms.filter((term) => searchable.includes(term));
@@ -571,26 +605,70 @@ function App() {
               )}
 
               <section className="panel mt-24">
-                <div className="panel-header"><h2>已索引文件清單</h2></div>
-                {documents.length === 0 ? (
-                  <EmptyState title="尚未索引文件" text="啟動 API 後，使用 indus-ops-index-knowledge 索引參考文件。" />
-                ) : (
-                  <div className="table-wrap">
-                    <table className="data-table">
-                      <thead><tr><th>標題</th><th>檔案名稱</th><th>修訂版</th><th>切塊數</th></tr></thead>
-                      <tbody>
-                        {documents.map((doc) => (
-                          <tr key={doc.id}>
-                            <td><strong>{doc.title}</strong></td>
-                            <td className="mono">{doc.source_name}</td>
-                            <td className="mono">{doc.revision}</td>
-                            <td className="mono">{doc.chunk_count}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                <div className="panel-header">
+                  <h2>已索引文件與向量切塊檢視（{filteredDocs.length} / {ALL_KNOWLEDGE_DOCS.length} 份示意參考）</h2>
+                </div>
+                <div className="quick-chips">
+                  {KNOWLEDGE_DOMAINS.map((domain) => (
+                    <button
+                      key={domain}
+                      type="button"
+                      className={`chip ${kbDomain === domain ? "chip-active" : ""}`}
+                      onClick={() => setKbDomain(domain)}
+                    >
+                      {domain}
+                    </button>
+                  ))}
+                </div>
+                <input
+                  className="queue-search mt-12"
+                  value={kbFilter}
+                  onChange={(e) => setKbFilter(e.target.value)}
+                  placeholder="篩選設備名稱、製程領域或潛在異常模式（如：氣蝕、TMP、EUV、OHT）"
+                  aria-label="篩選知識文件"
+                />
+                <div className="kb-layout">
+                  <div className="kb-list queue-scroll">
+                    {filteredDocs.map((doc) => (
+                      <button
+                        key={doc.id}
+                        type="button"
+                        className={`kb-item ${selectedDocId === doc.id ? "active" : ""}`}
+                        onClick={() => setSelectedDocId(doc.id)}
+                      >
+                        <strong>{doc.title}</strong>
+                        <span>{doc.domain} · {doc.chunk_count} chunks</span>
+                      </button>
+                    ))}
                   </div>
-                )}
+                  <div className="kb-detail">
+                    {(() => {
+                      const doc = filteredDocs.find((d) => d.id === selectedDocId) ?? filteredDocs[0] ?? ALL_KNOWLEDGE_DOCS[0];
+                      return (
+                        <>
+                          <h3>{doc.title}</h3>
+                          <p className="muted mono">{doc.source_name} · {doc.domain} · equipment_type={doc.equipment_type}</p>
+                          <div className="quick-chips">
+                            {doc.failure_modes.map((fm) => (
+                              <span key={fm} className="status-badge neutral">{fm}</span>
+                            ))}
+                          </div>
+                          <div className="chunk-list">
+                            {doc.chunks.map((chunk) => (
+                              <article key={chunk.chunk_id} className="citation-card">
+                                <div className="citation-meta">
+                                  <span className="source-type">{chunk.heading}</span>
+                                  <span className="mono">{chunk.chunk_id}</span>
+                                </div>
+                                <p className="chunk-text">{chunk.content}</p>
+                              </article>
+                            ))}
+                          </div>
+                        </>
+                      );
+                    })()}
+                  </div>
+                </div>
               </section>
             </>
           )}
@@ -731,6 +809,23 @@ function IncidentDetail({
             </table>
           </div>
         )}
+      </section>
+
+      <section className="detail-section">
+        <h3>Agent 結構化排查假設（示意，非確認根因）</h3>
+        <div className="hypotheses-grid">
+          {(AGENT_HYPOTHESES_BY_INCIDENT[incident.id] ?? DEFAULT_BEARING_HYPOTHESES).map((h) => (
+            <article key={h.component} className="hypothesis-card">
+              <div className="citation-meta">
+                <span className={`status-badge ${h.rank === "高優先排查" ? "open" : h.rank === "次要排查" ? "checking" : "neutral"}`}>{h.rank}</span>
+                <strong>{h.component}</strong>
+              </div>
+              <p className="hyp-mechanism"><strong>潛在機制：</strong>{h.mechanism}</p>
+              <p className="hyp-evidence"><strong>對應證據：</strong>{h.evidence}</p>
+              <p className="hyp-next"><strong>建議排查：</strong>{h.nextCheck}</p>
+            </article>
+          ))}
+        </div>
       </section>
 
       <section className="detail-section">
