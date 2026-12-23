@@ -1,6 +1,6 @@
 {
   "mode": "static_synthetic_snapshot",
-  "generated_at": "2026-12-21T11:14:18Z",
+  "generated_at": "2026-12-23T13:35:30Z",
   "notice": "此為由本 repo 可重現合成訊號與示意文件生成的靜態快照；不是 API 執行結果或真實設備診斷。",
   "incidents": [
     {
@@ -10,7 +10,7 @@
       "summary": "30 秒合成軸承訊號，含變動轉速、負載與運轉/待機週期。標記 14 個故障視窗；PELT 找到 2 個候選變點。",
       "created_by": "static demo snapshot",
       "status": "open",
-      "created_at": "2026-12-21T11:14:18Z",
+      "created_at": "2026-12-23T13:35:30Z",
       "reviewed_at": null,
       "knowledge_citations": [
         {
@@ -30,7 +30,7 @@
       "investigation_report": {
         "schema_version": "1.0",
         "workflow": "static_demo_snapshot_v1",
-        "generated_at": "2026-12-21T11:14:18Z",
+        "generated_at": "2026-12-23T13:35:30Z",
         "review_required": true,
         "root_cause_status": "not_determined",
         "analysis_evidence": {
@@ -54,7 +54,19 @@
           },
           "activity_cycle_s": 18.0,
           "standby_fraction": 0.18,
-          "signal_unit": "non-dimensional"
+          "signal_unit": "non-dimensional",
+          "feature_set": "core_bp_env",
+          "feature_names": [
+            "rms",
+            "peak",
+            "crest_factor",
+            "dominant_frequency_hz",
+            "power_0_100_hz",
+            "power_100_500_hz",
+            "power_500_nyquist_hz",
+            "bp_envelope_rms",
+            "bp_envelope_kurtosis"
+          ]
         },
         "signal_findings": {
           "change_point_window_indexes": [
@@ -80,27 +92,37 @@
           "model_alerts": {
             "isolation_forest": {
               "window_indexes": [
+                7,
                 19,
+                21,
+                23,
                 24,
                 25,
                 26,
                 27,
-                28
+                28,
+                29
               ],
               "thresholds": [
-                0.5698523129761239
+                0.5454881563496478
               ]
             },
             "one_class_svm": {
               "window_indexes": [
                 19,
+                20,
+                21,
+                22,
+                23,
                 24,
+                25,
                 26,
                 27,
-                28
+                28,
+                29
               ],
               "thresholds": [
-                -0.9433239212352603
+                -0.767888011544907
               ]
             },
             "lof": {
@@ -109,22 +131,33 @@
                 19,
                 20,
                 21,
+                22,
+                23,
                 24,
+                25,
+                26,
+                27,
+                28,
+                29
+              ],
+              "thresholds": [
+                1.371830110937288
+              ]
+            },
+            "dense_autoencoder": {
+              "window_indexes": [
+                19,
+                20,
+                21,
+                23,
+                24,
+                25,
                 26,
                 27,
                 28
               ],
               "thresholds": [
-                1.4093969139337696
-              ]
-            },
-            "dense_autoencoder": {
-              "window_indexes": [
-                27,
-                28
-              ],
-              "thresholds": [
-                3.4670262336730957
+                3.0490036010742188
               ]
             }
           }
@@ -152,7 +185,7 @@
           "模型告警不等於根因確認，維護處置需要合格工程師審核。"
         ]
       },
-      "model_recap": "Isolation Forest 6/14 fault windows, 0 normal-window flags, P/R/F1 1.00/0.43/0.60; One-Class SVM 5/14 fault windows, 0 normal-window flags, P/R/F1 1.00/0.36/0.53; LOF 7/14 fault windows, 1 normal-window flags, P/R/F1 0.88/0.50/0.64; Dense AE 2/14 fault windows, 0 normal-window flags, P/R/F1 1.00/0.14/0.25"
+      "model_recap": "Isolation Forest 9/14 fault windows, 1 normal-window flags, P/R/F1 0.90/0.64/0.75; One-Class SVM 11/14 fault windows, 0 normal-window flags, P/R/F1 1.00/0.79/0.88; LOF 11/14 fault windows, 1 normal-window flags, P/R/F1 0.92/0.79/0.85; Dense AE 9/14 fault windows, 0 normal-window flags, P/R/F1 1.00/0.64/0.78"
     }
   ],
   "documents": [

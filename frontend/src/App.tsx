@@ -108,6 +108,7 @@ function App() {
   const [reviewNote, setReviewNote] = useState("");
   const [reviewing, setReviewing] = useState(false);
   const [statusFilter, setStatusFilter] = useState<"all" | "open" | "reviewed">("all");
+  const [incidentQuery, setIncidentQuery] = useState("");
 
   const refresh = useCallback(async () => {
     try {
@@ -164,10 +165,14 @@ function App() {
 
   const openCount = useMemo(() => incidents.filter((incident) => incident.status === "open").length, [incidents]);
   const reviewedCount = incidents.length - openCount;
-  const filteredIncidents = useMemo(
-    () => (statusFilter === "all" ? incidents : incidents.filter((incident) => incident.status === statusFilter)),
-    [incidents, statusFilter],
-  );
+  const filteredIncidents = useMemo(() => {
+    const keyword = incidentQuery.trim().toLocaleLowerCase();
+    return incidents.filter((incident) => {
+      if (statusFilter !== "all" && incident.status !== statusFilter) return false;
+      if (!keyword) return true;
+      return `${incident.title} ${incident.summary} ${incident.id}`.toLocaleLowerCase().includes(keyword);
+    });
+  }, [incidents, statusFilter, incidentQuery]);
 
   async function runSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -282,6 +287,36 @@ function App() {
                 </section>
               </div>
               <p className="illustrative-note">合成訊號與模型分數僅供流程展示，不代表經驗證的設備診斷或維護建議。</p>
+
+              <section className="evidence-tiers" aria-label="已驗證之評估層級">
+                <div className="section-heading"><h2>評估層級與實測摘要</h2><span className="tier-note">皆附可重現腳本，未混淆合成與公開基準</span></div>
+                <div className="tier-grid">
+                  <article className="tier-card">
+                    <div className="tier-kind">合成 seed 敏感度（示意）</div>
+                    <h3>10-seed 軸承與多情境消融</h3>
+                    <p>預設 <code>core_bp_env</code>（9 項，含 300–900 Hz 帶通包絡）於 <code>bearing_fault</code> 將 LOF F1 由 0.570 提升至 <b>0.751</b>。</p>
+                    <small>2,000 Hz · Nyquist 1,000 Hz</small>
+                  </article>
+                  <article className="tier-card">
+                    <div className="tier-kind">公開基準 · 跨負載泛化</div>
+                    <h3>CWRU Leave-One-RPM-Out</h3>
+                    <p><code>isolation_forest</code> 搭配 <code>median + 5.0×MAD</code> 將 48 kHz 跨負載 specificity 由 0.838 提至 <b>0.932</b>（F1 <b>0.992</b>）。</p>
+                    <small>48 kHz vs 抗混疊降取樣 2 kHz</small>
+                  </article>
+                  <article className="tier-card">
+                    <div className="tier-kind">公開基準 · Run-to-Failure</div>
+                    <h3>NASA IMS <code>2nd_test</code></h3>
+                    <p>原生 20.48 kHz 提前 <b>74–75 小時</b>偵測 B1 退化；<code>core_bp_env</code> 將 B2 健康早期誤報壓低至 <b>0.067–0.107</b>。</p>
+                    <small>984 筆快照 · 每 10 分鐘 1 筆</small>
+                  </article>
+                  <article className="tier-card">
+                    <div className="tier-kind">知識檢索 · 雙語基準</div>
+                    <h3>Hybrid BM25 + <code>bge-m3</code> RRF</h3>
+                    <p>12 題雙語查詢中，整體 R@3/R@5 由 0.917 提升至 <b>1.000</b>（MRR <b>0.944</b>），跨語/改寫查詢 R@3 達 <b>1.000</b>。</p>
+                    <small>Ollama 不可用時自動退回 BM25</small>
+                  </article>
+                </div>
+              </section>
             </>
           )}
 
@@ -290,7 +325,8 @@ function App() {
               <section className="page-heading"><div><h1>事件紀錄</h1><p>檢視分析證據、文件引用，並記下工程師判讀。</p></div><button className="quiet-button" onClick={() => void refresh()}>重新整理</button></section>
               <div className="incidents-layout">
                 <section className="queue-panel"><div className="section-heading"><h2>全部紀錄 <small>{filteredIncidents.length}</small></h2><div className="filter-group" role="group" aria-label="事件狀態篩選">{([["all", "全部"], ["open", "待審"], ["reviewed", "已審"]] as const).map(([key, label]) => <button key={key} className={`text-button ${statusFilter === key ? "active" : ""}`} onClick={() => setStatusFilter(key)}>{label}</button>)}</div></div>
-                  {filteredIncidents.length === 0 ? <EmptyState title="沒有符合條件的事件" text="切換狀態篩選或完成一次訊號分析。" /> : filteredIncidents.map((incident) => <IncidentRow key={incident.id} incident={incident} onClick={() => setSelectedId(incident.id)} selected={incident.id === selectedId} />)}
+                  <input className="queue-search" value={incidentQuery} onChange={(event) => setIncidentQuery(event.target.value)} placeholder="篩選標題、摘要或 ID" aria-label="篩選事件" />
+                  {filteredIncidents.length === 0 ? <EmptyState title="沒有符合條件的事件" text="切換狀態篩選、清除關鍵字或完成一次訊號分析。" /> : filteredIncidents.map((incident) => <IncidentRow key={incident.id} incident={incident} onClick={() => setSelectedId(incident.id)} selected={incident.id === selectedId} />)}
                 </section>
                 <section className="detail-panel">
                   {!selected ? <EmptyState title={selectedId ? "載入事件資料…" : "選擇一筆事件"} text="事件詳情會顯示訊號證據、模型告警和來源引用。" /> : <IncidentDetail incident={selected} connection={connection} reviewNote={reviewNote} setReviewNote={setReviewNote} reviewing={reviewing} submitReview={submitReview} />}
@@ -302,7 +338,7 @@ function App() {
           {tab === "knowledge" && (
             <>
               <section className="page-heading"><div><h1>維護文件</h1><p>搜尋結果連回文件版本、來源雜湊與原文位置。</p></div><span className="source-total">{documents.length} 份文件</span></section>
-              <section className="knowledge-search-panel"><form className="large-search" onSubmit={runSearch}><input value={searchText} onChange={(event) => setSearchText(event.target.value)} placeholder="搜尋振動特徵、檢查方式或設備現象" aria-label="知識來源搜尋" /><button disabled={searching || connection === "checking"}>{searching ? "搜尋中" : "搜尋"}</button></form><p className="search-hint">{connection === "demo" ? "這是靜態快照的示例關鍵字比對；連接 API 後使用 BM25 檢索。" : "英文詞與繁體中文字元 n-gram；結果附原文引用。"}</p></section>
+              <section className="knowledge-search-panel"><form className="large-search" onSubmit={runSearch}><input value={searchText} onChange={(event) => setSearchText(event.target.value)} placeholder="搜尋振動特徵、檢查方式或設備現象" aria-label="知識來源搜尋" /><button disabled={searching || connection === "checking"}>{searching ? "搜尋中" : "搜尋"}</button></form><div className="quick-queries" aria-label="範例查詢">{["bearing repeated impact", "軸承潤滑 包絡峰度", "baseplate anchor bolts shaking"].map((sample) => <button key={sample} type="button" className="query-chip" onClick={() => setSearchText(sample)}>{sample}</button>)}</div><p className="search-hint">{connection === "demo" ? "這是靜態快照的示例關鍵字比對；連接 API 後使用 BM25 或 Ollama bge-m3 Hybrid RRF 檢索。" : "英文詞與繁體中文字元 n-gram；結果附原文引用。"}</p></section>
               {searchResults.length > 0 && <section className="results-section"><div className="section-heading"><h2>搜尋結果 <small>{searchResults.length}</small></h2></div><div className="citation-grid">{searchResults.map((result) => <CitationCard key={result.citation.chunk_id} citation={{ ...result.citation, excerpt: result.excerpt }} score={result.score} scoreLabel={connection === "demo" ? "比對" : "BM25"} />)}</div></section>}
               <section className="results-section"><div className="section-heading"><h2>已索引文件</h2></div>{documents.length === 0 ? <EmptyState title="尚未索引文件" text="啟動 API 後，使用 indus-ops-index-knowledge 索引合成維護指引。" /> : <div className="document-list">{documents.map((document) => <article className="document-card" key={document.id}><h3>{document.title}</h3><p>{document.source_name}，修訂版 {document.revision}</p><span>{document.chunk_count} 個文字區段</span></article>)}</div>}</section>
             </>
@@ -360,7 +396,7 @@ function IncidentDetail({
       <p className="review-required"><b>工程師判讀</b><span>模型告警與文件檢索只提供線索，根因尚未確認。</span></p>
 
       <section className="detail-section"><div className="section-title"><h3>分析證據</h3></div>
-        {!evidence ? <p className="muted">此事件沒有結構化調查報告。</p> : <div className="evidence-grid"><Evidence label="設備" value={evidence.equipment_id ?? "—"} /><Evidence label="取樣率" value={`${evidence.sample_rate_hz?.toLocaleString() ?? "—"} Hz`} /><Evidence label="Nyquist 上限" value={`${evidence.nyquist_hz?.toLocaleString() ?? "—"} Hz`} /><Evidence label="訊號單位" value={evidence.signal_unit ?? "未指定"} /><Evidence label="資料點數" value={evidence.sample_count?.toLocaleString() ?? "—"} /><Evidence label="特徵視窗" value={`${evidence.window_seconds ?? "—"} s`} /><Evidence label="來源檔案" value={evidence.source_filename ?? "—"} /><Evidence label="來源 SHA-256" value={shortHash(evidence.source_sha256)} mono /></div>}
+        {!evidence ? <p className="muted">此事件沒有結構化調查報告。</p> : <div className="evidence-grid"><Evidence label="設備" value={evidence.equipment_id ?? "—"} /><Evidence label="取樣率" value={`${evidence.sample_rate_hz?.toLocaleString() ?? "—"} Hz`} /><Evidence label="Nyquist 上限" value={`${evidence.nyquist_hz?.toLocaleString() ?? "—"} Hz`} /><Evidence label="訊號單位" value={evidence.signal_unit ?? "未指定"} /><Evidence label="資料點數" value={evidence.sample_count?.toLocaleString() ?? "—"} /><Evidence label="特徵視窗" value={`${evidence.window_seconds ?? "—"} s`} /><Evidence label="特徵集" value={evidence.feature_set ?? "core"} mono /><Evidence label="來源檔案" value={evidence.source_filename ?? "—"} /><Evidence label="來源 SHA-256" value={shortHash(evidence.source_sha256)} mono /></div>}
       </section>
 
       <section className="detail-section"><div className="section-title"><h3>訊號模型結果</h3></div>
@@ -397,6 +433,20 @@ function IncidentDetail({
       <section className="detail-section"><div className="section-title"><h3>知識引用</h3><span className="section-count">{incident.knowledge_citations.length} 份</span></div>
         {incident.knowledge_citations.length > 0 ? <div className="detail-citations">{incident.knowledge_citations.map((citation) => <CitationCard key={citation.chunk_id} citation={citation} />)}</div> : <p className="muted">此調查沒有擷取到相關知識來源。</p>}
       </section>
+
+      {report?.grounded_summary?.claims && report.grounded_summary.claims.length > 0 && (
+        <section className="detail-section">
+          <div className="section-title"><h3>受約束引用摘要</h3><span className="section-count">{report.grounded_summary.generator ?? "deterministic"}</span></div>
+          <ul className="grounded-claims">
+            {report.grounded_summary.claims.map((claim, idx) => (
+              <li key={idx}>
+                <span>{claim.statement}</span>
+                <small>{[claim.window_indexes.length ? `windows [${claim.window_indexes.join(", ")}]` : "", claim.chunk_ids.length ? `chunks [${claim.chunk_ids.join(", ")}]` : ""].filter(Boolean).join(" · ")}</small>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {incident.status === "open" ? <section className="review-form"><div className="section-title"><h3>記錄審核結果</h3></div><label htmlFor="review-note">審核備註</label><textarea id="review-note" value={reviewNote} onChange={(event) => setReviewNote(event.target.value)} placeholder="記錄觀察、補充證據或需要追查的項目" rows={3} disabled={connection !== "online"} /><div className="review-actions"><button className="review-button confirmed" disabled={reviewing || connection !== "online"} onClick={() => submitReview("confirmed")}>確認異常</button><button className="review-button false-positive" disabled={reviewing || connection !== "online"} onClick={() => submitReview("false_positive")}>標記誤報</button><button className="review-button more-data" disabled={reviewing || connection !== "online"} onClick={() => submitReview("needs_more_data")}>需要更多資料</button></div>{connection === "demo" && <small className="readonly-note">展示資料為唯讀；連接 API 後可記錄審核。</small>}</section> : <section className="reviewed-banner"><b>此事件已完成審核</b><small>{incident.reviewed_at ? dateLabel(incident.reviewed_at) : "審核記錄已保存"}</small></section>}
       {report?.tool_trace && <details className="trace-details"><summary>檢視工具執行紀錄</summary><div>{report.tool_trace.map((tool, index) => <div className="trace-row" key={`${tool.tool}-${index}`}><code>{String(index + 1).padStart(2, "0")}</code><b>{tool.tool}</b><span>{tool.result ?? `${tool.result_count ?? 0} 筆結果`}</span></div>)}</div></details>}

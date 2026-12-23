@@ -37,8 +37,15 @@ export type InvestigationReport = {
     nyquist_hz?: number;
     sample_count?: number;
     window_seconds?: number;
+    feature_set?: string;
+    feature_names?: string[];
     source_sha256?: string;
     algorithm_versions?: Record<string, string>;
+  };
+  retrieval_method?: string;
+  grounded_summary?: {
+    generator?: string;
+    claims?: Array<{ statement: string; chunk_ids: string[]; window_indexes: number[] }>;
   };
   signal_findings?: {
     change_point_window_indexes?: number[];
