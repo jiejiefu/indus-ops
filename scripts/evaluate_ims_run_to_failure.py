@@ -20,19 +20,12 @@ import pandas as pd
 from scipy.signal import resample_poly
 from sklearn.preprocessing import StandardScaler
 
-from ai_engine.anomaly import classical_anomaly_scores
+from ai_engine.anomaly import CLASSICAL_MODELS, classical_anomaly_scores
 from ai_engine.change_points import detect_change_points
-from ai_engine.features import ALL_FEATURE_NAMES, BP_ENVELOPE_FEATURE_NAMES, CORE_FEATURE_NAMES, FULL_FEATURE_NAMES, extract_features
+from ai_engine.features import FEATURE_SETS, extract_features
 
 RAW_SAMPLE_RATE_HZ = 20_480
 SNAPSHOT_NAME_RE = re.compile(r"^\d{4}\.\d{2}\.\d{2}\.\d{2}\.\d{2}\.\d{2}$")
-FEATURE_SETS: dict[str, tuple[str, ...]] = {
-    "core": CORE_FEATURE_NAMES,
-    "core_bp_env": CORE_FEATURE_NAMES + BP_ENVELOPE_FEATURE_NAMES,
-    "extended": ALL_FEATURE_NAMES,
-    "full": FULL_FEATURE_NAMES,
-}
-CLASSICAL_MODELS = ("isolation_forest", "one_class_svm", "lof")
 
 
 def _parse_timestamp(name: str) -> datetime:

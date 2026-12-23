@@ -6,13 +6,22 @@
 
 ## What it does
 
-- Generates seeded, non-dimensional rotating-equipment signals at 2,000 Hz (1,000 Hz Nyquist limit).
+- Generates seeded, non-dimensional rotating-equipment signals at 2,000 Hz (1,000 Hz Nyquist limit; not a guaranteed sensor bandwidth).
 - Includes variable speed and load, operation/standby cycles, sensor noise, benign transients, and weak jittered fault impulses.
-- Extracts windowed time and frequency features, detects change points with PELT, and scores deviations with Isolation Forest, One-Class SVM, LOF, and a PyTorch dense autoencoder.
-- Records analysis evidence and human dispositions through a local FastAPI and SQLite workflow.
-- Searches versioned maintenance guidance with BM25 and returns source excerpts, hashes, and character offsets.
+- Extracts windowed time, frequency, and band-passed Hilbert envelope features (`core`, `core_bp_env` default, `extended`, `full`), detects change points with PELT, and scores deviations with Isolation Forest, One-Class SVM, LOF, and an optional PyTorch dense autoencoder.
+- Records analysis evidence, `feature_set`, units, SHA-256 provenance, and single-review human dispositions through a local FastAPI + SQLite workflow.
+- Searches versioned bilingual maintenance guidance with BM25, plus a pluggable SQLite FTS5 / Reciprocal Rank Fusion (`RRF`) interface and an optional stdlib Ollama adapter (`bge-m3` / `bge-reranker-v2-m3`) with lexical fallback.
+- Enforces citation-grounded investigation summaries (`src/indus_ops/summary_contract.py`) that forbid overriding `root_cause_status="not_determined"`.
 
 Model scores support investigation; they do not establish root cause or prescribe maintenance. Synthetic results are illustrative and are not validated against field equipment.
+
+## Evaluation & benchmarks
+
+- Synthetic multi-seed sensitivity & feature ablation: [synthetic-evaluation.md](docs/modelops/synthetic-evaluation.md) (`scripts/evaluate_synthetic_models.py`)
+- CWRU cross-load (leave-one-RPM-out, 48 kHz vs 2 kHz): [cwru-cross-load-evaluation.md](docs/modelops/cwru-cross-load-evaluation.md) (`scripts/evaluate_cwru_cross_load.py`)
+- NASA IMS `2nd_test` run-to-failure (20.48 kHz vs 2.048 kHz): [ims-2nd-test-evaluation.md](docs/modelops/ims-2nd-test-evaluation.md) (`scripts/evaluate_ims_run_to_failure.py`)
+- Public dataset sources & local-only rules: [public-dataset-plan.md](docs/modelops/public-dataset-plan.md)
+- Knowledge retrieval benchmark (EN / 繁中 / cross-lingual): `scripts/evaluate_knowledge_retrieval.py` (`artifacts/knowledge-eval/bm25-baseline.json`)
 
 ## Run the signal demo
 

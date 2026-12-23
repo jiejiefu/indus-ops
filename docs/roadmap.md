@@ -75,10 +75,8 @@ This document captures the phased evolution plan for Indus Ops from a local MVP 
 
 **目標**：提升人工審核效率，並按實際多使用者需求推進基礎設施升級。
 
-- [ ] **前端互動調查體驗**：
-  - 可互動異常時間軸：點擊 `window_index` 高亮對應特徵值、模型分數與 PELT 變點。
-  - 引用檢視強化：展開前後文並清楚呈現 `source_sha256`、`revision` 與字元位移。
-  - 事件列表篩選（設備、審核狀態、觸發模型）與可追溯報告匯出（JSON / Markdown）。
+- [x] **事件篩選與可追溯報告匯出（Phase 4 基礎）**：[App.tsx](../frontend/src/App.tsx) 新增事件狀態篩選（全部 / 待審 / 已審）與單筆調查報告匯出（JSON / Markdown，保留 SHA-256、Nyquist 上限、模型告警與引用原文）。
+- [ ] **前端互動調查體驗（進階）**：可互動異常時間軸（點擊 `window_index` 高亮對應特徵值與變點）與引用前後文展開。
 - [ ] **生產化能力（按需啟動）**：API 驗證與授權（Auth / RBAC）、可追溯的多輪審核/重新開啟狀態機、PostgreSQL 遷移路徑與 schema migration 工具。
 
 ---

@@ -60,6 +60,8 @@ def main() -> None:
         "nyquist_hz": summary["nyquist_hz"],
         "sample_count": summary["sample_count"],
         "window_seconds": summary["window_seconds"],
+        **({"feature_set": summary["feature_set"]} if "feature_set" in summary else {}),
+        **({"feature_names": summary["feature_names"]} if "feature_names" in summary else {}),
         "baseline_filename": "seeded healthy operating cycles",
         "baseline_training_windows": summary["baseline"]["training_windows"],
         "baseline_calibration_windows": summary["baseline"]["calibration_windows"],

@@ -12,19 +12,11 @@ from pathlib import Path
 import numpy as np
 from sklearn.preprocessing import StandardScaler
 
-from ai_engine.anomaly import binary_classification_metrics, classical_anomaly_scores, ranking_metrics, train_autoencoder_scores
-from ai_engine.features import ALL_FEATURE_NAMES, BP_ENVELOPE_FEATURE_NAMES, CORE_FEATURE_NAMES, FULL_FEATURE_NAMES, extract_features
+from ai_engine.anomaly import CLASSICAL_MODELS, binary_classification_metrics, classical_anomaly_scores, ranking_metrics, train_autoencoder_scores
+from ai_engine.features import FEATURE_SETS, extract_features
 from ai_engine.signals import SignalScenario, generate_signal, list_scenarios
 from ai_engine.change_points import detect_change_points
 
-
-FEATURE_SETS: dict[str, tuple[str, ...]] = {
-    "core": CORE_FEATURE_NAMES,
-    "core_bp_env": CORE_FEATURE_NAMES + BP_ENVELOPE_FEATURE_NAMES,
-    "extended": ALL_FEATURE_NAMES,
-    "full": FULL_FEATURE_NAMES,
-}
-CLASSICAL_MODELS = ("isolation_forest", "one_class_svm", "lof")
 COUNT_NAMES = ("true_positive", "false_positive", "false_negative", "true_negative")
 SCORE_NAMES = ("precision", "recall", "f1", "specificity")
 

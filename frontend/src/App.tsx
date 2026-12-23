@@ -22,6 +22,55 @@ function shortHash(value?: string): string {
   return value ? `${value.slice(0, 10)}…${value.slice(-6)}` : "—";
 }
 
+function downloadFile(filename: string, content: string, mimeType: string): void {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function incidentToMarkdown(incident: Incident): string {
+  const report = incident.investigation_report;
+  const evidence = report?.analysis_evidence;
+  const findings = report?.signal_findings;
+  const alerts = Object.entries(findings?.model_alerts ?? {})
+    .map(([name, detail]) => `- \`${name}\`: windows [${detail.window_indexes.join(", ")}]`)
+    .join("\n");
+  const citations = incident.knowledge_citations
+    .map(
+      (c) =>
+        `- **${c.title}** (\`${c.source_name}\`, rev ${c.revision}, chars ${c.start_char}–${c.end_char}, SHA-256 \`${c.source_sha256}\`)\n  > ${c.excerpt.replaceAll("\n", " ")}`,
+    )
+    .join("\n");
+  return [
+    `# ${incident.title}`,
+    "",
+    `- **Incident ID:** \`${incident.id}\``,
+    `- **Status:** ${incident.status}`,
+    `- **Created At:** ${incident.created_at}`,
+    `- **Root Cause Status:** ${report?.root_cause_status ?? "not_determined"}`,
+    "",
+    "## Summary",
+    incident.summary,
+    "",
+    "## Analysis Evidence",
+    evidence
+      ? `- Equipment: \`${evidence.equipment_id ?? "—"}\`\n- Source: \`${evidence.source_filename ?? "—"}\` (\`${evidence.source_sha256 ?? "—"}\`)\n- Sample Rate: ${evidence.sample_rate_hz ?? "—"} Hz (Nyquist ${evidence.nyquist_hz ?? "—"} Hz)\n- Signal Unit: \`${evidence.signal_unit ?? "unspecified"}\``
+      : "_No structured analysis evidence._",
+    "",
+    "## Signal Findings",
+    `- Change-point windows: [${(findings?.change_point_window_indexes ?? []).join(", ")}]`,
+    alerts || "- _No model threshold alerts._",
+    "",
+    "## Knowledge Citations",
+    citations || "_No citations._",
+    "",
+  ].join("\n");
+}
+
 function CitationCard({ citation, score, scoreLabel = "BM25" }: { citation: Citation; score?: number; scoreLabel?: string }) {
   return (
     <article className="citation-card">
@@ -58,6 +107,7 @@ function App() {
   const [searching, setSearching] = useState(false);
   const [reviewNote, setReviewNote] = useState("");
   const [reviewing, setReviewing] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<"all" | "open" | "reviewed">("all");
 
   const refresh = useCallback(async () => {
     try {
@@ -114,6 +164,10 @@ function App() {
 
   const openCount = useMemo(() => incidents.filter((incident) => incident.status === "open").length, [incidents]);
   const reviewedCount = incidents.length - openCount;
+  const filteredIncidents = useMemo(
+    () => (statusFilter === "all" ? incidents : incidents.filter((incident) => incident.status === statusFilter)),
+    [incidents, statusFilter],
+  );
 
   async function runSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -235,8 +289,8 @@ function App() {
             <>
               <section className="page-heading"><div><h1>事件紀錄</h1><p>檢視分析證據、文件引用，並記下工程師判讀。</p></div><button className="quiet-button" onClick={() => void refresh()}>重新整理</button></section>
               <div className="incidents-layout">
-                <section className="queue-panel"><div className="section-heading"><h2>全部紀錄 <small>{incidents.length}</small></h2></div>
-                  {incidents.length === 0 ? <EmptyState title="沒有事件紀錄" text="完成一次訊號分析後，調查紀錄會列在這裡。" /> : incidents.map((incident) => <IncidentRow key={incident.id} incident={incident} onClick={() => setSelectedId(incident.id)} selected={incident.id === selectedId} />)}
+                <section className="queue-panel"><div className="section-heading"><h2>全部紀錄 <small>{filteredIncidents.length}</small></h2><div className="filter-group" role="group" aria-label="事件狀態篩選">{([["all", "全部"], ["open", "待審"], ["reviewed", "已審"]] as const).map(([key, label]) => <button key={key} className={`text-button ${statusFilter === key ? "active" : ""}`} onClick={() => setStatusFilter(key)}>{label}</button>)}</div></div>
+                  {filteredIncidents.length === 0 ? <EmptyState title="沒有符合條件的事件" text="切換狀態篩選或完成一次訊號分析。" /> : filteredIncidents.map((incident) => <IncidentRow key={incident.id} incident={incident} onClick={() => setSelectedId(incident.id)} selected={incident.id === selectedId} />)}
                 </section>
                 <section className="detail-panel">
                   {!selected ? <EmptyState title={selectedId ? "載入事件資料…" : "選擇一筆事件"} text="事件詳情會顯示訊號證據、模型告警和來源引用。" /> : <IncidentDetail incident={selected} connection={connection} reviewNote={reviewNote} setReviewNote={setReviewNote} reviewing={reviewing} submitReview={submitReview} />}
@@ -292,7 +346,7 @@ function IncidentDetail({
   const modelAlerts = Object.entries(findings?.model_alerts ?? {});
   return (
     <div className="detail-content">
-      <div className="detail-heading"><div><h2>{incident.title}</h2><div className="detail-subline"><span className={`status-pill ${incident.status === "open" ? "open" : "reviewed"}`}>{incident.status === "open" ? "待審核" : "已審核"}</span><span>{incident.id}</span></div></div><span className="detail-date">建立於<br /><b>{dateLabel(incident.created_at)}</b></span></div>
+      <div className="detail-heading"><div><h2>{incident.title}</h2><div className="detail-subline"><span className={`status-pill ${incident.status === "open" ? "open" : "reviewed"}`}>{incident.status === "open" ? "待審核" : "已審核"}</span><span>{incident.id}</span></div></div><div className="detail-actions"><span className="detail-date">建立於<br /><b>{dateLabel(incident.created_at)}</b></span><div className="export-actions"><button className="quiet-button" onClick={() => downloadFile(`incident-${incident.id.slice(0, 8)}.json`, JSON.stringify(incident, null, 2), "application/json")}>匯出 JSON</button><button className="quiet-button" onClick={() => downloadFile(`incident-${incident.id.slice(0, 8)}.md`, incidentToMarkdown(incident), "text/markdown;charset=utf-8")}>匯出 MD</button></div></div></div>
       <p className="incident-summary">{incident.summary}</p>
       <p className="review-required"><b>工程師判讀</b><span>模型告警與文件檢索只提供線索，根因尚未確認。</span></p>
 

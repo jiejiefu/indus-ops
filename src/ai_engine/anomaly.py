@@ -13,6 +13,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import OneClassSVM
 
 ClassicalModel = Literal["isolation_forest", "one_class_svm", "lof"]
+CLASSICAL_MODELS: tuple[ClassicalModel, ...] = ("isolation_forest", "one_class_svm", "lof")
 
 
 def binary_classification_metrics(labels: ArrayLike, predictions: ArrayLike) -> dict[str, int | float]:

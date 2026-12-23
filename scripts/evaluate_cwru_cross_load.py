@@ -13,18 +13,11 @@ from pathlib import Path
 import numpy as np
 from scipy.signal import resample_poly
 
-from ai_engine.anomaly import binary_classification_metrics, classical_anomaly_scores, ranking_metrics
-from ai_engine.features import ALL_FEATURE_NAMES, BP_ENVELOPE_FEATURE_NAMES, CORE_FEATURE_NAMES, FULL_FEATURE_NAMES, extract_features
+from ai_engine.anomaly import CLASSICAL_MODELS, binary_classification_metrics, classical_anomaly_scores, ranking_metrics
+from ai_engine.features import FEATURE_SETS, extract_features
 
 RPMS = ("1797", "1772", "1750", "1730")
 RAW_SAMPLE_RATE_HZ = 48_000
-FEATURE_SETS: dict[str, tuple[str, ...]] = {
-    "core": CORE_FEATURE_NAMES,
-    "core_bp_env": CORE_FEATURE_NAMES + BP_ENVELOPE_FEATURE_NAMES,
-    "extended": ALL_FEATURE_NAMES,
-    "full": FULL_FEATURE_NAMES,
-}
-CLASSICAL_MODELS = ("isolation_forest", "one_class_svm", "lof")
 
 
 def _load_channel(path: Path, channel: str, target_rate_hz: int | None) -> tuple[np.ndarray, int]:
