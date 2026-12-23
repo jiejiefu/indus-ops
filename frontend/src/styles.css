@@ -414,7 +414,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .kb-item span { font-size: 13px; color: var(--muted); font-family: var(--font-mono); }
 .kb-detail h3 { margin: 0 0 6px; font-size: 19px; }
 .chunk-list { display: grid; gap: 12px; margin-top: 14px; }
-.chunk-text { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink); }
+.chunk-text { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink); white-space: pre-line; }
 
 @media (max-width: 780px) {
   .sidebar { inset: auto 0 0; width: 100%; height: 64px; flex-direction: row; padding: 0 8px; }
