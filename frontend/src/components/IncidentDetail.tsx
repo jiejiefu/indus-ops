@@ -2,7 +2,7 @@ import { AnalysisCharts } from "./AnalysisCharts";
 import { useState } from "react";
 import { AGENT_HYPOTHESES_BY_INCIDENT, DEFAULT_BEARING_HYPOTHESES, EXTRA_DEMO_INCIDENTS } from "../demo-cases";
 import demoSnapshot from "../demo-data.json";
-import { dateLabel, shortHash, downloadFile, incidentToMarkdown } from "../format";
+import { alertStats, dateLabel, shortHash, downloadFile, incidentToMarkdown } from "../format";
 import { CitationCard } from "../components/CitationCard";
 import { Evidence } from "../components/Evidence";
 import type { Connection, Incident } from "../types";
@@ -26,12 +26,13 @@ export function IncidentDetail({
 }) {
   const [pane, setPane] = useState<(typeof PANES)[number][0]>("signal");
   const report = incident.investigation_report;
+  const stats = alertStats(incident);
   const evidence = report?.analysis_evidence;
   const findings = report?.signal_findings;
   // 手寫假設只屬於展示案例；真實事件不得套用。
   const hypotheses =
     AGENT_HYPOTHESES_BY_INCIDENT[incident.id] ??
-    (demoSnapshot.incidents.some((demo) => demo.id === incident.id) ? DEFAULT_BEARING_HYPOTHESES : undefined);
+    (demoSnapshot.incidents[0]?.id === incident.id ? DEFAULT_BEARING_HYPOTHESES : undefined);
   const modelAlerts = Object.entries(findings?.model_alerts ?? {});
   const [activeWindow, setActiveWindow] = useState<number | null>(null);
   const windowCount = Math.max(
@@ -59,6 +60,23 @@ export function IncidentDetail({
           <button className="btn-secondary" onClick={() => downloadFile(`incident-${incident.id.slice(0, 8)}.md`, incidentToMarkdown(incident), "text/markdown;charset=utf-8")}>匯出 Markdown</button>
         </div>
       </div>
+
+      <dl className="highlight-cards">
+        <div>
+          <dt>設備</dt>
+          <dd>{stats.equipment ?? "未記錄"}</dd>
+        </div>
+        <div>
+          <dt>告警視窗</dt>
+          <dd>{stats.alerted} / {stats.total}</dd>
+          <small>其中 {stats.agreed} 窗有兩個以上模型同意</small>
+        </div>
+        <div>
+          <dt>下一步</dt>
+          <dd>{incident.status === "open" ? "工程師審核" : "已完成審核"}</dd>
+          {incident.status === "open" && incident.knowledge_citations[0] && <small>先參考：{incident.knowledge_citations[0].title}</small>}
+        </div>
+      </dl>
 
       <p className="detail-summary">{incident.summary}</p>
       {EXTRA_DEMO_INCIDENTS.some((demo) => demo.id === incident.id) && (

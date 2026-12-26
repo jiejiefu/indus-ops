@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "./api";
 import { EXTRA_DEMO_INCIDENTS } from "./demo-cases";
 import demoSnapshot from "./demo-data.json";
+import demoSim from "./demo-sim.json";
 import { ALL_KNOWLEDGE_DOCS } from "./knowledge-docs";
 import { AssetsPage } from "./pages/AssetsPage";
 import { BenchmarksPage } from "./pages/BenchmarksPage";
@@ -78,7 +79,7 @@ function App() {
   }, [kbDomain, kbFilter]);
 
   const demoIncidents = useMemo(
-    () => [...(demoSnapshot.incidents as Incident[]), ...EXTRA_DEMO_INCIDENTS],
+    () => [...(demoSnapshot.incidents as Incident[]), ...(demoSim as unknown as Incident[]), ...EXTRA_DEMO_INCIDENTS],
     [],
   );
 

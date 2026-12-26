@@ -59,3 +59,16 @@ export function incidentToMarkdown(incident: Incident): string {
     "",
   ].join("\n");
 }
+
+/** 從報告計算告警視窗數；「多數同意」指兩個以上模型同時告警。 */
+export function alertStats(incident: Incident) {
+  const report = incident.investigation_report;
+  const evidence = report?.analysis_evidence;
+  const counts = new Map<number, number>();
+  for (const model of Object.values(report?.signal_findings?.model_alerts ?? {})) {
+    for (const index of model.window_indexes) counts.set(index, (counts.get(index) ?? 0) + 1);
+  }
+  const perWindow = (evidence?.sample_rate_hz ?? 0) * (evidence?.window_seconds ?? 0);
+  const total = perWindow > 0 ? Math.ceil((evidence?.sample_count ?? 0) / perWindow) : 0;
+  return { equipment: evidence?.equipment_id, alerted: counts.size, agreed: [...counts.values()].filter((n) => n > 1).length, total };
+}

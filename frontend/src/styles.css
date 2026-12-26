@@ -466,3 +466,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 
 .detail-tabs { display: flex; flex-wrap: wrap; margin: 16px 0 4px; }
 .detail-tabs button { flex: 1 1 auto; padding: 8px 12px; }
+.highlight-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0; }
+.highlight-cards > div { border: 1px solid var(--border, #d8dee6); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+.highlight-cards dt, .highlight-cards small { font-size: 0.8rem; opacity: 0.75; }
+.highlight-cards dd { margin: 4px 0; font-size: 1.2rem; font-weight: 700; overflow-wrap: anywhere; }
+.highlight-cards small { display: block; }
