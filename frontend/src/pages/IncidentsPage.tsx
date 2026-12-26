@@ -69,7 +69,7 @@ export function IncidentsPage({
           {!selected ? (
             <EmptyState title={selectedId ? "載入事件資料…" : "選擇一筆事件"} text="左側點選事件即可檢視完整分析證據與審核紀錄。" />
           ) : (
-            <IncidentDetail incident={selected} connection={connection} reviewNote={reviewNote} setReviewNote={setReviewNote} reviewing={reviewing} submitReview={submitReview} />
+            <IncidentDetail key={selected.id} incident={selected} connection={connection} reviewNote={reviewNote} setReviewNote={setReviewNote} reviewing={reviewing} submitReview={submitReview} />
           )}
         </section>
       </div>
