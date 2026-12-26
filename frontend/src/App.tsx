@@ -513,6 +513,7 @@ function App() {
               <div className="bench-grid">
                 <section className="panel">
                   <div className="panel-header"><h2>CWRU 48 kHz 跨負載門檻校準（Leave-One-RPM-Out）</h2></div>
+                  <p className="panel-note">門檻策略於測試資料上比較後選出，尚待獨立驗證集確認。</p>
                   <div className="table-wrap">
                     <table className="data-table">
                       <thead>

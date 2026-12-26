@@ -63,6 +63,7 @@ This document captures the phased evolution plan for Indus Ops from a local MVP 
 
 - [x] **公開資料集適配器（Public Dataset Adapter）**：已將本機暫存的 NASA IMS 與 CWRU `.npz` 移至忽略目錄 `data/external/` 並記錄來源（[public-dataset-plan.md](modelops/public-dataset-plan.md)）；完成 CWRU **leave-one-RPM-out** 跨負載評估腳本（[evaluate_cwru_cross_load.py](../scripts/evaluate_cwru_cross_load.py)）與 48 kHz vs 2 kHz 報告（[cwru-cross-load-evaluation.md](modelops/cwru-cross-load-evaluation.md)）。
 - [x] **NASA IMS run-to-failure 早期退化評估**：完成 [evaluate_ims_run_to_failure.py](../scripts/evaluate_ims_run_to_failure.py) 與 20,480 Hz vs 2,048 Hz 評估報告（[ims-2nd-test-evaluation.md](modelops/ims-2nd-test-evaluation.md)）。原生 20.48 kHz 提早約 **29–33 小時**偵測 Bearing 1 退化（74–75h 提前量），且 `core_bp_env` 將健康對照軸承 Bearing 2 的早期誤報率從 0.227–0.370 壓低至 **0.067–0.107**。
+- [ ] **未來待辦／驗證：CWRU 門檻的獨立驗證**：目前四種門檻策略直接在測試資料上比較後挑選最佳者，specificity 0.932 / F1 0.992 可能偏樂觀；應另留驗證集挑選門檻後再重新評估（需下載 CWRU 公開資料集，暫緩）。
 - [ ] **模型版本與資源基準紀錄**：擴充評估輸出紀錄（特徵版本、超參數、PR-AUC、CPU 推論延遲、尖峰 RAM），支援多版本並排比較。
 - [ ] **選擇性 TimesFM 2.5 forecasting baseline**：依 [timesfm-evaluation.md](modelops/timesfm-evaluation.md) 規格以獨立 adapter 實作，僅對每秒特徵序列（如 RMS/頻帶能量）進行預測殘差比較，與 seasonal-naive / moving-average 基線對照；不加入核心依賴，也不直接處理 2 kHz 原始波形。
 - [ ] **推論部署最佳化評估**：視需求評估 ONNX 匯出（例如 `dense_autoencoder` 或後續時序模型）與本機延遲量測。
