@@ -57,10 +57,10 @@ def rerank_with_ollama(
     base_url: str | None = None,
     model: str | None = None,
     timeout_s: float = 30.0,
-) -> list[dict[str, Any]]:
-    """嘗試以 Ollama `/api/rerank`（預設 `bge-reranker-v2-m3`）重排；失敗時回退原分數。"""
+) -> tuple[list[dict[str, Any]], bool]:
+    """嘗試以 Ollama `/api/rerank`（預設 `bge-reranker-v2-m3`）重排；失敗時回退原分數。第二個回傳值表示重排是否實際套用。"""
     if not documents:
-        return []
+        return [], False
     resolved_url = (base_url or os.getenv("INDUS_OPS_OLLAMA_URL", "http://127.0.0.1:11434")).rstrip("/")
     resolved_model = model or os.getenv("INDUS_OPS_RERANKER_MODEL", "bge-reranker-v2-m3")
     try:
@@ -82,8 +82,8 @@ def rerank_with_ollama(
                 if 0 <= idx < len(documents):
                     ranked.append({**documents[idx], "score": float(item.get("relevance_score", 0.0))})
             if ranked:
-                return ranked[:top_k]
+                return ranked[:top_k], True
     except (error.URLError, TimeoutError, KeyError, ValueError, json.JSONDecodeError):
         pass
     ordered = sorted(documents, key=lambda item: float(item.get("score", 0.0)), reverse=True)
-    return ordered[:top_k]
+    return ordered[:top_k], False

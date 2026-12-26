@@ -84,6 +84,7 @@ class Database:
                     source_sha256 TEXT NOT NULL,
                     sample_rate_hz REAL NOT NULL CHECK (sample_rate_hz > 0),
                     signal_unit TEXT NOT NULL DEFAULT 'unspecified',
+                    feature_set TEXT NOT NULL DEFAULT 'unspecified',
                     sample_count INTEGER NOT NULL CHECK (sample_count > 0),
                     window_seconds REAL NOT NULL CHECK (window_seconds > 0),
                     baseline_filename TEXT,
@@ -158,6 +159,7 @@ class Database:
                 "baseline_training_windows": "INTEGER NOT NULL DEFAULT 0",
                 "baseline_calibration_windows": "INTEGER NOT NULL DEFAULT 0",
                 "signal_unit": "TEXT NOT NULL DEFAULT 'unspecified'",
+                "feature_set": "TEXT NOT NULL DEFAULT 'unspecified'",
             },
             "incidents": {
                 "knowledge_citations_json": "TEXT NOT NULL DEFAULT '[]'",
@@ -206,8 +208,8 @@ class Database:
                        id, equipment_id, source_filename, source_sha256, sample_rate_hz, signal_unit,
                        sample_count, window_seconds, baseline_filename, baseline_sha256,
                        baseline_training_windows, baseline_calibration_windows, algorithm_versions_json,
-                       change_points_json, windows_json, created_at
-                   ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                       change_points_json, windows_json, created_at, feature_set
+                   ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     record_id, data["equipment_id"], data["source_filename"], data["source_sha256"].lower(),
                     data["sample_rate_hz"], data.get("signal_unit", "unspecified"), data["sample_count"], data["window_seconds"],
@@ -215,6 +217,7 @@ class Database:
                     data.get("baseline_training_windows", 0), data.get("baseline_calibration_windows", 0),
                     self._json(data["algorithm_versions"]), self._json(data["change_points_window_index"]),
                     self._json([item.model_dump(mode="json") if hasattr(item, "model_dump") else item for item in data["windows"]]), created_at,
+                    data.get("feature_set", "unspecified"),
                 ),
             )
         return {"id": record_id, "created_at": created_at}

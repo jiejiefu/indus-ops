@@ -70,7 +70,8 @@ class SummaryContractTests(unittest.TestCase):
             {"chunk_id": "b", "content": "second", "score": 0.9},
         ]
         # 使用無效本機埠號模擬 Ollama 未啟動，應平滑退回原分數排序。
-        ranked = rerank_with_ollama("query", docs, top_k=2, base_url="http://127.0.0.1:1", timeout_s=0.5)
+        ranked, applied = rerank_with_ollama("query", docs, top_k=2, base_url="http://127.0.0.1:1", timeout_s=0.5)
+        self.assertFalse(applied)
         self.assertEqual([item["chunk_id"] for item in ranked], ["b", "a"])
 
 

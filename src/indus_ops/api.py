@@ -170,8 +170,8 @@ def create_app(database_path: str | Path | None = None) -> FastAPI:
         else:
             matches = search_chunks(payload.query, chunks, payload.top_k, payload.equipment_type)
         if payload.use_ollama_rerank and matches:
-            matches = rerank_with_ollama(payload.query, matches, top_k=payload.top_k)
-            retrieval_method = f"{retrieval_method}+rerank"
+            matches, reranked = rerank_with_ollama(payload.query, matches, top_k=payload.top_k)
+            retrieval_method = f"{retrieval_method}+{'rerank' if reranked else 'rerank-unavailable'}"
         results = [
             {
                 "score": round(item["score"], 6),

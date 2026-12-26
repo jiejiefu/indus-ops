@@ -49,8 +49,8 @@ This document captures the phased evolution plan for Indus Ops from a local MVP 
 
 **目標**：在導入 LLM 前，先量化檢索品質並維持可追溯引用契約。
 
-- [x] **建立檢索基準集（Retrieval Eval）**：於 `data/synthetic/knowledge/` 新增 3 份繁中示意維護參考與 [eval_queries.json](../data/synthetic/knowledge/eval_queries.json)（12 題，涵蓋英文、繁中與跨語/改寫查詢），並以 [evaluate_knowledge_retrieval.py](../scripts/evaluate_knowledge_retrieval.py) 建立 BM25 基線（`overall` R@1/3/5 = 0.917、MRR = 0.917；`en_exact` / `zh_exact` = 1.000；`cross_lingual_or_paraphrase` = 0.750，結果存於 [bm25-baseline.json](../artifacts/knowledge-eval/bm25-baseline.json)）。
-- [x] **索引與混合檢索介面**：新增 [retrieval.py](../src/indus_ops/retrieval.py) 提供標準庫 SQLite FTS5 索引（`FTS5ChunkIndex`）、Reciprocal Rank Fusion（`reciprocal_rank_fusion`）、選擇性 `EmbeddingProvider` Protocol 與 `hybrid_search_chunks`（未注入模型時退回 BM25）。FTS5 與純 Python BM25 在 12 題基準集表現一致（R@1/3/5 = 0.917、MRR = 0.917），但詞彙檢索仍無法命中改寫查詢 `baseplate anchor bolts shaking`，證實需待後續選擇性導入語意嵌入模型。
+- [x] **建立檢索基準集（Retrieval Eval）**：於 `data/synthetic/knowledge/` 新增 3 份繁中示意維護參考與 [eval_queries.json](../data/synthetic/knowledge/eval_queries.json)（12 題，涵蓋英文、繁中與跨語/改寫查詢），並以 [evaluate_knowledge_retrieval.py](../scripts/evaluate_knowledge_retrieval.py) 建立 BM25 基線（`overall` R@1/3/5 = 0.917、MRR = 0.917；`en_exact` / `zh_exact` = 1.000；`cross_lingual_or_paraphrase` = 0.750，結果存於 [bm25-baseline.json](../artifacts/knowledge-eval/bm25-baseline.json)）。以上為 6 份文件時的數據；擴充至 50 份後重跑 BM25：`overall` R@1/3/5 = 0.833、MRR = 0.833、`cross_lingual_or_paraphrase` = 0.500（上述 JSON 已更新）。
+- [x] **索引與混合檢索介面**：新增 [retrieval.py](../src/indus_ops/retrieval.py) 提供標準庫 SQLite FTS5 索引（`FTS5ChunkIndex`）、Reciprocal Rank Fusion（`reciprocal_rank_fusion`）、選擇性 `EmbeddingProvider` Protocol 與 `hybrid_search_chunks`（未注入模型時退回 BM25）。FTS5 與純 Python BM25 在 6 份文件時表現一致（R@1/3/5 = 0.917、MRR = 0.917；50 份文件時 FTS5 為 R@1/3 = 0.833、R@5 = 0.917、MRR = 0.850），但詞彙檢索仍無法命中改寫查詢 `baseplate anchor bolts shaking`，證實需待後續選擇性導入語意嵌入模型。
 - [x] **受約束調查摘要層（Optional LLM Orchestration）**：新增 [summary_contract.py](../src/indus_ops/summary_contract.py) 強制每項陳述綁定合法 `chunk_id` 或 `window_index`、禁止覆寫 `root_cause_status`，並提供無 LLM 確定性 fallback；同時新增零額外依賴的本機 Ollama adapter（[ollama_adapter.py](../src/indus_ops/ollama_adapter.py)，對齊 `bge-m3` + `bge-reranker-v2-m3` Hybrid RAG 架構）。
 
 **完成條件**：具備可重現的檢索指標報表；摘要層可通過「無引用/越界引用」驗證並支援離線 fallback。
@@ -77,7 +77,7 @@ This document captures the phased evolution plan for Indus Ops from a local MVP 
 
 - [x] **事件篩選與可追溯報告匯出（Phase 4 基礎）**：[App.tsx](../frontend/src/App.tsx) 新增事件狀態篩選（全部 / 待審 / 已審）與單筆調查報告匯出（JSON / Markdown，保留 SHA-256、Nyquist 上限、模型告警與引用原文）。
 - [x] **跨負載門檻校準與視覺化研究圖表**：完成 [plot_public_dataset_research.py](../scripts/plot_public_dataset_research.py) 與 3 張可重現圖表（`docs/modelops/figures/`），實證 `isolation_forest + median + 5.0×MAD` 將 CWRU 48 kHz 跨負載 specificity 由 **0.838 提升至 0.932**（F1 **0.992**），而 `one_class_svm` / `lof` 仍停留在 **0.500–0.554**。
-- [x] **Hybrid RAG 實測（本機 Ollama `bge-m3`）**：於 12 題雙語檢索基準實測 `BM25 + bge-m3 RRF`，`overall R@3/R@5` 由 **0.917 → 1.000**、`MRR` 由 **0.917 → 0.944**，`cross_lingual_or_paraphrase R@3` 由 **0.750 → 1.000**（[hybrid-bge-m3.json](../artifacts/knowledge-eval/hybrid-bge-m3.json)）；並已接進 `api.py` / `investigation.py`（預設維持離線 BM25，啟用 `use_hybrid` 時不可用自動退回）。
+- [x] **Hybrid RAG 實測（本機 Ollama `bge-m3`）**：於 12 題雙語檢索基準（當時 6 份文件，尚未在 50 份上重測）實測 `BM25 + bge-m3 RRF`，`overall R@3/R@5` 由 **0.917 → 1.000**、`MRR` 由 **0.917 → 0.944**，`cross_lingual_or_paraphrase R@3` 由 **0.750 → 1.000**（[hybrid-bge-m3.json](../artifacts/knowledge-eval/hybrid-bge-m3.json)）；並已接進 `api.py` / `investigation.py`（預設維持離線 BM25，啟用 `use_hybrid` 時不可用自動退回）。
 - [x] **互動式異常視窗時間軸**：於 [App.tsx](../frontend/src/App.tsx) 新增可點擊的視窗時間軸（標記 PELT 變點與模型告警），並修正 `.page-heading h1` 之 `text-wrap: balance`。
 - [x] **企業級 6 分頁控制台與 50 份半導體知識庫**：擴充為「總覽 / 事件調查 / 設備清冊 / 維護知識庫 / 模型與基準 / 系統與治理」，並於「模型與基準」補齊 CWRU / NASA IMS / 合成資料說明卡片。
 - [ ] **生產化能力（企業生產級下一階段，按需啟動）**：

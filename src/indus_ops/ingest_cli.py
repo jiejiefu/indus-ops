@@ -235,6 +235,7 @@ def main() -> None:
                 "source_sha256": source_digest,
                 "sample_rate_hz": float(summary["sample_rate_hz"]),
                 "signal_unit": signal_unit,
+                "feature_set": str(summary.get("feature_set") or "unspecified"),
                 "sample_count": int(summary["sample_count"]),
                 "window_seconds": float(summary["window_seconds"]),
                 "baseline_filename": summary.get("baseline_filename"),

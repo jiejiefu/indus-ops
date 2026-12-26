@@ -1,23 +1,23 @@
 {
   "synthetic_only": true,
-  "retriever": "bm25_lexical_char2gram_v1",
-  "corpus_document_count": 6,
-  "corpus_chunk_count": 9,
+  "retriever": "bm25",
+  "corpus_document_count": 50,
+  "corpus_chunk_count": 53,
   "top_k": 5,
   "overall": {
     "query_count": 12,
-    "recall_at_1": 0.9166666666666666,
-    "recall_at_3": 0.9166666666666666,
-    "recall_at_5": 0.9166666666666666,
-    "mrr": 0.9166666666666666
+    "recall_at_1": 0.8333333333333334,
+    "recall_at_3": 0.8333333333333334,
+    "recall_at_5": 0.8333333333333334,
+    "mrr": 0.8333333333333334
   },
   "by_category": {
     "cross_lingual_or_paraphrase": {
       "query_count": 4,
-      "recall_at_1": 0.75,
-      "recall_at_3": 0.75,
-      "recall_at_5": 0.75,
-      "mrr": 0.75
+      "recall_at_1": 0.5,
+      "recall_at_3": 0.5,
+      "recall_at_5": 0.5,
+      "mrr": 0.5
     },
     "en_exact": {
       "query_count": 4,
@@ -46,6 +46,7 @@
       "returned_sources": [
         "bearing-inspection.md",
         "bearing-inspection.md",
+        "turbo-molecular-pump-zh.md",
         "looseness-check.md",
         "alignment-check.md"
       ]
@@ -60,8 +61,10 @@
       "rank": 1,
       "returned_sources": [
         "bearing-inspection.md",
+        "turbo-molecular-pump-zh.md",
         "bearing-inspection.md",
-        "alignment-check.md"
+        "alignment-check.md",
+        "fab-etch-wafer-clamp-zh.md"
       ]
     },
     {
@@ -76,7 +79,8 @@
         "alignment-check.md",
         "looseness-check.md",
         "bearing-inspection.md",
-        "looseness-check.md"
+        "looseness-check.md",
+        "fab-fac-upw-hp-pump-zh.md"
       ]
     },
     {
@@ -105,7 +109,10 @@
       "rank": 1,
       "returned_sources": [
         "bearing-lubrication-zh.md",
-        "looseness-check-zh.md"
+        "fab-fac-upw-hp-pump-zh.md",
+        "dry-vacuum-pump-zh.md",
+        "fab-dep-lpcvd-furnace-zh.md",
+        "fab-dep-ecd-bath-pump-zh.md"
       ]
     },
     {
@@ -118,8 +125,10 @@
       "rank": 1,
       "returned_sources": [
         "bearing-lubrication-zh.md",
-        "looseness-check-zh.md",
-        "alignment-check-zh.md"
+        "fab-dep-pvd-sputter-zh.md",
+        "fab-dep-ecd-bath-pump-zh.md",
+        "fab-thermal-rtp-blower-zh.md",
+        "fab-cmp-slurry-pump-zh.md"
       ]
     },
     {
@@ -132,7 +141,10 @@
       "rank": 1,
       "returned_sources": [
         "alignment-check-zh.md",
-        "looseness-check-zh.md"
+        "fab-fac-chiller-screw-zh.md",
+        "fan-filter-unit-ffu-zh.md",
+        "fab-subfab-wet-scrubber-pump-zh.md",
+        "fab-fac-upw-hp-pump-zh.md"
       ]
     },
     {
@@ -146,7 +158,9 @@
       "returned_sources": [
         "looseness-check-zh.md",
         "alignment-check-zh.md",
-        "bearing-lubrication-zh.md"
+        "fan-filter-unit-ffu-zh.md",
+        "fab-litho-reticle-robot-zh.md",
+        "fab-litho-track-coater-zh.md"
       ]
     },
     {
@@ -159,7 +173,9 @@
       ],
       "rank": 1,
       "returned_sources": [
-        "bearing-inspection.md"
+        "bearing-inspection.md",
+        "fan-filter-unit-ffu-zh.md",
+        "dry-vacuum-pump-zh.md"
       ]
     },
     {
@@ -173,7 +189,10 @@
       "rank": 1,
       "returned_sources": [
         "alignment-check.md",
-        "alignment-check-zh.md"
+        "alignment-check-zh.md",
+        "fab-thermal-rtp-blower-zh.md",
+        "fab-subfab-thermal-oxidizer-zh.md",
+        "fab-thermal-diffusion-loader-zh.md"
       ]
     },
     {
@@ -185,7 +204,9 @@
         "looseness-check.md"
       ],
       "rank": null,
-      "returned_sources": []
+      "returned_sources": [
+        "fan-filter-unit-ffu-zh.md"
+      ]
     },
     {
       "id": "xling-bearing-2",
@@ -195,10 +216,13 @@
         "bearing-inspection.md",
         "bearing-lubrication-zh.md"
       ],
-      "rank": 1,
+      "rank": null,
       "returned_sources": [
-        "bearing-lubrication-zh.md",
-        "looseness-check-zh.md"
+        "dry-vacuum-pump-zh.md",
+        "fab-fac-upw-hp-pump-zh.md",
+        "fab-fac-chem-diaphragm-zh.md",
+        "fab-fac-transformer-fan-zh.md",
+        "fab-subfab-foreline-valve-zh.md"
       ]
     }
   ]

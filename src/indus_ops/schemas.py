@@ -62,6 +62,7 @@ class AnalysisRunCreate(BaseModel):
     source_sha256: str = Field(pattern=r"^[a-fA-F0-9]{64}$")
     sample_rate_hz: float = Field(gt=0, le=100_000)
     signal_unit: str = Field(default="unspecified", min_length=1, max_length=64)
+    feature_set: str = Field(default="unspecified", min_length=1, max_length=64)
     sample_count: int = Field(gt=0)
     window_seconds: float = Field(gt=0)
     baseline_filename: str | None = Field(default=None, max_length=255)

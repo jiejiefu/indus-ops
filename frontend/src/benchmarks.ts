@@ -16,8 +16,8 @@ export const IMS_SUMMARY_ROWS = [
 ] as const;
 
 export const RETRIEVAL_ROWS = [
-  { method: "BM25 (lexical + zh 2-gram)", overallR1: "0.917", overallR3: "0.917", overallR5: "0.917", mrr: "0.917", xlingR3: "0.750" },
-  { method: "Hybrid BM25 + Ollama bge-m3 (RRF)", overallR1: "0.917", overallR3: "1.000", overallR5: "1.000", mrr: "0.944", xlingR3: "1.000" },
+  { method: "BM25 (lexical + zh 2-gram) · 50 份文件", overallR1: "0.833", overallR3: "0.833", overallR5: "0.833", mrr: "0.833", xlingR3: "0.500" },
+  { method: "Hybrid BM25 + Ollama bge-m3 (RRF) · 舊測 6 份文件", overallR1: "0.917", overallR3: "1.000", overallR5: "1.000", mrr: "0.944", xlingR3: "1.000" },
 ] as const;
 
 export const SYNTHETIC_ABLATION_ROWS = [

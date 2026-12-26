@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 
 # module-level ASGI app 建立時使用隔離暫存資料庫，避免測試碰觸 repo 或使用者資料。
@@ -85,6 +86,22 @@ class ApiWorkflowTests(unittest.TestCase):
 
     def tearDown(self) -> None:
         self.directory.cleanup()
+
+    def test_feature_set_and_unavailable_rerank_are_recorded_truthfully(self) -> None:
+        asgi_request(self.app, "POST", "/v1/equipment", {"equipment_id": "P1", "name": "pump", "equipment_type": "pump"})
+        _, analysis = asgi_request(self.app, "POST", "/v1/analysis-runs", {
+            "equipment_id": "P1", "source_filename": "a.csv", "source_sha256": "0" * 64,
+            "sample_rate_hz": 2000, "sample_count": 2000, "window_seconds": 1, "feature_set": "extended",
+            "windows": [{"window_index": 0, "start_sample": 0, "end_sample": 2000, "start_s": 0, "end_s": 1, "features": {"rms": 1}}],
+        })
+        asgi_request(self.app, "POST", "/v1/knowledge/documents", {"source_name": "s", "title": "t", "content": "bearing impact"})
+        with patch.dict(os.environ, {"INDUS_OPS_OLLAMA_URL": "http://127.0.0.1:1"}):
+            status_code, result = asgi_request(self.app, "POST", "/v1/investigations", {
+                "analysis_run_id": analysis["id"], "query": "bearing", "created_by": "me", "use_ollama_rerank": True,
+            })
+        self.assertEqual(status_code, 201)
+        self.assertEqual(result["report"]["analysis_evidence"]["feature_set"], "extended")
+        self.assertEqual(result["report"]["retrieval_method"], "bm25_lexical_v1+rerank_unavailable")
 
     def test_analysis_investigation_citation_snapshot_and_single_review(self) -> None:
         status_code, equipment = asgi_request(

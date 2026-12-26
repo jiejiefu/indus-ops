@@ -100,7 +100,9 @@ def main() -> None:
                     embedding_provider=embedding_provider,
                 )
                 if args.retriever == "hybrid_ollama_rerank":
-                    hits = rerank_with_ollama(item["query"], hits, top_k=args.top_k)
+                    hits, reranked = rerank_with_ollama(item["query"], hits, top_k=args.top_k)
+                    if not reranked:
+                        raise SystemExit("rerank unavailable; refusing to record results as reranked")
             rank: int | None = None
             for index, hit in enumerate(hits, start=1):
                 if hit["source_name"] in expected:

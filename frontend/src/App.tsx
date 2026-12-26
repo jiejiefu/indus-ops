@@ -96,7 +96,7 @@ function incidentToMarkdown(incident: Incident): string {
     "",
     "## Analysis Evidence",
     evidence
-      ? `- Equipment: \`${evidence.equipment_id ?? "—"}\`\n- Source: \`${evidence.source_filename ?? "—"}\` (\`${evidence.source_sha256 ?? "—"}\`)\n- Sample Rate: ${evidence.sample_rate_hz ?? "—"} Hz (Nyquist ${evidence.nyquist_hz ?? "—"} Hz)\n- Signal Unit: \`${evidence.signal_unit ?? "unspecified"}\`\n- Feature Set: \`${evidence.feature_set ?? "core"}\``
+      ? `- Equipment: \`${evidence.equipment_id ?? "—"}\`\n- Source: \`${evidence.source_filename ?? "—"}\` (\`${evidence.source_sha256 ?? "—"}\`)\n- Sample Rate: ${evidence.sample_rate_hz ?? "—"} Hz (Nyquist ${evidence.nyquist_hz ?? "—"} Hz)\n- Signal Unit: \`${evidence.signal_unit ?? "unspecified"}\`\n- Feature Set: \`${evidence.feature_set ?? "unspecified"}\``
       : "_No structured analysis evidence._",
     "",
     "## Signal Findings",
@@ -427,7 +427,7 @@ function App() {
                       <li><span>CWRU 48 kHz (`IF + MAD 5.0`)</span><strong>Spec 0.932 / F1 0.992</strong></li>
                       <li><span>NASA IMS 20.48 kHz (B1 提前量)</span><strong>74.2–75.2 小時</strong></li>
                       <li><span>NASA IMS 健康對照誤報 (B2)</span><strong>0.067–0.107</strong></li>
-                      <li><span>Hybrid BM25 + bge-m3 R@3</span><strong>1.000 (MRR 0.944)</strong></li>
+                      <li><span>BM25 檢索 R@3（50 份文件）</span><strong>0.833 (MRR 0.833)</strong></li>
                     </ul>
                   </section>
                 </div>
@@ -544,6 +544,7 @@ function App() {
                     <img src={`${import.meta.env.BASE_URL}figures/sampling-rate-bandwidth-impact.png`} alt="取樣率頻寬影響比較圖" />
                   </figure>
                   <div className="panel-header sub-header"><h2>雙語知識檢索基準（12 題）</h2></div>
+                  <p className="panel-note">兩列的文件數不同，不可直接比較；Hybrid 尚未在 50 份文件上重測。</p>
                   <div className="table-wrap">
                     <table className="data-table">
                       <thead>
@@ -836,6 +837,10 @@ function IncidentDetail({
   const report = incident.investigation_report;
   const evidence = report?.analysis_evidence;
   const findings = report?.signal_findings;
+  // 手寫假設只屬於展示案例；真實事件不得套用。
+  const hypotheses =
+    AGENT_HYPOTHESES_BY_INCIDENT[incident.id] ??
+    (demoSnapshot.incidents.some((demo) => demo.id === incident.id) ? DEFAULT_BEARING_HYPOTHESES : undefined);
   const modelAlerts = Object.entries(findings?.model_alerts ?? {});
   const [activeWindow, setActiveWindow] = useState<number | null>(null);
   const windowCount = Math.max(
@@ -879,7 +884,7 @@ function IncidentDetail({
             <Evidence label="訊號單位" value={evidence.signal_unit ?? "未指定"} />
             <Evidence label="資料點數" value={evidence.sample_count?.toLocaleString() ?? "—"} />
             <Evidence label="視窗長度" value={`${evidence.window_seconds ?? "—"} s`} />
-            <Evidence label="特徵集" value={evidence.feature_set ?? "core"} mono />
+            <Evidence label="特徵集" value={evidence.feature_set ?? "未記錄"} mono />
             <Evidence label="來源檔案" value={evidence.source_filename ?? "—"} />
             <Evidence label="來源 SHA-256" value={shortHash(evidence.source_sha256)} mono />
           </div>
@@ -935,22 +940,24 @@ function IncidentDetail({
         )}
       </section>
 
-      <section className="detail-section">
-        <h3>Agent 結構化排查假設（示意，非確認根因）</h3>
-        <div className="hypotheses-grid">
-          {(AGENT_HYPOTHESES_BY_INCIDENT[incident.id] ?? DEFAULT_BEARING_HYPOTHESES).map((h) => (
-            <article key={h.component} className="hypothesis-card">
-              <div className="citation-meta">
-                <span className={`status-badge ${h.rank === "高優先排查" ? "open" : h.rank === "次要排查" ? "checking" : "neutral"}`}>{h.rank}</span>
-                <strong>{h.component}</strong>
-              </div>
-              <p className="hyp-mechanism"><strong>潛在機制：</strong>{h.mechanism}</p>
-              <p className="hyp-evidence"><strong>對應證據：</strong>{h.evidence}</p>
-              <p className="hyp-next"><strong>建議排查：</strong>{h.nextCheck}</p>
-            </article>
-          ))}
-        </div>
-      </section>
+      {hypotheses && (
+        <section className="detail-section">
+          <h3>Agent 結構化排查假設（示意，非確認根因）</h3>
+          <div className="hypotheses-grid">
+            {hypotheses.map((h) => (
+              <article key={h.component} className="hypothesis-card">
+                <div className="citation-meta">
+                  <span className={`status-badge ${h.rank === "高優先排查" ? "open" : h.rank === "次要排查" ? "checking" : "neutral"}`}>{h.rank}</span>
+                  <strong>{h.component}</strong>
+                </div>
+                <p className="hyp-mechanism"><strong>潛在機制：</strong>{h.mechanism}</p>
+                <p className="hyp-evidence"><strong>對應證據：</strong>{h.evidence}</p>
+                <p className="hyp-next"><strong>建議排查：</strong>{h.nextCheck}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="detail-section">
         <h3>維護文件引用（{incident.knowledge_citations.length}）</h3>

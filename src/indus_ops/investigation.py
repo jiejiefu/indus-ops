@@ -62,8 +62,8 @@ def run_investigation(
     else:
         matches = search_chunks(query, knowledge_chunks, limit=top_k, equipment_type=equipment_type)
     if use_ollama_rerank and matches:
-        matches = rerank_with_ollama(query, matches, top_k=top_k)
-        retrieval_method = f"{retrieval_method}+rerank"
+        matches, reranked = rerank_with_ollama(query, matches, top_k=top_k)
+        retrieval_method = f"{retrieval_method}+{'rerank' if reranked else 'rerank_unavailable'}"
     citations = [
         {
             "chunk_id": item["chunk_id"],
@@ -98,6 +98,7 @@ def run_investigation(
             "source_sha256": analysis["source_sha256"],
             "sample_rate_hz": analysis["sample_rate_hz"],
             "signal_unit": analysis["signal_unit"],
+            "feature_set": analysis["feature_set"],
             "nyquist_hz": analysis["sample_rate_hz"] / 2,
             "sample_count": analysis["sample_count"],
             "window_seconds": analysis["window_seconds"],
