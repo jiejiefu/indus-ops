@@ -20,6 +20,7 @@ from .ollama_adapter import OllamaEmbeddingProvider, rerank_with_ollama
 from .retrieval import hybrid_search_chunks
 from .schemas import (
     AnalysisRunCreate,
+    CsvAnalysisRequest,
     EquipmentCreate,
     InvestigationCreate,
     IncidentCreate,
@@ -27,6 +28,7 @@ from .schemas import (
     KnowledgeDocumentCreate,
     KnowledgeSearchRequest,
 )
+from .upload import analyze_upload
 
 
 def create_app(database_path: str | Path | None = None) -> FastAPI:
@@ -84,6 +86,14 @@ def create_app(database_path: str | Path | None = None) -> FastAPI:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         except sqlite3.IntegrityError as exc:
             raise HTTPException(status_code=409, detail="analysis record conflicts with storage constraints") from exc
+
+    @application.post("/v1/uploads/analyze", status_code=status.HTTP_201_CREATED, tags=["phm"])
+    def analyze_csv_upload(payload: CsvAnalysisRequest) -> dict[str, Any]:
+        """分析上傳的 CSV 並建立待審事件。 / Analyze an uploaded CSV and open a review incident."""
+        try:
+            return analyze_upload(database, payload)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     @application.get("/v1/analysis-runs/{analysis_run_id}", tags=["phm"])
     def get_analysis_run(analysis_run_id: str) -> dict[str, Any]:

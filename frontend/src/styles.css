@@ -436,3 +436,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
   .kpi-grid, .evidence-grid { grid-template-columns: 1fr; }
   .page-heading, .detail-header { flex-direction: column; align-items: flex-start; }
 }
+
+.upload-form fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 14px; justify-items: start; max-width: 560px; }
+.upload-form label { display: grid; gap: 6px; width: 100%; }

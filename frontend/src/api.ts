@@ -16,6 +16,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  analyzeCsv: (body: {
+    equipment_id: string;
+    filename: string;
+    content: string;
+    baseline_filename?: string;
+    baseline_content?: string;
+    sample_rate_hz?: number;
+    signal_unit?: string;
+  }) => request<{ incident_id: string }>("/v1/uploads/analyze", { method: "POST", body: JSON.stringify(body) }),
   health: () => request<{ status: string; storage: string }>("/health"),
   incidents: () => request<Incident[]>("/v1/incidents?limit=100"),
   incident: (id: string) => request<Incident>(`/v1/incidents/${encodeURIComponent(id)}`),

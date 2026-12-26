@@ -103,6 +103,22 @@ class ApiWorkflowTests(unittest.TestCase):
         self.assertEqual(result["report"]["analysis_evidence"]["feature_set"], "extended")
         self.assertEqual(result["report"]["retrieval_method"], "bm25_lexical_v1+rerank_unavailable")
 
+    def test_csv_upload_creates_reviewable_incident_and_rejects_bad_input(self) -> None:
+        content = "signal\n" + "\n".join(str((index % 20) / 20) for index in range(8000))
+        status_code, result = asgi_request(self.app, "POST", "/v1/uploads/analyze", {
+            "equipment_id": "UP-1", "filename": "../../run.csv", "content": content,
+        })
+        self.assertEqual(status_code, 201, result)
+        evidence = result["report"]["analysis_evidence"]
+        self.assertEqual(evidence["source_filename"], "run.csv")
+        self.assertEqual(evidence["source_sha256"], hashlib.sha256(content.encode()).hexdigest())
+        self.assertEqual(evidence["feature_set"], "core_bp_env")
+        status_code, error = asgi_request(self.app, "POST", "/v1/uploads/analyze", {
+            "equipment_id": "UP-1", "filename": "bad.csv", "content": "nope\n1",
+        })
+        self.assertEqual(status_code, 422)
+        self.assertNotIn(tempfile.gettempdir(), error["detail"])
+
     def test_analysis_investigation_citation_snapshot_and_single_review(self) -> None:
         status_code, equipment = asgi_request(
             self.app,

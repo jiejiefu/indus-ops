@@ -154,6 +154,21 @@ class InvestigationCreate(BaseModel):
     use_ollama_rerank: bool = Field(default=False)
 
 
+class CsvAnalysisRequest(BaseModel):
+    """上傳 CSV 內容並執行分析。 / Upload CSV text and run the analysis."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    equipment_id: str = Field(min_length=1, max_length=100)
+    filename: str = Field(min_length=1, max_length=255)
+    content: str = Field(min_length=1, max_length=20_000_000)
+    baseline_filename: str | None = Field(default=None, max_length=255)
+    baseline_content: str | None = Field(default=None, max_length=20_000_000)
+    sample_rate_hz: float | None = Field(default=None, gt=0, le=100_000)
+    signal_unit: str = Field(default="unspecified", min_length=1, max_length=64)
+    query: str = Field(default="vibration anomaly inspection", min_length=1, max_length=2_000)
+
+
 class RecordCreated(BaseModel):
     """標準建立回應。 / Standard record creation response."""
 

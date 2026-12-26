@@ -9,6 +9,7 @@ import { GovernancePage } from "./pages/GovernancePage";
 import { IncidentsPage } from "./pages/IncidentsPage";
 import { KnowledgePage } from "./pages/KnowledgePage";
 import { OverviewPage } from "./pages/OverviewPage";
+import { UploadPage } from "./pages/UploadPage";
 import type { Connection, Incident, KnowledgeResult, Tab } from "./types";
 
 type Theme = "light" | "dark";
@@ -19,6 +20,7 @@ const navGroups: Array<{ label: string; items: Array<{ id: Tab; label: string }>
     items: [
       { id: "overview", label: "總覽" },
       { id: "incidents", label: "事件調查" },
+      { id: "upload", label: "上傳分析" },
     ],
   },
   {
@@ -274,6 +276,16 @@ function App() {
               searching={searching}
               connection={connection}
               runSearch={runSearch}
+            />
+          )}
+
+          {tab === "upload" && (
+            <UploadPage
+              connection={connection}
+              onDone={async (incidentId) => {
+                await refresh();
+                selectIncident(incidentId);
+              }}
             />
           )}
 

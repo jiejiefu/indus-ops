@@ -57,5 +57,5 @@ export type InvestigationReport = {
 
 export type KnowledgeResult = { score: number; excerpt: string; citation: Citation };
 
-export type Tab = "overview" | "incidents" | "assets" | "benchmarks" | "knowledge" | "governance";
+export type Tab = "overview" | "incidents" | "upload" | "assets" | "benchmarks" | "knowledge" | "governance";
 export type Connection = "checking" | "online" | "demo";

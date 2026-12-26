@@ -145,6 +145,16 @@ def package_version(distribution: str) -> str:
         return "unknown"
 
 
+def build_algorithm_versions(frame: pd.DataFrame) -> dict[str, str]:
+    """記錄產生分析欄位的套件版本。 / Record the package versions behind the analysis columns."""
+    versions = {"indus_ops": "0.1.0", "change_point": f"ruptures.Pelt/{package_version('ruptures')}"}
+    for name in frame.columns:
+        if name.endswith("_score"):
+            distribution = "torch" if name == "dense_autoencoder_score" else "scikit-learn"
+            versions[name.removesuffix("_score")] = package_version(distribution)
+    return versions
+
+
 def main() -> None:
     """提交分析證據並可選擇建立 incident。 / Submit evidence and optionally create an incident."""
     parser = argparse.ArgumentParser(description="登錄 PHM 分析結果 / Register PHM analysis output")
@@ -217,14 +227,7 @@ def main() -> None:
                     "sample_rate_hz": float(summary["sample_rate_hz"]),
                 },
             )
-        algorithm_versions = {
-            "indus_ops": "0.1.0",
-            "change_point": f"ruptures.Pelt/{package_version('ruptures')}",
-        }
-        for name in frame.columns:
-            if name.endswith("_score"):
-                distribution = "torch" if name == "dense_autoencoder_score" else "scikit-learn"
-                algorithm_versions[name.removesuffix("_score")] = package_version(distribution)
+        algorithm_versions = build_algorithm_versions(frame)
         analysis = request_json(
             args.api_url,
             "/v1/analysis-runs",
