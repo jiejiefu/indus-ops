@@ -47,6 +47,7 @@ export const api = {
     baseline_content?: string;
     sample_rate_hz?: number;
     signal_unit?: string;
+    equipment_type?: string;
   }, onSent: (ratio: number) => void) => postWithProgress<{ incident_id: string }>("/v1/uploads/analyze", body, onSent),
   health: () => request<{ status: string; storage: string }>("/health"),
   incidents: () => request<Incident[]>("/v1/incidents?limit=100"),

@@ -44,23 +44,25 @@ def run_investigation(
         for model in alert_models
     }
 
-    knowledge_chunks = database.list_knowledge_chunks(equipment_type)
+    # 指定設備類型時只用同類與通用文件，同類排前面，避免引到其他設備。
+    # With an equipment type, keep same-type and general references only, same type first.
+    knowledge_chunks = database.list_knowledge_chunks()
+    if equipment_type:
+        knowledge_chunks = [c for c in knowledge_chunks if c.get("equipment_type") in (equipment_type, "rotating_equipment", None)]
+    wanted = max(top_k * 2, 10) if use_ollama_rerank else top_k
+    pool_size = max(len(knowledge_chunks), 1) if equipment_type else wanted
     retrieval_method = "bm25_lexical_v1"
     if use_hybrid:
         try:
-            matches = hybrid_search_chunks(
-                query,
-                knowledge_chunks,
-                limit=max(top_k * 2, 10) if use_ollama_rerank else top_k,
-                equipment_type=equipment_type,
-                embedding_provider=OllamaEmbeddingProvider(),
-            )
+            matches = hybrid_search_chunks(query, knowledge_chunks, limit=pool_size, embedding_provider=OllamaEmbeddingProvider())
             retrieval_method = "hybrid_bm25_ollama_rrf_v1"
         except RuntimeError:
-            matches = search_chunks(query, knowledge_chunks, limit=top_k, equipment_type=equipment_type)
+            matches = search_chunks(query, knowledge_chunks, limit=pool_size)
             retrieval_method = "bm25_lexical_fallback_v1"
     else:
-        matches = search_chunks(query, knowledge_chunks, limit=top_k, equipment_type=equipment_type)
+        matches = search_chunks(query, knowledge_chunks, limit=pool_size)
+    if equipment_type:
+        matches = sorted(matches, key=lambda item: item.get("equipment_type") != equipment_type)[:wanted]
     if use_ollama_rerank and matches:
         matches, reranked = rerank_with_ollama(query, matches, top_k=top_k)
         retrieval_method = f"{retrieval_method}+{'rerank' if reranked else 'rerank_unavailable'}"

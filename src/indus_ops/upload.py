@@ -71,7 +71,7 @@ def analyze_upload(database: Database, payload: CsvAnalysisRequest) -> dict[str,
     if not any(item["equipment_id"] == record.equipment_id for item in database.list_equipment()):
         database.create_equipment({
             "equipment_id": record.equipment_id, "name": record.equipment_id,
-            "equipment_type": "rotating_equipment", "site": None, "sample_rate_hz": record.sample_rate_hz,
+            "equipment_type": payload.equipment_type or "rotating_equipment", "site": None, "sample_rate_hz": record.sample_rate_hz,
         })
     try:
         analysis = database.create_analysis_run(record.model_dump(mode="json"))
@@ -79,5 +79,5 @@ def analyze_upload(database: Database, payload: CsvAnalysisRequest) -> dict[str,
         raise ValueError(str(exc)) from exc
     return run_investigation(
         database=database, analysis_run_id=analysis["id"], query=payload.query,
-        created_by="web-upload", equipment_type="rotating_equipment",
+        created_by="web-upload", equipment_type=payload.equipment_type or None,
     )

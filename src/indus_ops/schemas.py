@@ -166,6 +166,7 @@ class CsvAnalysisRequest(BaseModel):
     baseline_content: str | None = Field(default=None, max_length=20_000_000)
     sample_rate_hz: float | None = Field(default=None, gt=0, le=100_000)
     signal_unit: str = Field(default="unspecified", min_length=1, max_length=64)
+    equipment_type: str | None = Field(default=None, max_length=100)
     query: str = Field(default="bearing vibration impact inspection 軸承 振動 異常", min_length=1, max_length=2_000)
 
 

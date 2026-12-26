@@ -237,7 +237,8 @@ def seed_demo_knowledge(database: Database) -> None:
         content = path.read_text(encoding="utf-8")
         database.create_knowledge_document({
             "source_name": path.name, "title": content.splitlines()[0].lstrip("# ").strip(),
-            "source_type": "synthetic_maintenance_guide", "revision": "1.0", "equipment_type": None, "content": content,
+            "source_type": "synthetic_maintenance_guide", "revision": "1.0", "content": content,
+            "equipment_type": next((line.split(":", 1)[1].strip() for line in content.splitlines() if line.startswith("Equipment type:")), None),
         })
 
 

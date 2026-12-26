@@ -18,14 +18,14 @@ from indus_ops.upload import analyze_upload
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "frontend/src/demo-sim.json"
-# (機況, 設備代號, 中文名稱, 知識檢索查詢, seed)
+# (機況, 設備代號, 設備類型, 中文名稱, 知識檢索查詢, seed)
 CASES = [
-    ("imbalance", "SIM-FAN-01", "風扇轉子不平衡", "風扇 轉子 不平衡 振動", 21),
-    ("misalignment", "SIM-PUMP-02", "幫浦軸心不對中", "幫浦 聯軸器 不對中 對心 振動", 22),
-    ("looseness", "SIM-BLOWER-03", "鼓風機結構鬆動", "鬆動 基座 螺栓 衝擊 振動", 23),
-    ("rubbing", "SIM-TMP-04", "真空幫浦轉子摩擦", "轉子 摩擦 碰磨 真空幫浦 振動", 24),
-    ("speed_ramp", "SIM-CHILLER-05", "冰水機轉速爬升", "冰水機 轉速 變化 負載 振動", 25),
-    ("healthy", "SIM-CDA-06", "空壓機健康對照", "空壓機 定期檢查 振動 基線", 26),
+    ("imbalance", "SIM-FAN-01", "ffu_blower", "風扇轉子不平衡", "風扇 轉子 不平衡 振動", 21),
+    ("misalignment", "SIM-PUMP-02", "chiller_pump", "幫浦軸心不對中", "幫浦 聯軸器 不對中 對心 振動", 22),
+    ("looseness", "SIM-BLOWER-03", "ffu_blower", "鼓風機結構鬆動", "鬆動 基座 螺栓 衝擊 振動", 23),
+    ("rubbing", "SIM-TMP-04", "turbo_molecular_pump", "真空幫浦轉子摩擦", "轉子 摩擦 碰磨 真空幫浦 振動", 24),
+    ("speed_ramp", "SIM-CHILLER-05", "facility_chiller", "冰水機轉速爬升", "冰水機 轉速 變化 負載 振動", 25),
+    ("healthy", "SIM-CDA-06", "facility_cda", "空壓機健康對照", "空壓機 定期檢查 振動 基線", 26),
 ]
 
 
@@ -41,9 +41,9 @@ def main() -> None:
         database = Database(Path(directory) / "demo.db")
         database.initialize()
         seed_demo_knowledge(database)
-        for condition, equipment_id, name, query, seed in CASES:
+        for condition, equipment_id, equipment_type, name, query, seed in CASES:
             created = analyze_upload(database, CsvAnalysisRequest(
-                equipment_id=equipment_id, filename=f"{condition}.csv", content=csv_text(condition, seed, 30.0),
+                equipment_id=equipment_id, equipment_type=equipment_type, filename=f"{condition}.csv", content=csv_text(condition, seed, 30.0),
                 baseline_filename="healthy-baseline.csv", baseline_content=csv_text("healthy", seed + 100, 180.0),
                 sample_rate_hz=2000, signal_unit="non-dimensional", query=query,
             ))
