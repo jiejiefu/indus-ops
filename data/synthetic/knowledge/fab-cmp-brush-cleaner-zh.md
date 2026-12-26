@@ -1,4 +1,4 @@
-# CMP 後段超音波清洗機（Post-CMP Megasonic Cleaner）異常排查參考（示意）
+# CMP 後清洗刷洗機（Post-CMP Brush Scrubber）異常排查參考（示意）
 
 Source type: synthetic maintenance guide
 Revision: 1.0

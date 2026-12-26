@@ -8,25 +8,25 @@
     "revision": "1.0",
     "chunk_count": 3,
     "failure_modes": [
-      "線性馬達導軌微震",
-      "氣浮軸承壓力波動",
-      "干涉儀支架低頻共振"
+      "磁浮平台控制迴路振盪",
+      "冷卻水管路流致振動",
+      "量測框架低頻共振"
     ],
     "chunks": [
       {
         "chunk_id": "fab-litho-euv-stage-zh:0",
         "heading": "常見潛在機構件異常原因",
-        "content": "• 線性馬達導軌微震：導軌表面疲勞或滑塊預壓不足易在加減速段激發窄頻抖動，常與位置追蹤誤差（tracking error）同步放大。\n• 氣浮軸承壓力波動：供氣壓力微小脈動會改變氣膜剛性，表現為低頻漂移與週期性位移振盪，須交叉比對 CDA 壓力紀錄。\n• 干涉儀支架低頻共振：外部地坪微震或冷卻管路傳導可放大支架固有頻率，易於曝光對位誤差中呈現固定低頻成分。"
+        "content": "• 磁浮平台控制迴路振盪：需結合對應工況、頻譜/包絡特徵與現場檢視確認，不可單憑單一指標下結論。\n• 冷卻水管路流致振動：需結合對應工況、頻譜/包絡特徵與現場檢視確認，不可單憑單一指標下結論。\n• 量測框架低頻共振：需結合對應工況、頻譜/包絡特徵與現場檢視確認，不可單憑單一指標下結論。"
       },
       {
         "chunk_id": "fab-litho-euv-stage-zh:1",
         "heading": "訊號觀察重點",
-        "content": "高精密低幅值振動下關注 1×/次諧波與位置追蹤誤差相關頻譜漂移。"
+        "content": "高精密低幅值振動下關注低頻窄帶成分與位置追蹤誤差的同步漂移。"
       },
       {
         "chunk_id": "fab-litho-euv-stage-zh:2",
         "heading": "建議蒐集證據",
-        "content": "同步紀錄平台加速度、氣浮壓力、冷卻水流量與曝光對位誤差。"
+        "content": "同步紀錄平台加速度、線圈電流、冷卻水流量與曝光對位誤差。"
       }
     ]
   },
@@ -101,25 +101,25 @@
     "revision": "1.0",
     "chunk_count": 3,
     "failure_modes": [
-      "滾珠螺桿間隙鬆動",
-      "伺服馬達電流高頻紋波",
-      "阻尼墊片疲勞"
+      "氣浮軸承供氣壓力波動",
+      "線性馬達電流高頻紋波",
+      "纜線與管路拖曳擾動"
     ],
     "chunks": [
       {
         "chunk_id": "fab-litho-mask-stage-zh:0",
         "heading": "常見潛在機構件異常原因",
-        "content": "• 滾珠螺桿間隙鬆動：反向運動切換時出現明顯背隙撞擊脈衝，且定位收斂時間與伺服電流峰值同步增加。\n• 伺服馬達電流高頻紋波：驅動器增益過高或編碼器雜訊會透過轉矩脈動轉化為可聞高頻振動，須同步核對驅動電流頻譜。\n• 阻尼墊片疲勞：末端緩衝墊硬化後，行程終點減速瞬態（ringdown）衰減時間拉長、峰值明顯升高。"
+        "content": "• 氣浮軸承供氣壓力波動：需結合對應工況、頻譜/包絡特徵與現場檢視確認，不可單憑單一指標下結論。\n• 線性馬達電流高頻紋波：需結合對應工況、頻譜/包絡特徵與現場檢視確認，不可單憑單一指標下結論。\n• 纜線與管路拖曳擾動：需結合對應工況、頻譜/包絡特徵與現場檢視確認，不可單憑單一指標下結論。"
       },
       {
         "chunk_id": "fab-litho-mask-stage-zh:1",
         "heading": "訊號觀察重點",
-        "content": "加減速瞬態可能出現短暫衝擊，須與健康暫態區分。"
+        "content": "掃描加減速瞬態可能出現短暫衝擊，須與健康暫態區分。"
       },
       {
         "chunk_id": "fab-litho-mask-stage-zh:2",
         "heading": "建議蒐集證據",
-        "content": "比對行程位置、伺服電流、定位收斂時間與加速度波形。"
+        "content": "比對行程位置、馬達電流、供氣壓力、定位收斂時間與加速度波形。"
       }
     ]
   },
@@ -589,9 +589,9 @@
     ]
   },
   {
-    "id": "fab-cmp-megasonic-cleaner-zh",
-    "title": "CMP 後段超音波清洗機（Post-CMP Megasonic Cleaner）",
-    "source_name": "fab-cmp-megasonic-cleaner-zh.md",
+    "id": "fab-cmp-brush-cleaner-zh",
+    "title": "CMP 後清洗刷洗機（Post-CMP Brush Scrubber）",
+    "source_name": "fab-cmp-brush-cleaner-zh.md",
     "domain": "CMP 平坦化",
     "equipment_type": "cmp_cleaner",
     "revision": "1.0",
@@ -603,17 +603,17 @@
     ],
     "chunks": [
       {
-        "chunk_id": "fab-cmp-megasonic-cleaner-zh:0",
+        "chunk_id": "fab-cmp-brush-cleaner-zh:0",
         "heading": "常見潛在機構件異常原因",
         "content": "• 刷輪軸承磨耗：清洗刷輪長期處於濕式環境，滾道鏽蝕使包絡峰度與異音明顯增加。\n• 傳動皮帶打滑：刷輪受力變化下皮帶打滑，轉速微降並伴隨間歇性高頻摩擦尖峰。\n• 水槽支架共振：多軸刷洗頻率疊加激發槽體結構模態，可透過調整轉速觀察幅值是否驟降。"
       },
       {
-        "chunk_id": "fab-cmp-megasonic-cleaner-zh:1",
+        "chunk_id": "fab-cmp-brush-cleaner-zh:1",
         "heading": "訊號觀察重點",
         "content": "刷輪接觸壓力變化會造成短暫峰值，需結合多窗統計。"
       },
       {
-        "chunk_id": "fab-cmp-megasonic-cleaner-zh:2",
+        "chunk_id": "fab-cmp-brush-cleaner-zh:2",
         "heading": "建議蒐集證據",
         "content": "紀錄刷輪轉速、純水流量、清洗電流與機架振動。"
       }
