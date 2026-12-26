@@ -1,17 +1,26 @@
-import { alertStats, dateLabel } from "../format";
+import { alertStats } from "../format";
 import type { Incident } from "../types";
+import { SignalStrip } from "./SignalStrip";
 
-export function IncidentRow({ incident, onClick, selected = false }: { incident: Incident; onClick: () => void; selected?: boolean }) {
-  const isOpen = incident.status === "open";
+/** 標題去掉開頭重複的設備代號與結尾的情境註記。 */
+export function shortTitle(incident: Incident): string {
+  const equipment = alertStats(incident).equipment;
+  return incident.title.replace(equipment ? `${equipment} ` : "", "").replace("（合成情境）", "");
+}
+
+export function IncidentRow({ incident, selected, onClick }: { incident: Incident; selected?: boolean; onClick: () => void }) {
   const stats = alertStats(incident);
   return (
-    <button className={`incident-row ${selected ? "selected" : ""}`} onClick={onClick}>
-      <div className="incident-copy">
-        <strong>{incident.title}</strong>
-        <p>{incident.summary}</p>
-        <span className="incident-meta">{incident.id.slice(0, 8)} · {dateLabel(incident.created_at)}{stats.total > 0 ? ` · 告警 ${stats.alerted}/${stats.total} 窗` : ""}</span>
-      </div>
-      <span className={`status-badge ${isOpen ? "open" : "reviewed"}`}>{isOpen ? "待審核" : "已審核"}</span>
+    <button className={`incident-row ${selected ? "selected" : ""}`} onClick={onClick} aria-current={selected || undefined}>
+      <span className="row-id">
+        <strong>{stats.equipment ?? incident.id}</strong>
+        <span>{shortTitle(incident)}</span>
+      </span>
+      <SignalStrip incident={incident} />
+      <span className="row-end">
+        <span className="row-count"><b>{stats.alerted}</b>/{stats.total} 窗</span>
+        <span className={`status-badge ${incident.status === "open" ? "open" : "reviewed"}`}>{incident.status === "open" ? "待審核" : "已審核"}</span>
+      </span>
     </button>
   );
 }

@@ -15,31 +15,15 @@ import type { Connection, Incident, KnowledgeResult, Tab } from "./types";
 
 type Theme = "light" | "dark";
 
-const navGroups: Array<{ label: string; items: Array<{ id: Tab; label: string }> }> = [
-  {
-    label: "監控與調查",
-    items: [
-      { id: "overview", label: "總覽" },
-      { id: "incidents", label: "事件調查" },
-      { id: "upload", label: "上傳分析" },
-    ],
-  },
-  {
-    label: "資產與知識",
-    items: [
-      { id: "assets", label: "設備清冊" },
-      { id: "knowledge", label: "維護知識庫" },
-    ],
-  },
-  {
-    label: "模型與治理",
-    items: [
-      { id: "benchmarks", label: "模型與基準" },
-      { id: "governance", label: "系統與治理" },
-    ],
-  },
+const NAV: Array<{ id: Tab; label: string }> = [
+  { id: "overview", label: "總覽" },
+  { id: "incidents", label: "事件調查" },
+  { id: "upload", label: "上傳分析" },
+  { id: "assets", label: "設備清冊" },
+  { id: "knowledge", label: "維護知識庫" },
+  { id: "benchmarks", label: "模型與基準" },
+  { id: "governance", label: "系統與治理" },
 ];
-const allTabs = navGroups.flatMap((g) => g.items);
 
 function App() {
   const [tab, setTab] = useState<Tab>("overview");
@@ -114,7 +98,7 @@ function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    if (themeColor) themeColor.content = theme === "dark" ? "#11161d" : "#f4f6f9";
+    if (themeColor) themeColor.content = theme === "dark" ? "#0a1a2a" : "#10273d";
     try {
       localStorage.setItem("indus-ops-theme", theme);
     } catch {
@@ -146,7 +130,6 @@ function App() {
   }, [selectedId, connection, incidents, demoIncidents]);
 
   const openCount = useMemo(() => incidents.filter((incident) => incident.status === "open").length, [incidents]);
-  const reviewedCount = incidents.length - openCount;
   const filteredIncidents = useMemo(() => {
     const keyword = incidentQuery.trim().toLocaleLowerCase();
     return incidents.filter((incident) => {
@@ -207,47 +190,30 @@ function App() {
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
+      <header className="topbar">
         <a className="brand" href="#top" onClick={() => setTab("overview")}>
-          <span className="brand-mark" aria-hidden="true">IO</span>
-          <div>
-            <span className="brand-name">Indus Ops</span>
-            <span className="brand-subtitle">設備健康與事件平台</span>
-          </div>
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="30" height="30" />
+          <span className="brand-name">Indus Ops</span>
         </a>
         <nav aria-label="主要導覽">
-          {navGroups.map((group) => (
-            <div key={group.label} className="nav-group">
-              <div className="nav-group-label">{group.label}</div>
-              {group.items.map((item) => (
-                <button key={item.id} className={`nav-item ${tab === item.id ? "active" : ""}`} onClick={() => setTab(item.id)}>
-                  <span>{item.label}</span>
-                  {item.id === "incidents" && openCount > 0 && <b className="nav-count">{openCount}</b>}
-                </button>
-              ))}
-            </div>
+          {NAV.map((item) => (
+            <button key={item.id} className={`nav-item ${tab === item.id ? "active" : ""}`} aria-current={tab === item.id ? "page" : undefined} onClick={() => setTab(item.id)}>
+              {item.label}
+              {item.id === "incidents" && openCount > 0 && <b className="nav-count">{openCount}</b>}
+            </button>
           ))}
         </nav>
-        <div className="sidebar-bottom">
-          <div className="env-row"><span>取樣預設</span><strong>2,000 Hz</strong></div>
-          <div className="env-row"><span>Nyquist</span><strong>1,000 Hz</strong></div>
-          <div className="env-row"><span>特徵集</span><strong>core_bp_env</strong></div>
+        <div className="topbar-actions">
+          <span className={`status-badge ${connection}`} aria-live="polite">
+            {connection === "checking" ? "連線檢查中" : connection === "online" ? "本機 API 已連線" : "唯讀展示・合成資料"}
+          </span>
+          <button className="btn-theme" onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
+            {theme === "light" ? "深色" : "淺色"}
+          </button>
         </div>
-      </aside>
+      </header>
 
       <main className="main-area" id="top">
-        <header className="topbar">
-          <div className="breadcrumb">{allTabs.find((item) => item.id === tab)?.label}</div>
-          <div className="topbar-actions">
-            <span className={`status-badge ${connection}`} aria-live="polite">
-              {connection === "checking" ? "連線檢查中" : connection === "online" ? "本機 API 已連線" : "唯讀展示快照"}
-            </span>
-            <button className="btn-secondary" onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
-              {theme === "light" ? "深色模式" : "淺色模式"}
-            </button>
-          </div>
-        </header>
-
         <div className="page-content">
           {error && (
             <div className="banner banner-error">
@@ -255,29 +221,8 @@ function App() {
               <button className="btn-link" onClick={() => setError("")}>關閉</button>
             </div>
           )}
-          {connection === "demo" && (
-            <div className="banner banner-info">
-              <span>{demoSnapshot.notice}</span>
-              <button className="btn-link" onClick={() => void refresh()}>重新連線 API</button>
-            </div>
-          )}
-
           {tab === "overview" && (
-            <OverviewPage
-              openCount={openCount}
-              reviewedCount={reviewedCount}
-              documentCount={documents.length}
-              incidents={incidents}
-              refresh={refresh}
-              setTab={setTab}
-              selectIncident={selectIncident}
-              searchText={searchText}
-              setSearchText={setSearchText}
-              searchResults={searchResults}
-              searching={searching}
-              connection={connection}
-              runSearch={runSearch}
-            />
+            <OverviewPage incidents={incidents} documentCount={documents.length} connection={connection} setTab={setTab} selectIncident={selectIncident} />
           )}
 
           {tab === "upload" && (
@@ -311,7 +256,7 @@ function App() {
 
           {tab === "benchmarks" && <BenchmarksPage />}
 
-          {tab === "assets" && <AssetsPage />}
+          {tab === "assets" && <AssetsPage incidents={incidents} selectIncident={selectIncident} />}
 
           {tab === "governance" && <GovernancePage />}
 
@@ -337,6 +282,12 @@ function App() {
             />
           )}
         </div>
+        {connection === "demo" && (
+          <footer className="demo-note">
+            <span>{demoSnapshot.notice}</span>
+            <button className="btn-link" onClick={() => void refresh()}>重新連線 API</button>
+          </footer>
+        )}
       </main>
     </div>
   );

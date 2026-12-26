@@ -3,6 +3,7 @@ import { useState } from "react";
 import { AGENT_HYPOTHESES_BY_INCIDENT, DEFAULT_BEARING_HYPOTHESES, EXTRA_DEMO_INCIDENTS } from "../demo-cases";
 import demoSnapshot from "../demo-data.json";
 import { alertStats, dateLabel, shortHash, downloadFile, incidentToMarkdown } from "../format";
+import { SignalStrip } from "./SignalStrip";
 import { CitationCard } from "../components/CitationCard";
 import { Evidence } from "../components/Evidence";
 import type { Connection, Incident } from "../types";
@@ -60,6 +61,8 @@ export function IncidentDetail({
           <button className="btn-secondary" onClick={() => downloadFile(`incident-${incident.id.slice(0, 8)}.md`, incidentToMarkdown(incident), "text/markdown;charset=utf-8")}>匯出 Markdown</button>
         </div>
       </div>
+
+      <SignalStrip incident={incident} size="large" />
 
       <dl className="highlight-cards">
         <div>

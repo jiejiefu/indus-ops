@@ -34,12 +34,18 @@ export function IncidentsPage({
   reviewing: boolean;
   submitReview: (disposition: "confirmed" | "false_positive" | "needs_more_data") => void;
 }) {
+  // 窄螢幕時詳情在清單下方，點選後直接捲過去。
+  function open(id: string) {
+    setSelectedId(id);
+    if (window.matchMedia("(max-width: 1100px)").matches) document.querySelector(".detail-panel")?.scrollIntoView();
+  }
+
   return (
     <>
       <section className="page-heading">
         <div>
           <h1>事件調查紀錄</h1>
-          <p>檢視來源雜湊、視窗時間軸、模型告警與維護引用，並執行工程師審核。</p>
+          <p>挑一個事件，看哪一段訊號異常、依據什麼文件，然後做出判定。</p>
         </div>
         <button className="btn-secondary" onClick={() => void refresh()}>重新整理</button>
       </section>
@@ -59,7 +65,7 @@ export function IncidentsPage({
               <EmptyState title="沒有符合條件的事件" text="切換狀態篩選或清除關鍵字。" />
             ) : (
               filteredIncidents.map((incident) => (
-                <IncidentRow key={incident.id} incident={incident} onClick={() => setSelectedId(incident.id)} selected={incident.id === selectedId} />
+                <IncidentRow key={incident.id} incident={incident} onClick={() => open(incident.id)} selected={incident.id === selectedId} />
               ))
             )}
           </div>

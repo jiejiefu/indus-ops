@@ -1,122 +1,64 @@
-import { IncidentRow } from "../components/IncidentRow";
 import { EmptyState } from "../components/EmptyState";
-import type { Connection, Incident, KnowledgeResult, Tab } from "../types";
+import { IncidentRow } from "../components/IncidentRow";
+import { StripLegend } from "../components/SignalStrip";
+import { alertStats } from "../format";
+import type { Connection, Incident, Tab } from "../types";
 
-export function OverviewPage({
-  openCount,
-  reviewedCount,
-  documentCount,
-  incidents,
-  refresh,
-  setTab,
-  selectIncident,
-  searchText,
-  setSearchText,
-  searchResults,
-  searching,
-  connection,
-  runSearch,
-}: {
-  openCount: number;
-  reviewedCount: number;
-  documentCount: number;
+export function OverviewPage({ incidents, documentCount, connection, setTab, selectIncident }: {
   incidents: Incident[];
-  refresh: () => Promise<void>;
+  documentCount: number;
+  connection: Connection;
   setTab: (tab: Tab) => void;
   selectIncident: (id: string) => void;
-  searchText: string;
-  setSearchText: (value: string) => void;
-  searchResults: KnowledgeResult[];
-  searching: boolean;
-  connection: Connection;
-  runSearch: (event: React.FormEvent<HTMLFormElement>) => void;
 }) {
+  // 待審優先，再依多模型同意的視窗數排序。
+  const ranked = [...incidents].sort((a, b) =>
+    Number(b.status === "open") - Number(a.status === "open") || alertStats(b).agreed - alertStats(a).agreed);
+  const open = ranked.filter((incident) => incident.status === "open");
   return (
     <>
-      <section className="page-heading">
+      <section className="hero">
         <div>
-          <h1>設備健康監控總覽</h1>
-          <p>整合振動訊號特徵、異常偵測基準、維護知識檢索與工程師審核流程。</p>
-        </div>
-        <div className="heading-actions">
-          <button className="btn-secondary" onClick={() => void refresh()}>重新整理</button>
-          <button className="btn-primary" onClick={() => setTab("benchmarks")}>檢視基準報告</button>
-        </div>
-      </section>
-
-      <section className="kpi-grid" aria-label="平台摘要指標">
-        <div className="kpi-card"><span>待審核事件</span><strong>{openCount}</strong><small>需工程師人工判定</small></div>
-        <div className="kpi-card"><span>已完成審核</span><strong>{reviewedCount}</strong><small>單次審核軌跡鎖定</small></div>
-        <div className="kpi-card"><span>已索引文件</span><strong>{documentCount}</strong><small>{connection === "demo" ? "中文示意文件；另 3 份英文文件僅供後端檢索" : "含 SHA-256 與字元位置"}</small></div>
-        <div className="kpi-card"><span>預設特徵集</span><strong className="mono">core_bp_env</strong><small>9 項（含 300–900 Hz 包絡）</small></div>
-      </section>
-
-      <div className="overview-grid">
-        <section className="panel">
-          <div className="panel-header">
-            <h2>最新調查事件</h2>
-            <button className="btn-link" onClick={() => setTab("incidents")}>檢視全部事件</button>
+          <h1>{open.length > 0 ? `${open.length} 起設備事件，等工程師確認` : "目前沒有待審事件"}</h1>
+          <p>模型只負責指出哪一段振動訊號不尋常。原因由工程師判定，每一步都留下可追溯的證據。</p>
+          <div className="heading-actions">
+            {open[0] && <button className="btn-primary" onClick={() => selectIncident(open[0].id)}>查看最需要確認的事件</button>}
+            <button className="btn-secondary" onClick={() => setTab("upload")}>上傳 CSV 分析</button>
           </div>
-          {incidents.length === 0 ? (
-            <EmptyState title="目前沒有事件" text="完成一次訊號分析後，調查紀錄會列在這裡。" />
-          ) : (
-            <>
-              <IncidentRow incident={incidents[0]} onClick={() => selectIncident(incidents[0].id)} />
-              {connection === "demo" && (
-                <figure className="signal-preview">
-                  <img src={`${import.meta.env.BASE_URL}demo-analysis.png`} alt="合成軸承振動訊號與四種模型相對 P95 門檻的分析圖" />
-                  <figcaption>合成軸承案例（30 秒、2,000 Hz、core_bp_env）：各模型分數已扣除留出健康校準 P95 門檻</figcaption>
-                </figure>
-              )}
-              {incidents.length > 1 && (
-                <div className="incident-list">
-                  {incidents.slice(1, 5).map((incident) => (
-                    <IncidentRow key={incident.id} incident={incident} onClick={() => selectIncident(incident.id)} />
-                  ))}
-                </div>
-              )}
-            </>
-          )}
-        </section>
-
-        <div className="side-stack">
-          <section className="panel">
-            <div className="panel-header">
-              <h2>快速檢索維護文件</h2>
-              <button className="btn-link" onClick={() => setTab("knowledge")}>開啟知識庫</button>
-            </div>
-            <form className="search-row" onSubmit={runSearch}>
-              <input value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="輸入現象，如 bearing impact" aria-label="知識搜尋" />
-              <button className="btn-primary" disabled={searching || connection === "checking"}>{searching ? "搜尋中" : "搜尋"}</button>
-            </form>
-            <div className="quick-chips">
-              {["bearing repeated impact", "軸承潤滑 包絡峰度", "baseplate anchor bolts shaking"].map((q) => (
-                <button key={q} type="button" className="chip" onClick={() => setSearchText(q)}>{q}</button>
-              ))}
-            </div>
-            {searchResults.length > 0 && (
-              <div className="compact-results">
-                {searchResults.slice(0, 3).map((res) => (
-                  <button key={res.citation.chunk_id} onClick={() => setTab("knowledge")}>
-                    <strong>{res.citation.title}</strong>
-                    <span>{res.citation.source_name} · 修訂版 {res.citation.revision}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </section>
-
-          <section className="panel">
-            <div className="panel-header"><h2>最新驗證快照</h2></div>
-            <ul className="metric-list">
-              <li><span>CWRU 48 kHz (`IF + MAD 5.0`)</span><strong>Spec 0.932 / F1 0.992</strong></li>
-              <li><span>NASA IMS 20.48 kHz (B1 提前量)</span><strong>74.2–75.2 小時</strong></li>
-              <li><span>NASA IMS 健康對照誤報 (B2)</span><strong>0.067–0.107</strong></li>
-              <li><span>BM25 檢索 R@3（50 份文件）</span><strong>0.833 (MRR 0.833)</strong></li>
-            </ul>
-          </section>
         </div>
-      </div>
+        <ol className="flow" aria-label="處理流程">
+          <li><b>訊號分析</b><span>切成視窗，比對正常基線</span></li>
+          <li><b>模型告警</b><span>多個異常偵測模型各自判斷</span></li>
+          <li><b>文件引用</b><span>{documentCount} 份{connection === "demo" ? "示意" : ""}維護文件，附版本與雜湊</span></li>
+          <li><b>工程師審核</b><span>根因一律由人判定</span></li>
+        </ol>
+      </section>
+
+      <section className="panel fleet" aria-label="設備看板">
+        <div className="panel-header">
+          <h2>設備看板</h2>
+          <StripLegend />
+        </div>
+        {ranked.length === 0 ? (
+          <EmptyState title="目前沒有事件" text="上傳一份振動 CSV，分析結果會列在這裡。" />
+        ) : (
+          <div className="fleet-list">
+            {ranked.map((incident) => <IncidentRow key={incident.id} incident={incident} onClick={() => selectIncident(incident.id)} />)}
+          </div>
+        )}
+      </section>
+
+      <section className="evidence-band">
+        <div className="panel-header">
+          <h2>公開資料集驗證</h2>
+          <button className="btn-link" onClick={() => setTab("benchmarks")}>看完整報告</button>
+        </div>
+        <dl>
+          <div><dd>0.992</dd><dt>CWRU 軸承故障 F1（Specificity 0.932；門檻待獨立驗證）</dt></div>
+          <div><dd>74 小時</dd><dt>NASA IMS：失效前最早告警的提前量</dt></div>
+          <div><dd>0.833</dd><dt>維護文件檢索 Recall@3（BM25，50 份）</dt></div>
+        </dl>
+      </section>
     </>
   );
 }

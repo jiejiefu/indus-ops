@@ -13,6 +13,8 @@ An evidence-driven workspace for industrial equipment health investigations: vib
 2. **引用**：依設備類型檢索維護文件，附上版本、SHA-256 與原文位置。
 3. **審核**：根因一律標為未確認，由工程師判定並留下紀錄。
 
+![總覽：每台設備的振動告警訊號條](docs/images/overview.png)
+
 ![事件詳情：重點卡片、分頁與告警視窗時間軸](docs/images/incident-detail.png)
 
 <details>
