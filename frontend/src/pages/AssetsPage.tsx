@@ -16,7 +16,7 @@ export function AssetsPage({ incidents, selectIncident }: { incidents: Incident[
       </section>
       <section className="panel">
         {assets.length === 0 ? <EmptyState title="尚無設備" text="完成一次分析後，設備會列在這裡。" /> : (
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="data-table">
               <thead><tr><th>設備</th><th>最近事件</th><th>視窗告警</th><th>取樣率</th><th>特徵集</th><th>狀態</th></tr></thead>
               <tbody>

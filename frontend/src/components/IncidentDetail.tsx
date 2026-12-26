@@ -123,7 +123,7 @@ export function IncidentDetail({
             <h3>各模型告警</h3>
             <p className="muted">{incident.summary}</p>
             {modelAlerts.length > 0 && (
-              <div className="table-wrap">
+              <div className="table-wrap" tabIndex={0}>
                 <table className="data-table">
                   <thead><tr><th>模型</th><th>告警視窗</th><th>數量</th></tr></thead>
                   <tbody>

@@ -510,3 +510,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .signal-strip.dense i { border-radius: 0; }
 .signal-strip.dense button { padding: 0; }
 .signal-strip.dense button.change::after { font-size: 7px; }
+
+/* 深色模式的主色較亮，填色元件改用深色字以達到 4.5:1。 */
+:root[data-theme="dark"] :is(.btn-primary, .segmented button.active, .chip-active, .flow li::before) { color: #0a1a2a; }
+:root[data-theme="dark"] .status-badge.checking { color: #8cc4f0; }

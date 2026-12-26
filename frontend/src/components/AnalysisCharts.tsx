@@ -27,7 +27,7 @@ export function AnalysisCharts({ windows, changePoints, marker }: { windows: Ana
       {models.length === 0 && <p className="muted">未提供正常基線，因此沒有異常分數。</p>}
       <details className="trace-details">
         <summary>以表格檢視數值</summary>
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table className="data-table">
             <thead><tr><th>視窗</th>{features.map(([key, label]) => <th key={key}>{label}</th>)}{models.map((m) => <th key={m}>{modelLabel(m)}</th>)}</tr></thead>
             <tbody>

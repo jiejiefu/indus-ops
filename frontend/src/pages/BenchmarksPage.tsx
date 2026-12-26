@@ -48,7 +48,7 @@ export function BenchmarksPage() {
         <section className="panel">
           <div className="panel-header"><h2>CWRU 48 kHz 跨負載門檻校準（Leave-One-RPM-Out）</h2></div>
           <p className="panel-note">門檻策略於測試資料上比較後選出，尚待獨立驗證集確認。</p>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="data-table">
               <thead>
                 <tr><th>模型</th><th>ROC-AUC</th><th>P95 (F1 / Spec)</th><th>P99 (F1 / Spec)</th><th>Med+3.5·MAD</th><th>Med+5.0·MAD</th></tr>
@@ -74,7 +74,7 @@ export function BenchmarksPage() {
           <p className="panel-note">原生 48 kHz / 20.48 kHz 與抗混疊降取樣至 2 kHz 的實測對比，驗證不能把預設 Nyquist 上限視為保證有效頻寬。</p>
           <div className="panel-header sub-header"><h2>雙語知識檢索基準（12 題）</h2></div>
           <p className="panel-note">兩列的文件數不同，不可直接比較；Hybrid 尚未在 50 份文件上重測。</p>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="data-table">
               <thead>
                 <tr><th>方法</th><th>R@1</th><th>R@3</th><th>MRR</th><th>跨語/改寫 R@3</th></tr>
@@ -97,7 +97,7 @@ export function BenchmarksPage() {
 
       <section className="panel mt-24">
         <div className="panel-header"><h2>NASA IMS `2nd_test` Run-to-Failure 早期退化（984 筆快照）</h2></div>
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table className="data-table">
             <thead>
               <tr><th>取樣率</th><th>特徵集</th><th>模型</th><th>B1 首次連續告警（提前量）</th><th>B1 後期告警率</th><th>B2 健康對照早期誤報</th></tr>
@@ -123,7 +123,7 @@ export function BenchmarksPage() {
 
       <section className="panel mt-24">
         <div className="panel-header"><h2>合成資料多情境消融（10 seeds，僅供流程與敏感度參考）</h2></div>
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table className="data-table">
             <thead>
               <tr><th>情境</th><th>模型</th><th>core F1</th><th>core_bp_env F1</th><th>extended F1</th><th>最佳 PR-AUC</th></tr>
