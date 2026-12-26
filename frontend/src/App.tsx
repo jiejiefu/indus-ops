@@ -80,7 +80,7 @@ function incidentToMarkdown(incident: Incident): string {
   const citations = incident.knowledge_citations
     .map(
       (c) =>
-        `- **${c.title}** (\`${c.source_name}\`, rev ${c.revision}, chars ${c.start_char}–${c.end_char}, SHA-256 \`${c.source_sha256}\`)\n  > ${c.excerpt.replaceAll("\n", " ")}`,
+        `- **${c.title}** (\`${c.source_name}\`, rev ${c.revision}, chars ${c.start_char}–${c.end_char}, SHA-256 \`${c.source_sha256 ?? "—"}\`)\n  > ${c.excerpt.replaceAll("\n", " ")}`,
     )
     .join("\n");
   return [
@@ -120,7 +120,7 @@ function CitationCard({ citation, score, scoreLabel = "BM25" }: { citation: Cita
       <h4>{citation.title}</h4>
       <p className="citation-source">{citation.source_name}（字元 {citation.start_char}–{citation.end_char}）</p>
       <blockquote>{citation.excerpt}</blockquote>
-      <div className="citation-hash">SHA-256 <code>{shortHash(citation.source_sha256)}</code></div>
+      {citation.source_sha256 && <div className="citation-hash">SHA-256 <code>{shortHash(citation.source_sha256)}</code></div>}
     </article>
   );
 }
@@ -362,7 +362,7 @@ function App() {
               <section className="kpi-grid" aria-label="平台摘要指標">
                 <div className="kpi-card"><span>待審核事件</span><strong>{openCount}</strong><small>需工程師人工判定</small></div>
                 <div className="kpi-card"><span>已完成審核</span><strong>{reviewedCount}</strong><small>單次審核軌跡鎖定</small></div>
-                <div className="kpi-card"><span>已索引文件</span><strong>{documents.length}</strong><small>含 SHA-256 與字元位置</small></div>
+                <div className="kpi-card"><span>已索引文件</span><strong>{documents.length}</strong><small>{connection === "demo" ? "示意參考文件" : "含 SHA-256 與字元位置"}</small></div>
                 <div className="kpi-card"><span>預設特徵集</span><strong className="mono">core_bp_env</strong><small>9 項（含 300–900 Hz 包絡）</small></div>
               </section>
 
@@ -871,6 +871,9 @@ function IncidentDetail({
       </div>
 
       <p className="detail-summary">{incident.summary}</p>
+      {EXTRA_DEMO_INCIDENTS.some((demo) => demo.id === incident.id) && (
+        <div className="banner banner-info">此案例為人工撰寫的介面示意，未經訊號分析流程，沒有來源雜湊與工具執行紀錄。</div>
+      )}
       <div className="banner banner-warning"><strong>人工審核要求：</strong>模型告警與檢索引用僅提供調查線索，根因尚未確認。</div>
 
       <section className="detail-section">
@@ -943,7 +946,7 @@ function IncidentDetail({
 
       {hypotheses && (
         <section className="detail-section">
-          <h3>Agent 結構化排查假設（示意，非確認根因）</h3>
+          <h3>排查假設（人工預先撰寫的示意，非系統產生、非確認根因）</h3>
           <div className="hypotheses-grid">
             {hypotheses.map((h) => (
               <article key={h.component} className="hypothesis-card">

@@ -18,7 +18,7 @@ export type Citation = {
   source_name: string;
   source_type: string;
   revision: string;
-  source_sha256: string;
+  source_sha256?: string;
   chunk_index: number;
   start_char: number;
   end_char: number;
