@@ -1,7 +1,7 @@
 import { EmptyState } from "../components/EmptyState";
 import { shortTitle } from "../components/IncidentRow";
 import { SignalStrip } from "../components/SignalStrip";
-import { alertStats } from "../format";
+import { alertStats, featureSetLabel } from "../format";
 import type { Incident } from "../types";
 
 export function AssetsPage({ incidents, selectIncident }: { incidents: Incident[]; selectIncident: (id: string) => void }) {
@@ -28,7 +28,7 @@ export function AssetsPage({ incidents, selectIncident }: { incidents: Incident[
                       <td>{shortTitle(incident)}</td>
                       <td className="strip-cell"><SignalStrip incident={incident} /></td>
                       <td className="mono">{evidence?.sample_rate_hz?.toLocaleString() ?? "—"} Hz</td>
-                      <td className="mono">{evidence?.feature_set ?? "—"}</td>
+                      <td>{evidence?.feature_set ? featureSetLabel(evidence.feature_set) : "—"}</td>
                       <td><span className={`status-badge ${incident.status === "open" ? "open" : "reviewed"}`}>{incident.status === "open" ? "待審核" : "已審核"}</span></td>
                     </tr>
                   );

@@ -80,4 +80,10 @@ const MODEL_NAMES: Record<string, string> = {
   lof: "局部離群因子",
   dense_autoencoder: "自編碼器",
 };
+const FEATURE_SET_NAMES: Record<string, string> = {
+  core: "基本特徵",
+  core_bp_env: "基本＋頻帶與包絡",
+  extended: "擴充特徵",
+};
+export const featureSetLabel = (name: string): string => FEATURE_SET_NAMES[name] ?? name;
 export const modelLabel = (name: string): string => MODEL_NAMES[name] ?? name;

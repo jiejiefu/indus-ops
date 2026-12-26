@@ -2,7 +2,7 @@ import { AnalysisCharts } from "./AnalysisCharts";
 import { useState } from "react";
 import { AGENT_HYPOTHESES_BY_INCIDENT, DEFAULT_BEARING_HYPOTHESES, EXTRA_DEMO_INCIDENTS } from "../demo-cases";
 import demoSnapshot from "../demo-data.json";
-import { alertStats, modelLabel, dateLabel, shortHash, downloadFile, incidentToMarkdown } from "../format";
+import { alertStats, modelLabel, dateLabel, shortHash, downloadFile, incidentToMarkdown, featureSetLabel } from "../format";
 import { SignalStrip } from "./SignalStrip";
 import { CitationCard } from "../components/CitationCard";
 import { Evidence } from "../components/Evidence";
@@ -90,7 +90,7 @@ export function IncidentDetail({
                 <Evidence label="訊號單位" value={evidence.signal_unit ?? "未指定"} />
                 <Evidence label="資料點數" value={evidence.sample_count?.toLocaleString() ?? "—"} />
                 <Evidence label="視窗長度" value={`${evidence.window_seconds ?? "—"} s`} />
-                <Evidence label="特徵集" value={evidence.feature_set ?? "未記錄"} mono />
+                <Evidence label="特徵集" value={evidence.feature_set ? featureSetLabel(evidence.feature_set) : "未記錄"} />
                 <Evidence label="來源檔案" value={evidence.source_filename ?? "—"} />
                 <Evidence label="來源 SHA-256" value={shortHash(evidence.source_sha256)} mono />
               </div>

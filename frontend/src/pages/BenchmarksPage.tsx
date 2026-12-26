@@ -1,5 +1,7 @@
 import { CWRU_THRESHOLD_ROWS, IMS_SUMMARY_ROWS, RETRIEVAL_ROWS, SYNTHETIC_ABLATION_ROWS } from "../benchmarks";
-import { modelLabel } from "../format";
+import { featureSetLabel, modelLabel } from "../format";
+
+const CONDITIONS: Record<string, string> = { bearing_fault: "軸承故障", looseness: "結構鬆動", misalignment: "不對中" };
 
 // 數值取自 docs/modelops 的 CWRU 與 IMS 評估表（core_bp_env）。
 const RATE_CHARTS = [
@@ -56,7 +58,7 @@ export function BenchmarksPage() {
               <tbody>
                 {CWRU_THRESHOLD_ROWS.map((row) => (
                   <tr key={row.model} className={row.highlight ? "row-highlight" : ""}>
-                    <td className="mono">{row.model}</td>
+                    <td>{modelLabel(row.model)}</td>
                     <td className="mono">{row.rocAuc}</td>
                     <td className="mono">{row.p95}</td>
                     <td className="mono">{row.p99}</td>
@@ -106,8 +108,8 @@ export function BenchmarksPage() {
               {IMS_SUMMARY_ROWS.map((row) => (
                 <tr key={`${row.fs}-${row.featureSet}-${row.model}`}>
                   <td className="mono">{row.fs}</td>
-                  <td className="mono">{row.featureSet}</td>
-                  <td className="mono">{row.model}</td>
+                  <td>{featureSetLabel(row.featureSet)}</td>
+                  <td>{modelLabel(row.model)}</td>
                   <td className="mono">{row.b1Lead}</td>
                   <td className="mono">{row.b1Late}</td>
                   <td className="mono"><strong>{row.b2Early}</strong></td>
@@ -126,13 +128,13 @@ export function BenchmarksPage() {
         <div className="table-wrap" tabIndex={0}>
           <table className="data-table">
             <thead>
-              <tr><th>情境</th><th>模型</th><th>core F1</th><th>core_bp_env F1</th><th>extended F1</th><th>最佳 PR-AUC</th></tr>
+              <tr><th>情境</th><th>模型</th><th>基本特徵 F1</th><th>＋頻帶與包絡 F1</th><th>擴充特徵 F1</th><th>最佳 PR-AUC</th></tr>
             </thead>
             <tbody>
               {SYNTHETIC_ABLATION_ROWS.map((row) => (
                 <tr key={`${row.condition}-${row.model}`}>
-                  <td className="mono">{row.condition}</td>
-                  <td className="mono">{row.model}</td>
+                  <td>{CONDITIONS[row.condition] ?? row.condition}</td>
+                  <td>{modelLabel(row.model)}</td>
                   <td className="mono">{row.coreF1}</td>
                   <td className="mono"><strong>{row.bpEnvF1}</strong></td>
                   <td className="mono">{row.extendedF1}</td>
