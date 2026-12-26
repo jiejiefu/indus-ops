@@ -1,0 +1,61 @@
+import type { Incident } from "./types";
+
+export function dateLabel(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.valueOf())
+    ? value
+    : date.toLocaleString("zh-TW", { dateStyle: "medium", timeStyle: "short" });
+}
+
+export function shortHash(value?: string): string {
+  return value ? `${value.slice(0, 10)}…${value.slice(-6)}` : "—";
+}
+
+export function downloadFile(filename: string, content: string, mimeType: string): void {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+export function incidentToMarkdown(incident: Incident): string {
+  const report = incident.investigation_report;
+  const evidence = report?.analysis_evidence;
+  const findings = report?.signal_findings;
+  const alerts = Object.entries(findings?.model_alerts ?? {})
+    .map(([name, detail]) => `- \`${name}\`: windows [${detail.window_indexes.join(", ")}]`)
+    .join("\n");
+  const citations = incident.knowledge_citations
+    .map(
+      (c) =>
+        `- **${c.title}** (\`${c.source_name}\`, rev ${c.revision}, chars ${c.start_char}–${c.end_char}, SHA-256 \`${c.source_sha256 ?? "—"}\`)\n  > ${c.excerpt.replaceAll("\n", " ")}`,
+    )
+    .join("\n");
+  return [
+    `# ${incident.title}`,
+    "",
+    `- **Incident ID:** \`${incident.id}\``,
+    `- **Status:** ${incident.status}`,
+    `- **Created At:** ${incident.created_at}`,
+    `- **Root Cause Status:** ${report?.root_cause_status ?? "not_determined"}`,
+    "",
+    "## Summary",
+    incident.summary,
+    "",
+    "## Analysis Evidence",
+    evidence
+      ? `- Equipment: \`${evidence.equipment_id ?? "—"}\`\n- Source: \`${evidence.source_filename ?? "—"}\` (\`${evidence.source_sha256 ?? "—"}\`)\n- Sample Rate: ${evidence.sample_rate_hz ?? "—"} Hz (Nyquist ${evidence.nyquist_hz ?? "—"} Hz)\n- Signal Unit: \`${evidence.signal_unit ?? "unspecified"}\`\n- Feature Set: \`${evidence.feature_set ?? "unspecified"}\``
+      : "_No structured analysis evidence._",
+    "",
+    "## Signal Findings",
+    `- Change-point windows: [${(findings?.change_point_window_indexes ?? []).join(", ")}]`,
+    alerts || "- _No model threshold alerts._",
+    "",
+    "## Knowledge Citations",
+    citations || "_No citations._",
+    "",
+  ].join("\n");
+}
