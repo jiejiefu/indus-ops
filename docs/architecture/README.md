@@ -50,7 +50,7 @@ These initial decisions keep the project focused on one coherent engineering wor
 
 **Reasoning:** The current project needs a restart-persistent local workflow before adding infrastructure services. SQLite is available in Python's standard library and keeps the first end-to-end slice self-contained.
 
-**Consequence:** This is a single-process local MVP, not a multi-tenant production database. The API currently has no authentication or role enforcement. The server binds to localhost by default. File hashing is performed by the upstream client and is not verified by the API because raw files are not uploaded.
+**Consequence:** This is a single-process local MVP, not a multi-tenant production database. The API currently has no authentication or role enforcement. The server binds to localhost by default. When analysis runs are registered directly, the file hash is supplied by the client and not verified. The later CSV upload endpoint computes the hash itself and discards the raw file after analysis.
 
 ## ADR 0006: Start Knowledge retrieval with cited BM25 chunks
 
