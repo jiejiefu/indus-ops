@@ -11,6 +11,7 @@ import { IncidentsPage } from "./pages/IncidentsPage";
 import { KnowledgePage } from "./pages/KnowledgePage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { UploadPage } from "./pages/UploadPage";
+import { formatRoute, parseRoute } from "./route";
 import type { Connection, Incident, KnowledgeResult, Tab } from "./types";
 
 type Theme = "light" | "dark";
@@ -26,7 +27,7 @@ const NAV: Array<{ id: Tab; label: string }> = [
 ];
 
 function App() {
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab>(() => parseRoute(window.location.hash).tab);
   const [theme, setTheme] = useState<Theme>(() => {
     try {
       return localStorage.getItem("indus-ops-theme") === "dark" ? "dark" : "light";
@@ -37,7 +38,7 @@ function App() {
   const [connection, setConnection] = useState<Connection>("checking");
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [documents, setDocuments] = useState<Array<{ id: string; title: string; source_name: string; revision: string; chunk_count: number }>>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(() => parseRoute(window.location.hash).incidentId);
   const [selected, setSelected] = useState<Incident | null>(null);
   const [error, setError] = useState("");
   const [searchText, setSearchText] = useState("");
@@ -106,8 +107,44 @@ function App() {
     }
   }, [theme]);
 
+  // 網址與畫面同步：重新整理停在原頁、事件可分享連結、上一頁可返回。
+  useEffect(() => {
+    const next = formatRoute({ tab, incidentId: selectedId });
+    if (window.location.hash === next) return;
+    const current = parseRoute(window.location.hash);
+    // 自動補上預設事件時取代紀錄，避免「上一頁」卡住。
+    const replace = !window.location.hash || (current.tab === tab && !current.incidentId);
+    window.history[replace ? "replaceState" : "pushState"](null, "", next);
+  }, [tab, selectedId]);
+
+  useEffect(() => {
+    const onPop = () => {
+      const route = parseRoute(window.location.hash);
+      setTab(route.tab);
+      if (route.incidentId) setSelectedId(route.incidentId);
+    };
+    // popstate 同時涵蓋上一頁與手動改 hash；再聽 hashchange 會重複觸發。
+    window.addEventListener("popstate", onPop);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+    };
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [tab]);
+
+  // 連結指到不存在的事件時，改選第一筆。
+  useEffect(() => {
+    if (incidents.length > 0 && selectedId && !incidents.some((incident) => incident.id === selectedId)) {
+      setSelectedId(incidents[0].id);
+    }
+  }, [incidents, selectedId]);
+
   // 審核備註只屬於目前事件，換事件就清空。
-  useEffect(() => setReviewNote(""), [selectedId]);
+  useEffect(() => {
+    setReviewNote("");
+  }, [selectedId]);
 
   useEffect(() => {
     let active = true;
@@ -198,7 +235,7 @@ function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <a className="brand" href="#top" onClick={() => setTab("overview")}>
+        <a className="brand" href="#/overview">
           <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="30" height="30" />
           <span className="brand-name">Indus Ops</span>
         </a>
@@ -220,7 +257,7 @@ function App() {
         </div>
       </header>
 
-      <main className="main-area" id="top">
+      <main className="main-area">
         <div className="page-content">
           {error && (
             <div className="banner banner-error">
