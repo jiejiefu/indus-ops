@@ -102,9 +102,9 @@ pnpm --dir frontend install
 pnpm --dir frontend dev
 ```
 
-啟動後可於本機瀏覽器開啟終端機顯示的網址（預設 `http://localhost:5173`），包含「總覽」、「事件調查」、「模型與基準」（內嵌 CWRU / NASA IMS / 檢索實測圖表）與「維護知識庫」（連線 API 後可切換 `Hybrid RAG (bge-m3)`）。
+啟動後開啟終端機顯示的網址（預設 `http://localhost:5173`）。分頁包含「總覽」、「事件調查」、「上傳分析」、「設備清冊」、「維護知識庫」、「模型與基準」、「系統與治理」。每個分頁與事件都有自己的網址，可重新整理或分享連結。
 
-「上傳分析」分頁可直接上傳振動 CSV 建立待審事件，需要本機 API；公開展示站不提供分析。
+「上傳分析」需要本機 API，公開展示站不提供分析。「維護知識庫」連線 API 後可勾選語意搜尋（需要本機 Ollama 與 `bge-m3`，沒有時退回 BM25）。
 
 Set `VITE_API_BASE_URL` to use a reachable API. Without one, the interface falls back to the read-only static snapshot. GitHub Pages deploys from `main` through [the Pages workflow](.github/workflows/deploy-pages.yml).
 
@@ -134,6 +134,6 @@ artifacts/             reproducible synthetic example outputs
 
 ## Scope and roadmap
 
-This is an early local MVP. The HTTP workflow has been exercised end to end with synthetic data and temporary SQLite, including evidence registration, knowledge retrieval, incident creation, and engineer review. See [the phased development roadmap](docs/roadmap.md) for current baseline metrics, prioritized next steps, and non-goals. Authentication, multi-user access, semantic retrieval, LLM orchestration, ONNX deployment, and field-data validation remain future work. TimesFM is documented as a possible evaluation candidate but is not a dependency.
+This is an early local MVP. The HTTP workflow has been exercised end to end with synthetic data and temporary SQLite, including evidence registration, knowledge retrieval, incident creation, and engineer review. See [the phased development roadmap](docs/roadmap.md) for current baseline metrics, prioritized next steps, and non-goals. Authentication, multi-user access, semantic retrieval at scale (the optional Ollama adapter is only evaluated on a small set), LLM orchestration, ONNX deployment, and field-data validation remain future work. TimesFM is documented as a possible evaluation candidate but is not a dependency.
 
 Use generated or clearly licensed public data only. Do not add private employer code, machine records, manuals, or architecture. See [LICENSE](LICENSE).
