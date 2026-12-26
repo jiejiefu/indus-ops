@@ -47,7 +47,7 @@ export function OverviewPage({
       <section className="kpi-grid" aria-label="平台摘要指標">
         <div className="kpi-card"><span>待審核事件</span><strong>{openCount}</strong><small>需工程師人工判定</small></div>
         <div className="kpi-card"><span>已完成審核</span><strong>{reviewedCount}</strong><small>單次審核軌跡鎖定</small></div>
-        <div className="kpi-card"><span>已索引文件</span><strong>{documentCount}</strong><small>{connection === "demo" ? "示意參考文件" : "含 SHA-256 與字元位置"}</small></div>
+        <div className="kpi-card"><span>已索引文件</span><strong>{documentCount}</strong><small>{connection === "demo" ? "中文示意文件；另 3 份英文文件僅供後端檢索" : "含 SHA-256 與字元位置"}</small></div>
         <div className="kpi-card"><span>預設特徵集</span><strong className="mono">core_bp_env</strong><small>9 項（含 300–900 Hz 包絡）</small></div>
       </section>
 

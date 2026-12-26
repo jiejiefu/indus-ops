@@ -15,7 +15,7 @@
 
 目前的 `core` / `core_bp_env` / `extended` / `full` 消融結果僅來自同一合成器，只能反映對隨機 seed 的敏感度。要驗證特徵與異常模型在真實振動訊號上的泛化能力（domain shift），需要導入至少一組授權明確的公開旋轉機械 / 軸承資料集。
 
-## 導入規則（對齊 `AGENTS.md`）
+## 導入規則
 
 1. **不提交大型原始資料到 Git**：原始波形僅放 `data/external/`（已於 `.gitignore` 排除 `/data/external/`、`/IMS/`、`/CWRU_Bearing_NumPy/`），僅提交可重現的評估腳本與精簡 JSON 摘要。
 2. **明確記錄重取樣與頻寬**：若降取樣至 2,000 Hz（Nyquist 上限 1,000 Hz），必須先做 anti-aliasing 低通濾波（`scipy.signal.resample_poly`）並明確說明高於 1,000 Hz 的高頻軸承衝擊共振會被濾除；或直接以原始 48,000 Hz 執行 `extract_features()` 並記錄 24,000 Hz Nyquist 上限。

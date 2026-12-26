@@ -49,5 +49,7 @@ jobs:
           cache-dependency-path: frontend/pnpm-lock.yaml
       - name: 安裝前端依賴
         run: pnpm --dir frontend install --frozen-lockfile
+      - name: 前端單元測試
+        run: pnpm --dir frontend test
       - name: 型別檢查與建置
         run: pnpm --dir frontend build

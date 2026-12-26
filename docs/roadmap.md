@@ -1,8 +1,8 @@
 # 開發路線圖 | Development Roadmap
 
-本文件記錄 Indus Ops 從本機 MVP（v0.1.0）往可驗證、可擴充的工業設備健康調查平台演進的階段規劃。路線圖依循 [AGENTS.md](../AGENTS.md) 與 [架構決策](architecture/README.md) 的原則：數值計算由可重現的 Python 程式負責、合成資料標示為示意用途、大型模型採選擇性依賴。
+本文件記錄 Indus Ops 從本機 MVP（v0.1.0）往可驗證、可擴充的工業設備健康調查平台演進的階段規劃。路線圖依循 [架構決策](architecture/README.md) 的原則：數值計算由可重現的 Python 程式負責、合成資料標示為示意用途、大型模型採選擇性依賴。
 
-This document captures the phased evolution plan for Indus Ops from a local MVP (v0.1.0) toward a verifiable, extensible industrial equipment health investigation platform. All phases follow [AGENTS.md](../AGENTS.md) and the [architecture decisions](architecture/README.md): deterministic Python owns numeric calculations, synthetic data is labeled illustrative, and large models remain optional dependencies.
+This document captures the phased evolution plan for Indus Ops from a local MVP (v0.1.0) toward a verifiable, extensible industrial equipment health investigation platform. All phases follow the [architecture decisions](architecture/README.md): deterministic Python owns numeric calculations, synthetic data is labeled illustrative, and large models remain optional dependencies.
 
 ---
 
