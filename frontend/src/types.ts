@@ -9,6 +9,7 @@ export type Incident = {
   reviewed_at: string | null;
   knowledge_citations: Citation[];
   investigation_report: InvestigationReport;
+  analysis_run?: { windows: AnalysisWindow[] } | null;
 };
 
 export type Citation = {
@@ -59,3 +60,9 @@ export type KnowledgeResult = { score: number; excerpt: string; citation: Citati
 
 export type Tab = "overview" | "incidents" | "upload" | "assets" | "benchmarks" | "knowledge" | "governance";
 export type Connection = "checking" | "online" | "demo";
+
+export type AnalysisWindow = {
+  features: Record<string, number>;
+  anomaly_scores: Record<string, number>;
+  thresholds: Record<string, number>;
+};

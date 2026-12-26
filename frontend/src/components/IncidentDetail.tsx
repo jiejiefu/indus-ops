@@ -1,3 +1,4 @@
+import { AnalysisCharts } from "./AnalysisCharts";
 import { useState } from "react";
 import { AGENT_HYPOTHESES_BY_INCIDENT, DEFAULT_BEARING_HYPOTHESES, EXTRA_DEMO_INCIDENTS } from "../demo-cases";
 import demoSnapshot from "../demo-data.json";
@@ -129,6 +130,10 @@ export function IncidentDetail({
           </div>
         )}
       </section>
+
+      {incident.analysis_run && (
+        <AnalysisCharts key={incident.id} windows={incident.analysis_run.windows} changePoints={findings?.change_point_window_indexes ?? []} />
+      )}
 
       {hypotheses && (
         <section className="detail-section">

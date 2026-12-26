@@ -228,6 +228,19 @@ def create_app(database_path: str | Path | None = None) -> FastAPI:
     return application
 
 
+def seed_demo_knowledge(database: Database) -> None:
+    """知識庫為空時索引 repo 的示意文件，讓新資料庫也有引用。 / Index bundled synthetic references into an empty database."""
+    if database.list_knowledge_documents():
+        return
+    directory = Path(__file__).resolve().parents[2] / "data/synthetic/knowledge"
+    for path in sorted(directory.glob("*.md")):
+        content = path.read_text(encoding="utf-8")
+        database.create_knowledge_document({
+            "source_name": path.name, "title": content.splitlines()[0].lstrip("# ").strip(),
+            "source_type": "synthetic_maintenance_guide", "revision": "1.0", "equipment_type": None, "content": content,
+        })
+
+
 def serve() -> None:
     """以 uvicorn 啟動本機 API；伺服器依賴採選擇性安裝。
 
@@ -237,7 +250,8 @@ def serve() -> None:
         import uvicorn
     except ImportError as exc:
         raise RuntimeError("安裝 server extra 後再啟動 / Install the optional 'server' extra first") from exc
-    uvicorn.run("indus_ops.api:app", host="127.0.0.1", port=8000, reload=False)
+    seed_demo_knowledge(app.state.database)
+    uvicorn.run(app, host="127.0.0.1", port=8000, reload=False)
 
 
 app = create_app()
