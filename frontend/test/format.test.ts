@@ -38,3 +38,11 @@ test("合成展示事件都有圖表資料與引用，且未宣稱根因", () =>
     assert.equal(item.investigation_report.root_cause_status, "not_determined", item.id);
   }
 });
+
+test("markdown export includes the engineer's decision and note", () => {
+  const text = incidentToMarkdown({
+    id: "x", title: "t", summary: "s", status: "reviewed", created_at: "", reviewed_at: "", knowledge_citations: [],
+    reviews: [{ reviewer: "engineer", disposition: "false_positive", note: "啟停\n造成", created_at: "2026-01-01" }],
+  } as never);
+  assert.match(text, /誤報（engineer，2026-01-01）：啟停 造成/);
+});

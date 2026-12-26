@@ -7,6 +7,7 @@ export type Incident = {
   status: "open" | "reviewed";
   created_at: string;
   reviewed_at: string | null;
+  reviews?: Array<{ reviewer: string; disposition: "confirmed" | "false_positive" | "needs_more_data"; note: string; created_at: string }>;
   knowledge_citations: Citation[];
   investigation_report: InvestigationReport;
   analysis_run?: { windows: AnalysisWindow[] } | null;

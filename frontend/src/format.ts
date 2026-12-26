@@ -21,6 +21,8 @@ export function downloadFile(filename: string, content: string, mimeType: string
   URL.revokeObjectURL(url);
 }
 
+export const DISPOSITION_NAMES = { confirmed: "確認異常", false_positive: "誤報", needs_more_data: "需要更多資料" } as const;
+
 export function incidentToMarkdown(incident: Incident): string {
   const report = incident.investigation_report;
   const evidence = report?.analysis_evidence;
@@ -42,6 +44,9 @@ export function incidentToMarkdown(incident: Incident): string {
     `- **Created At:** ${incident.created_at}`,
     `- **Root Cause Status:** ${report?.root_cause_status ?? "not_determined"}`,
     "",
+    ...(incident.reviews?.length
+      ? ["## Engineer Review", ...incident.reviews.map((r) => `- ${DISPOSITION_NAMES[r.disposition]}（${r.reviewer}，${r.created_at}）${r.note ? `：${r.note.replaceAll("\n", " ")}` : ""}`), ""]
+      : []),
     "## Summary",
     incident.summary,
     "",

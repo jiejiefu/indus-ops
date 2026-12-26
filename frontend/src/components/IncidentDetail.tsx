@@ -2,7 +2,7 @@ import { AnalysisCharts } from "./AnalysisCharts";
 import { useState } from "react";
 import { AGENT_HYPOTHESES_BY_INCIDENT, DEFAULT_BEARING_HYPOTHESES, EXTRA_DEMO_INCIDENTS } from "../demo-cases";
 import demoSnapshot from "../demo-data.json";
-import { alertStats, modelLabel, dateLabel, shortHash, downloadFile, incidentToMarkdown, featureSetLabel } from "../format";
+import { alertStats, modelLabel, dateLabel, shortHash, downloadFile, incidentToMarkdown, featureSetLabel, DISPOSITION_NAMES } from "../format";
 import { SignalStrip } from "./SignalStrip";
 import { CitationCard } from "../components/CitationCard";
 import { Evidence } from "../components/Evidence";
@@ -204,7 +204,15 @@ export function IncidentDetail({
               {connection === "demo" && <p className="muted">唯讀展示模式不可提交審核；請連接本機 FastAPI 後操作。</p>}
             </section>
           ) : (
-            <div className="banner banner-success"><strong>已完成審核：</strong>{incident.reviewed_at ? dateLabel(incident.reviewed_at) : "審核紀錄已保存"}</div>
+            <div className="banner banner-success">
+              {incident.reviews?.length ? incident.reviews.map((review) => (
+                <div key={review.created_at}>
+                  <strong>審核結果：{DISPOSITION_NAMES[review.disposition]}</strong>
+                  <span>{review.reviewer}，{dateLabel(review.created_at)}</span>
+                  {review.note && <span>備註：{review.note}</span>}
+                </div>
+              )) : <div><strong>已完成審核</strong><span>{incident.reviewed_at ? dateLabel(incident.reviewed_at) : "審核紀錄已保存"}</span></div>}
+            </div>
           )}
         </>
       )}
