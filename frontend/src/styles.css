@@ -471,3 +471,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .highlight-cards dt, .highlight-cards small { font-size: 0.8rem; opacity: 0.75; }
 .highlight-cards dd { margin: 4px 0; font-size: 1.2rem; font-weight: 700; overflow-wrap: anywhere; }
 .highlight-cards small { display: block; }
+.upload-progress ol { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; opacity: 1; }
+.upload-progress li { opacity: 0.5; }
+.upload-progress li.done { opacity: 0.8; }
+.upload-progress li.current { opacity: 1; font-weight: 700; }
+.upload-progress progress { width: 100%; }

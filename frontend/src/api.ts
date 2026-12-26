@@ -15,6 +15,29 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+// fetch 無法回報上傳進度，這裡改用 XHR。onSent 為已傳送比例 0–1。
+function postWithProgress<T>(path: string, body: unknown, onSent: (ratio: number) => void): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `${API_BASE}${path}`);
+    xhr.setRequestHeader("Content-Type", "application/json");
+    xhr.upload.onprogress = (event) => event.lengthComputable && onSent(event.loaded / event.total);
+    xhr.upload.onload = () => onSent(1);
+    xhr.onerror = () => reject(new Error("無法連線到本機 API"));
+    xhr.onload = () => {
+      let data: { detail?: unknown } = {};
+      try {
+        data = JSON.parse(xhr.responseText);
+      } catch {
+        // 非 JSON 回應時改用狀態碼。
+      }
+      if (xhr.status >= 200 && xhr.status < 300) resolve(data as T);
+      else reject(new Error(typeof data.detail === "string" ? data.detail : `HTTP ${xhr.status}`));
+    };
+    xhr.send(JSON.stringify(body));
+  });
+}
+
 export const api = {
   analyzeCsv: (body: {
     equipment_id: string;
@@ -24,7 +47,7 @@ export const api = {
     baseline_content?: string;
     sample_rate_hz?: number;
     signal_unit?: string;
-  }) => request<{ incident_id: string }>("/v1/uploads/analyze", { method: "POST", body: JSON.stringify(body) }),
+  }, onSent: (ratio: number) => void) => postWithProgress<{ incident_id: string }>("/v1/uploads/analyze", body, onSent),
   health: () => request<{ status: string; storage: string }>("/health"),
   incidents: () => request<Incident[]>("/v1/incidents?limit=100"),
   incident: (id: string) => request<Incident>(`/v1/incidents/${encodeURIComponent(id)}`),

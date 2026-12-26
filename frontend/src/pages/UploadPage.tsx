@@ -1,9 +1,32 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../api";
 import { FilePicker } from "../components/FilePicker";
 import type { Connection } from "../types";
 
 const MAX_BYTES = 20_000_000;
+const STEPS = ["讀取檔案", "傳送到本機 API", "分析並建立事件"];
+
+// 伺服器分析是單一請求，沒有細部進度；只顯示實際知道的階段與已等待時間。
+function UploadProgress({ step, sent }: { step: number; sent: number }) {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const timer = window.setInterval(() => setSeconds((value) => value + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return (
+    <div className="upload-progress" role="status">
+      <ol>
+        {STEPS.map((label, index) => (
+          <li key={label} className={index < step ? "done" : index === step ? "current" : ""}>
+            {index < step ? "✓ " : ""}{label}{index === step && index === 1 ? ` ${Math.round(sent * 100)}%` : ""}
+          </li>
+        ))}
+      </ol>
+      <progress value={step === 1 ? sent : undefined} aria-label={STEPS[step]} />
+      <small aria-hidden="true">已等待 {seconds} 秒</small>
+    </div>
+  );
+}
 
 export function UploadPage({ connection, onDone }: { connection: Connection; onDone: (incidentId: string) => Promise<void> }) {
   const [equipmentId, setEquipmentId] = useState("");
@@ -13,6 +36,8 @@ export function UploadPage({ connection, onDone }: { connection: Connection; onD
   const [unit, setUnit] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [step, setStep] = useState(0);
+  const [sent, setSent] = useState(0);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -23,8 +48,10 @@ export function UploadPage({ connection, onDone }: { connection: Connection; onD
     }
     setBusy(true);
     setMessage("");
+    setStep(0);
+    setSent(0);
     try {
-      const result = await api.analyzeCsv({
+      const body = {
         equipment_id: equipmentId.trim(),
         filename: file.name,
         content: await file.text(),
@@ -32,6 +59,11 @@ export function UploadPage({ connection, onDone }: { connection: Connection; onD
         baseline_content: baseline ? await baseline.text() : undefined,
         sample_rate_hz: rate ? Number(rate) : undefined,
         signal_unit: unit.trim() || undefined,
+      };
+      setStep(1);
+      const result = await api.analyzeCsv(body, (ratio) => {
+        setSent(ratio);
+        if (ratio >= 1) setStep(2);
       });
       await onDone(result.incident_id);
     } catch (caught) {
@@ -67,6 +99,7 @@ export function UploadPage({ connection, onDone }: { connection: Connection; onD
             <label>取樣率 Hz<input className="queue-search" type="number" min="1" max="100000" step="any" value={rate} onChange={(e) => setRate(e.target.value)} placeholder="有時間欄可省略；否則 2000" /></label>
             <label>訊號單位<input className="queue-search" value={unit} onChange={(e) => setUnit(e.target.value)} maxLength={64} placeholder="選填，例如 g" /></label>
             <button className="btn-primary" disabled={!file || !equipmentId.trim()}>{busy ? "分析中…" : "開始分析"}</button>
+            {busy && <UploadProgress step={step} sent={sent} />}
             <p className="panel-note">完成後自動開啟事件，顯示特徵趨勢、異常分數與文件引用。</p>
             {message && <div className="banner banner-error" role="alert">{message}</div>}
           </section>
