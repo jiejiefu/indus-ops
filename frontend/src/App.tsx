@@ -132,6 +132,7 @@ function App() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    document.title = `${NAV.find((item) => item.id === tab)?.label}｜Indus Ops`;
   }, [tab]);
 
   // 連結指到不存在的事件時，改選第一筆。
