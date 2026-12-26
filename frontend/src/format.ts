@@ -72,3 +72,11 @@ export function alertStats(incident: Incident) {
   const total = perWindow > 0 ? Math.ceil((evidence?.sample_count ?? 0) / perWindow) : 0;
   return { equipment: evidence?.equipment_id, alerted: counts.size, agreed: [...counts.values()].filter((n) => n > 1).length, total };
 }
+
+const MODEL_NAMES: Record<string, string> = {
+  isolation_forest: "孤立森林",
+  one_class_svm: "單類 SVM",
+  lof: "局部離群因子",
+  dense_autoencoder: "自編碼器",
+};
+export const modelLabel = (name: string): string => MODEL_NAMES[name] ?? name;

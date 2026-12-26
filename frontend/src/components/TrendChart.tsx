@@ -9,7 +9,7 @@ export function formatValue(value: number): string {
 }
 
 // 單一序列的視窗趨勢圖；虛線為 PELT 變點，水平線為門檻。
-export function TrendChart({ title, values, changePoints, threshold }: { title: string; values: number[]; changePoints: number[]; threshold?: number }) {
+export function TrendChart({ title, values, changePoints, threshold, marker }: { title: string; values: number[]; changePoints: number[]; threshold?: number; marker?: number | null }) {
   const [hover, setHover] = useState<number | null>(null);
   if (values.length === 0) return null;
   const all = threshold === undefined ? values : [...values, threshold];
@@ -42,6 +42,7 @@ export function TrendChart({ title, values, changePoints, threshold }: { title: 
         ))}
         {changePoints.map((i) => <line key={i} className="chart-change" x1={x(i)} x2={x(i)} y1={PAD.top} y2={H - PAD.bottom} />)}
         {threshold !== undefined && <line className="chart-threshold" x1={PAD.left} x2={W - PAD.right} y1={y(threshold)} y2={y(threshold)} />}
+        {marker != null && marker < values.length && <line className="chart-marker" x1={x(marker)} x2={x(marker)} y1={PAD.top} y2={H - PAD.bottom} />}
         <polyline className="chart-line" points={values.map((v, i) => `${x(i)},${y(v)}`).join(" ")} />
         {values.map((v, i) => (over(v) ? <circle key={i} className="chart-alert" cx={x(i)} cy={y(v)} r={4} /> : null))}
         {hover !== null && <circle className="chart-hover" cx={x(hover)} cy={y(values[hover])} r={5} />}

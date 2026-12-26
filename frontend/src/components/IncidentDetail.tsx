@@ -2,7 +2,7 @@ import { AnalysisCharts } from "./AnalysisCharts";
 import { useState } from "react";
 import { AGENT_HYPOTHESES_BY_INCIDENT, DEFAULT_BEARING_HYPOTHESES, EXTRA_DEMO_INCIDENTS } from "../demo-cases";
 import demoSnapshot from "../demo-data.json";
-import { alertStats, dateLabel, shortHash, downloadFile, incidentToMarkdown } from "../format";
+import { alertStats, modelLabel, dateLabel, shortHash, downloadFile, incidentToMarkdown } from "../format";
 import { SignalStrip } from "./SignalStrip";
 import { CitationCard } from "../components/CitationCard";
 import { Evidence } from "../components/Evidence";
@@ -36,15 +36,6 @@ export function IncidentDetail({
     (demoSnapshot.incidents[0]?.id === incident.id ? DEFAULT_BEARING_HYPOTHESES : undefined);
   const modelAlerts = Object.entries(findings?.model_alerts ?? {});
   const [activeWindow, setActiveWindow] = useState<number | null>(null);
-  const windowCount = Math.max(
-    1,
-    Math.ceil((evidence?.sample_count ?? 0) / Math.max(1, (evidence?.sample_rate_hz ?? 1) * (evidence?.window_seconds ?? 1))),
-    ...(findings?.change_point_window_indexes ?? []).map((i) => i + 1),
-    ...modelAlerts.flatMap(([, d]) => d.window_indexes.map((i) => i + 1)),
-  );
-  const cpSet = new Set(findings?.change_point_window_indexes ?? []);
-  const activeModels = activeWindow === null ? [] : modelAlerts.filter(([, d]) => d.window_indexes.includes(activeWindow)).map(([name]) => name);
-
   return (
     <div className="detail-content">
       <div className="detail-header">
@@ -57,35 +48,27 @@ export function IncidentDetail({
           </div>
         </div>
         <div className="export-actions">
-          <button className="btn-secondary" onClick={() => downloadFile(`incident-${incident.id.slice(0, 8)}.json`, JSON.stringify(incident, null, 2), "application/json")}>匯出 JSON</button>
-          <button className="btn-secondary" onClick={() => downloadFile(`incident-${incident.id.slice(0, 8)}.md`, incidentToMarkdown(incident), "text/markdown;charset=utf-8")}>匯出 Markdown</button>
+          <button className="btn-link" onClick={() => downloadFile(`incident-${incident.id.slice(0, 8)}.json`, JSON.stringify(incident, null, 2), "application/json")}>匯出 JSON</button>
+          <button className="btn-link" onClick={() => downloadFile(`incident-${incident.id.slice(0, 8)}.md`, incidentToMarkdown(incident), "text/markdown;charset=utf-8")}>匯出 Markdown</button>
         </div>
       </div>
 
-      <SignalStrip incident={incident} size="large" />
-
-      <dl className="highlight-cards">
-        <div>
-          <dt>設備</dt>
-          <dd>{stats.equipment ?? "未記錄"}</dd>
-        </div>
-        <div>
-          <dt>告警視窗</dt>
-          <dd>{stats.alerted} / {stats.total}</dd>
-          <small>其中 {stats.agreed} 窗有兩個以上模型同意</small>
-        </div>
-        <div>
-          <dt>下一步</dt>
-          <dd>{incident.status === "open" ? "工程師審核" : "已完成審核"}</dd>
-          {incident.status === "open" && incident.knowledge_citations[0] && <small>先參考：{incident.knowledge_citations[0].title}</small>}
-        </div>
-      </dl>
-
-      <p className="detail-summary">{incident.summary}</p>
+      <p className="detail-facts">
+        <strong>{stats.total} 個視窗有 {stats.alerted} 個告警</strong>，{stats.agreed} 個有多模型同意。
+        {incident.status === "open" ? "下一步：工程師確認，根因尚未判定。" : "已完成工程師審核。"}
+      </p>
+      <SignalStrip
+        incident={incident}
+        size="large"
+        selected={activeWindow}
+        onSelect={(index) => {
+          setActiveWindow(activeWindow === index ? null : index);
+          setPane("signal");
+        }}
+      />
       {EXTRA_DEMO_INCIDENTS.some((demo) => demo.id === incident.id) && (
         <div className="banner banner-info">此案例為人工撰寫的介面示意，未經訊號分析流程，沒有來源雜湊與工具執行紀錄。</div>
       )}
-      <div className="banner banner-warning"><strong>人工審核要求：</strong>模型告警與檢索引用僅提供調查線索，根因尚未確認。</div>
 
       <div className="segmented detail-tabs" role="group" aria-label="事件內容分頁">
         {PANES.map(([key, label]) => (
@@ -133,45 +116,20 @@ export function IncidentDetail({
 
       {pane === "signal" && (
         <>
+          {incident.analysis_run && (
+            <AnalysisCharts windows={incident.analysis_run.windows} changePoints={findings?.change_point_window_indexes ?? []} marker={activeWindow} />
+          )}
           <section className="detail-section">
-            <h3>訊號模型與異常視窗時間軸</h3>
-            <div className="finding-strip">
-              <div><span>PELT 變點視窗</span><strong>{findings?.change_point_window_indexes?.length ? findings.change_point_window_indexes.join(", ") : "未偵測到"}</strong></div>
-              <div><span>觸發告警模型數</span><strong>{modelAlerts.length}</strong></div>
-            </div>
-            {windowCount > 1 && windowCount <= 60 && (
-              <div className="timeline-block">
-                <div className="timeline-strip" role="group" aria-label="異常視窗時間軸">
-                  {Array.from({ length: windowCount }, (_, index) => {
-                    const hitCount = modelAlerts.filter(([, d]) => d.window_indexes.includes(index)).length;
-                    const isCp = cpSet.has(index);
-                    return (
-                      <button
-                        key={index}
-                        type="button"
-                        className={`timeline-cell ${hitCount > 0 ? "alert" : ""} ${isCp ? "cp" : ""} ${activeWindow === index ? "active" : ""}`}
-                        onClick={() => setActiveWindow(activeWindow === index ? null : index)}
-                      >
-                        {index}
-                      </button>
-                    );
-                  })}
-                </div>
-                <p className="timeline-caption">
-                  {activeWindow === null
-                    ? "點選視窗編號檢視該窗模型告警與變點標記（橘底＝告警、紅虛框＝PELT 變點）。"
-                    : `視窗 ${activeWindow}：${cpSet.has(activeWindow) ? "PELT 變點" : "非變點"}；${activeModels.length ? `觸發 ${activeModels.map((n) => n.replaceAll("_", " ")).join(", ")}` : "無模型告警"}`}
-                </p>
-              </div>
-            )}
+            <h3>各模型告警</h3>
+            <p className="muted">{incident.summary}</p>
             {modelAlerts.length > 0 && (
-              <div className="table-wrap mt-12">
+              <div className="table-wrap">
                 <table className="data-table">
-                  <thead><tr><th>模型</th><th>告警視窗索引</th><th>告警數</th></tr></thead>
+                  <thead><tr><th>模型</th><th>告警視窗</th><th>數量</th></tr></thead>
                   <tbody>
                     {modelAlerts.map(([name, detail]) => (
                       <tr key={name}>
-                        <td className="mono">{name}</td>
+                        <td>{modelLabel(name)}</td>
                         <td className="mono">{detail.window_indexes.join(", ")}</td>
                         <td className="mono"><strong>{detail.window_indexes.length}</strong></td>
                       </tr>
@@ -181,10 +139,6 @@ export function IncidentDetail({
               </div>
             )}
           </section>
-
-          {incident.analysis_run && (
-            <AnalysisCharts windows={incident.analysis_run.windows} changePoints={findings?.change_point_window_indexes ?? []} />
-          )}
         </>
       )}
 
@@ -227,7 +181,7 @@ export function IncidentDetail({
                 {report.grounded_summary.claims.map((claim, idx) => (
                   <li key={idx}>
                     <span>{claim.statement}</span>
-                    <small>{[claim.window_indexes.length ? `windows [${claim.window_indexes.join(", ")}]` : "", claim.chunk_ids.length ? `chunks [${claim.chunk_ids.join(", ")}]` : ""].filter(Boolean).join(" · ")}</small>
+                    <small>{[claim.window_indexes.length ? `視窗 [${claim.window_indexes.join(", ")}]` : "", claim.chunk_ids.length ? `段落 [${claim.chunk_ids.join(", ")}]` : ""].filter(Boolean).join(" · ")}</small>
                   </li>
                 ))}
               </ul>

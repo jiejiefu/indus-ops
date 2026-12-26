@@ -466,3 +466,43 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 @media (max-width: 420px) { .topbar-actions .status-badge { display: none; } }
 .panel-header { flex-wrap: wrap; }
 .detail-panel { scroll-margin-top: 110px; }
+
+/* 互動訊號條 */
+.strip-interactive { margin-bottom: 8px; }
+.signal-strip.large { height: 92px; margin: 0; gap: 0; align-items: stretch; padding-bottom: 10px; }
+.signal-strip button { position: relative; flex: 1; min-width: 0; display: flex; align-items: flex-end; padding: 0 1px; border: 0; background: none; }
+.signal-strip button i { width: 100%; }
+.signal-strip button:hover, .signal-strip button.selected { background: var(--primary-soft); }
+.signal-strip button.selected i { box-shadow: 0 0 0 2px var(--ink); }
+.signal-strip button.change::after { content: "▲"; position: absolute; bottom: -13px; left: 50%; transform: translateX(-50%); font-size: 9px; color: var(--multi); }
+.strip-readout { margin: 6px 0 0; min-height: 1.6em; color: var(--muted); font-size: 13px; }
+.detail-facts { margin: 0 0 10px; color: var(--ink-soft); }
+.detail-header .export-actions { gap: 14px; }
+.chart-marker { stroke: var(--ink); stroke-width: 3; opacity: 0.45; }
+
+/* 模型驗證 */
+.bars-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px; }
+.bars { margin: 0; min-width: 0; }
+.bars figcaption { display: grid; margin-bottom: 10px; }
+.bars figcaption span { color: var(--muted); font-size: 12px; }
+.bar-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; }
+.bar-row > div { height: 14px; }
+.bar-row i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--primary); }
+.bar-row b { min-width: 48px; text-align: right; }
+.fold { margin-top: 16px; }
+.fold > summary { padding: 12px 0; font-weight: 700; cursor: pointer; }
+.fold > section, .fold > div { margin-bottom: 20px; }
+
+/* 責任分工 */
+.roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.roles > li { display: flex; flex-direction: column; padding: 20px; border-top: 4px solid var(--primary); }
+.roles > li + li { border-left: 1px solid var(--line); }
+.roles > li:last-child { border-top-color: var(--one); }
+.roles h2 { margin: 0 0 8px; font-size: 20px; }
+.roles ul { margin: 0 0 16px; padding-left: 18px; }
+.roles p { margin: auto 0 0; font-weight: 700; }
+@media (max-width: 780px) { .roles { grid-template-columns: 1fr; } .roles > li + li { border-left: 0; } }
+
+/* 知識庫：清單獨立捲動 */
+.kb-layout { margin-top: 4px; }
+.kb-list { max-height: 70vh; align-content: start; }

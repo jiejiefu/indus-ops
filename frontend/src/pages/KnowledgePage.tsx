@@ -44,7 +44,7 @@ export function KnowledgePage({
       <section className="page-heading">
         <div>
           <h1>維護知識庫</h1>
-          <p>檢索結果保留文件版本、來源雜湊與原文位移，支援離線 BM25 與本機 Ollama `bge-m3` Hybrid RAG。</p>
+          <p>用現象找維護文件。每個結果都附版本與原文位置，方便回頭核對。</p>
         </div>
         <span className="status-badge neutral">{documentCount} 份已索引文件</span>
       </section>
@@ -54,7 +54,7 @@ export function KnowledgePage({
           <input value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="搜尋振動特徵、檢查方式或設備現象" aria-label="知識來源搜尋" />
           <label className="toggle-check">
             <input type="checkbox" checked={useHybrid} onChange={(e) => setUseHybrid(e.target.checked)} disabled={connection !== "online"} />
-            <span>Hybrid RAG (bge-m3)</span>
+            <span>加上語意搜尋</span>
           </label>
           <button className="btn-primary" disabled={searching || connection === "checking"}>{searching ? "搜尋中" : "搜尋"}</button>
         </form>
@@ -65,7 +65,7 @@ export function KnowledgePage({
         </div>
         <p className="panel-note">
           {connection === "demo"
-            ? "目前為唯讀靜態快照，僅執行示例關鍵字比對；啟動本機 API 後可切換 BM25 與 Ollama bge-m3 Hybrid RRF。"
+            ? "展示版只做關鍵字比對；在本機啟動 API 後可使用完整檢索與語意搜尋。"
             : `目前檢索模式：${retrievalMethod}（若 Ollama 未啟動會自動平滑退回 BM25）。`}
         </p>
       </section>
@@ -83,7 +83,7 @@ export function KnowledgePage({
 
       <section className="panel mt-24">
         <div className="panel-header">
-          <h2>已索引文件與向量切塊檢視（{filteredDocs.length} / {ALL_KNOWLEDGE_DOCS.length} 份示意參考）</h2>
+          <h2>瀏覽文件（{filteredDocs.length} / {ALL_KNOWLEDGE_DOCS.length} 份，皆為示意內容）</h2>
         </div>
         <div className="quick-chips">
           {KNOWLEDGE_DOMAINS.map((domain) => (
@@ -114,7 +114,7 @@ export function KnowledgePage({
                 onClick={() => setSelectedDocId(doc.id)}
               >
                 <strong>{doc.title}</strong>
-                <span>{doc.domain} · {doc.chunk_count} chunks</span>
+                <span>{doc.domain}</span>
               </button>
             ))}
           </div>
@@ -124,7 +124,7 @@ export function KnowledgePage({
               return (
                 <>
                   <h3>{doc.title}</h3>
-                  <p className="muted mono">{doc.source_name} · {doc.domain} · equipment_type={doc.equipment_type}</p>
+                  <p className="muted mono">{doc.source_name}，{doc.domain}</p>
                   <div className="quick-chips">
                     {doc.failure_modes.map((fm) => (
                       <span key={fm} className="status-badge neutral">{fm}</span>
@@ -135,7 +135,6 @@ export function KnowledgePage({
                       <article key={chunk.chunk_id} className="citation-card">
                         <div className="citation-meta">
                           <span className="source-type">{chunk.heading}</span>
-                          <span className="mono">{chunk.chunk_id}</span>
                         </div>
                         <p className="chunk-text">{chunk.content}</p>
                       </article>
