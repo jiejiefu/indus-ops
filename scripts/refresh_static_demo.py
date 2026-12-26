@@ -7,10 +7,15 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
+import pandas as pd
+
+from indus_ops.ingest_cli import build_windows
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT_PATH = ROOT / "frontend/src/demo-data.json"
 SUMMARY_PATH = ROOT / "artifacts/demo/summary.json"
+ANALYSIS_PATH = ROOT / "artifacts/demo/analysis.csv"
 
 
 def sha256(path: Path) -> str:
@@ -50,6 +55,13 @@ def main() -> None:
         f"標記 {len(fault_indexes)} 個故障視窗；PELT 找到 {len(change_points)} 個候選變點。"
     )
     incident["model_recap"] = model_recap
+    # 圖表資料直接取自分析輸出，先核對雜湊避免與摘要不一致。
+    if sha256(ANALYSIS_PATH) != summary["analysis_sha256"]:
+        raise SystemExit("analysis.csv does not match summary.json; regenerate the demo")
+    incident["analysis_run"] = {"windows": [
+        {key: {name: round(value, 6) for name, value in window[key].items()} for key in ("features", "anomaly_scores", "thresholds")}
+        for window in build_windows(pd.read_csv(ANALYSIS_PATH))
+    ]}
 
     evidence.pop("baseline_sha256", None)
     evidence.update({

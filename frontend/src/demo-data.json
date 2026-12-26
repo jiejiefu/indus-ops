@@ -1,6 +1,6 @@
 {
   "mode": "static_synthetic_snapshot",
-  "generated_at": "2026-12-23T13:35:30Z",
+  "generated_at": "2026-12-26T01:28:04Z",
   "notice": "此為由本 repo 可重現合成訊號與示意文件生成的靜態快照；不是 API 執行結果或真實設備診斷。",
   "incidents": [
     {
@@ -10,7 +10,7 @@
       "summary": "30 秒合成軸承訊號，含變動轉速、負載與運轉/待機週期。標記 14 個故障視窗；PELT 找到 2 個候選變點。",
       "created_by": "static demo snapshot",
       "status": "open",
-      "created_at": "2026-12-23T13:35:30Z",
+      "created_at": "2026-12-26T01:28:04Z",
       "reviewed_at": null,
       "knowledge_citations": [
         {
@@ -30,7 +30,7 @@
       "investigation_report": {
         "schema_version": "1.0",
         "workflow": "static_demo_snapshot_v1",
-        "generated_at": "2026-12-23T13:35:30Z",
+        "generated_at": "2026-12-26T01:28:04Z",
         "review_required": true,
         "root_cause_status": "not_determined",
         "analysis_evidence": {
@@ -185,7 +185,911 @@
           "模型告警不等於根因確認，維護處置需要合格工程師審核。"
         ]
       },
-      "model_recap": "Isolation Forest 9/14 fault windows, 1 normal-window flags, P/R/F1 0.90/0.64/0.75; One-Class SVM 11/14 fault windows, 0 normal-window flags, P/R/F1 1.00/0.79/0.88; LOF 11/14 fault windows, 1 normal-window flags, P/R/F1 0.92/0.79/0.85; Dense AE 9/14 fault windows, 0 normal-window flags, P/R/F1 1.00/0.64/0.78"
+      "model_recap": "Isolation Forest 9/14 fault windows, 1 normal-window flags, P/R/F1 0.90/0.64/0.75; One-Class SVM 11/14 fault windows, 0 normal-window flags, P/R/F1 1.00/0.79/0.88; LOF 11/14 fault windows, 1 normal-window flags, P/R/F1 0.92/0.79/0.85; Dense AE 9/14 fault windows, 0 normal-window flags, P/R/F1 1.00/0.64/0.78",
+      "analysis_run": {
+        "windows": [
+          {
+            "features": {
+              "rms": 0.122664,
+              "peak": 0.380727,
+              "crest_factor": 3.103817,
+              "dominant_frequency_hz": 31.25,
+              "power_0_100_hz": 0.008588,
+              "power_100_500_hz": 0.002989,
+              "power_500_nyquist_hz": 0.003256,
+              "kurtosis": -0.382243,
+              "skewness": -0.04671,
+              "spectral_entropy": 0.648871,
+              "envelope_rms": 0.173207,
+              "envelope_kurtosis": -0.28438,
+              "bp_envelope_rms": 0.089669,
+              "bp_envelope_kurtosis": -0.202314
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.436525,
+              "one_class_svm": -1.285126,
+              "lof": 1.050943,
+              "dense_autoencoder": 0.516883
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.12301,
+              "peak": 0.410711,
+              "crest_factor": 3.338851,
+              "dominant_frequency_hz": 31.25,
+              "power_0_100_hz": 0.008736,
+              "power_100_500_hz": 0.003076,
+              "power_500_nyquist_hz": 0.003447,
+              "kurtosis": -0.414312,
+              "skewness": -0.070237,
+              "spectral_entropy": 0.6549,
+              "envelope_rms": 0.173263,
+              "envelope_kurtosis": -0.071233,
+              "bp_envelope_rms": 0.090872,
+              "bp_envelope_kurtosis": 0.182703
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.400061,
+              "one_class_svm": -1.700979,
+              "lof": 0.967691,
+              "dense_autoencoder": 0.182762
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.118065,
+              "peak": 0.388909,
+              "crest_factor": 3.294031,
+              "dominant_frequency_hz": 29.296875,
+              "power_0_100_hz": 0.007457,
+              "power_100_500_hz": 0.00298,
+              "power_500_nyquist_hz": 0.003477,
+              "kurtosis": -0.304848,
+              "skewness": -0.081767,
+              "spectral_entropy": 0.692657,
+              "envelope_rms": 0.16531,
+              "envelope_kurtosis": 0.040015,
+              "bp_envelope_rms": 0.090688,
+              "bp_envelope_kurtosis": 0.34204
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.379229,
+              "one_class_svm": -1.767255,
+              "lof": 0.959211,
+              "dense_autoencoder": 0.067091
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.115865,
+              "peak": 0.362198,
+              "crest_factor": 3.126026,
+              "dominant_frequency_hz": 29.296875,
+              "power_0_100_hz": 0.007419,
+              "power_100_500_hz": 0.003086,
+              "power_500_nyquist_hz": 0.003498,
+              "kurtosis": -0.352469,
+              "skewness": -0.034048,
+              "spectral_entropy": 0.692455,
+              "envelope_rms": 0.163828,
+              "envelope_kurtosis": -0.080626,
+              "bp_envelope_rms": 0.090234,
+              "bp_envelope_kurtosis": -0.078836
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.390166,
+              "one_class_svm": -1.507617,
+              "lof": 0.979088,
+              "dense_autoencoder": 0.245646
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.117386,
+              "peak": 0.408104,
+              "crest_factor": 3.476591,
+              "dominant_frequency_hz": 29.296875,
+              "power_0_100_hz": 0.007469,
+              "power_100_500_hz": 0.002942,
+              "power_500_nyquist_hz": 0.003879,
+              "kurtosis": -0.205034,
+              "skewness": -0.087252,
+              "spectral_entropy": 0.69988,
+              "envelope_rms": 0.164106,
+              "envelope_kurtosis": -0.087932,
+              "bp_envelope_rms": 0.091947,
+              "bp_envelope_kurtosis": 0.204291
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.422486,
+              "one_class_svm": -1.448427,
+              "lof": 1.027092,
+              "dense_autoencoder": 0.567578
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.112785,
+              "peak": 0.389072,
+              "crest_factor": 3.449666,
+              "dominant_frequency_hz": 29.296875,
+              "power_0_100_hz": 0.006226,
+              "power_100_500_hz": 0.003191,
+              "power_500_nyquist_hz": 0.003432,
+              "kurtosis": -0.19688,
+              "skewness": -0.045416,
+              "spectral_entropy": 0.733986,
+              "envelope_rms": 0.159072,
+              "envelope_kurtosis": -0.124604,
+              "bp_envelope_rms": 0.090573,
+              "bp_envelope_kurtosis": -0.03659
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.416724,
+              "one_class_svm": -1.465164,
+              "lof": 1.01734,
+              "dense_autoencoder": 0.306552
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.112845,
+              "peak": 0.363996,
+              "crest_factor": 3.225645,
+              "dominant_frequency_hz": 31.25,
+              "power_0_100_hz": 0.00566,
+              "power_100_500_hz": 0.003048,
+              "power_500_nyquist_hz": 0.003654,
+              "kurtosis": -0.300878,
+              "skewness": -0.032914,
+              "spectral_entropy": 0.747337,
+              "envelope_rms": 0.159304,
+              "envelope_kurtosis": -0.038937,
+              "bp_envelope_rms": 0.089667,
+              "bp_envelope_kurtosis": 0.399636
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.425458,
+              "one_class_svm": -1.640064,
+              "lof": 1.041211,
+              "dense_autoencoder": 0.187027
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.121198,
+              "peak": 0.373323,
+              "crest_factor": 3.080286,
+              "dominant_frequency_hz": 31.25,
+              "power_0_100_hz": 0.006979,
+              "power_100_500_hz": 0.003502,
+              "power_500_nyquist_hz": 0.003983,
+              "kurtosis": -0.334462,
+              "skewness": -0.051315,
+              "spectral_entropy": 0.728892,
+              "envelope_rms": 0.169896,
+              "envelope_kurtosis": -0.049438,
+              "bp_envelope_rms": 0.095505,
+              "bp_envelope_kurtosis": 0.458394
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.55372,
+              "one_class_svm": -0.982044,
+              "lof": 1.417145,
+              "dense_autoencoder": 2.217465
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.122688,
+              "peak": 0.391265,
+              "crest_factor": 3.189115,
+              "dominant_frequency_hz": 29.296875,
+              "power_0_100_hz": 0.007915,
+              "power_100_500_hz": 0.002993,
+              "power_500_nyquist_hz": 0.003155,
+              "kurtosis": -0.416018,
+              "skewness": -0.032966,
+              "spectral_entropy": 0.671051,
+              "envelope_rms": 0.173462,
+              "envelope_kurtosis": -0.141454,
+              "bp_envelope_rms": 0.09273,
+              "bp_envelope_kurtosis": 0.095502
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.432584,
+              "one_class_svm": -1.062702,
+              "lof": 1.117662,
+              "dense_autoencoder": 0.636811
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.127471,
+              "peak": 0.440044,
+              "crest_factor": 3.452107,
+              "dominant_frequency_hz": 29.296875,
+              "power_0_100_hz": 0.01016,
+              "power_100_500_hz": 0.002992,
+              "power_500_nyquist_hz": 0.003563,
+              "kurtosis": -0.55218,
+              "skewness": -0.051279,
+              "spectral_entropy": 0.633417,
+              "envelope_rms": 0.179184,
+              "envelope_kurtosis": -0.399528,
+              "bp_envelope_rms": 0.090185,
+              "bp_envelope_kurtosis": -0.199251
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.430949,
+              "one_class_svm": -1.298126,
+              "lof": 1.073253,
+              "dense_autoencoder": 0.642043
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.131868,
+              "peak": 0.426379,
+              "crest_factor": 3.233371,
+              "dominant_frequency_hz": 29.296875,
+              "power_0_100_hz": 0.010821,
+              "power_100_500_hz": 0.00295,
+              "power_500_nyquist_hz": 0.003435,
+              "kurtosis": -0.411535,
+              "skewness": -0.122145,
+              "spectral_entropy": 0.615777,
+              "envelope_rms": 0.185791,
+              "envelope_kurtosis": -0.122128,
+              "bp_envelope_rms": 0.093111,
+              "bp_envelope_kurtosis": 0.119268
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.468545,
+              "one_class_svm": -1.176297,
+              "lof": 1.102363,
+              "dense_autoencoder": 0.695773
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.128549,
+              "peak": 0.363213,
+              "crest_factor": 2.82548,
+              "dominant_frequency_hz": 29.296875,
+              "power_0_100_hz": 0.010044,
+              "power_100_500_hz": 0.002606,
+              "power_500_nyquist_hz": 0.00344,
+              "kurtosis": -0.469928,
+              "skewness": -0.038284,
+              "spectral_entropy": 0.609566,
+              "envelope_rms": 0.181765,
+              "envelope_kurtosis": -0.312639,
+              "bp_envelope_rms": 0.089543,
+              "bp_envelope_kurtosis": 0.03712
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.441432,
+              "one_class_svm": -1.140453,
+              "lof": 1.081139,
+              "dense_autoencoder": 0.763251
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.130315,
+              "peak": 0.431651,
+              "crest_factor": 3.312359,
+              "dominant_frequency_hz": 31.25,
+              "power_0_100_hz": 0.00957,
+              "power_100_500_hz": 0.003008,
+              "power_500_nyquist_hz": 0.003851,
+              "kurtosis": -0.437399,
+              "skewness": -0.022568,
+              "spectral_entropy": 0.639097,
+              "envelope_rms": 0.183238,
+              "envelope_kurtosis": -0.235101,
+              "bp_envelope_rms": 0.091292,
+              "bp_envelope_kurtosis": -0.085357
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.460702,
+              "one_class_svm": -1.286719,
+              "lof": 1.106185,
+              "dense_autoencoder": 0.803236
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.113496,
+              "peak": 0.448198,
+              "crest_factor": 3.949005,
+              "dominant_frequency_hz": 31.25,
+              "power_0_100_hz": 0.008573,
+              "power_100_500_hz": 0.002845,
+              "power_500_nyquist_hz": 0.003664,
+              "kurtosis": -0.047937,
+              "skewness": 0.04477,
+              "spectral_entropy": 0.662724,
+              "envelope_rms": 0.160419,
+              "envelope_kurtosis": 0.289731,
+              "bp_envelope_rms": 0.092294,
+              "bp_envelope_kurtosis": 0.134873
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.503549,
+              "one_class_svm": -1.248743,
+              "lof": 1.176569,
+              "dense_autoencoder": 1.043861
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.082194,
+              "peak": 0.316894,
+              "crest_factor": 3.855424,
+              "dominant_frequency_hz": 539.0625,
+              "power_0_100_hz": 0.000544,
+              "power_100_500_hz": 0.003092,
+              "power_500_nyquist_hz": 0.003444,
+              "kurtosis": 0.255859,
+              "skewness": 0.018209,
+              "spectral_entropy": 0.962278,
+              "envelope_rms": 0.115947,
+              "envelope_kurtosis": 0.607664,
+              "bp_envelope_rms": 0.088215,
+              "bp_envelope_kurtosis": 0.618853
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.538785,
+              "one_class_svm": -1.298108,
+              "lof": 1.024151,
+              "dense_autoencoder": 2.55228
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.08476,
+              "peak": 0.316631,
+              "crest_factor": 3.735624,
+              "dominant_frequency_hz": 414.0625,
+              "power_0_100_hz": 0.000639,
+              "power_100_500_hz": 0.002677,
+              "power_500_nyquist_hz": 0.003464,
+              "kurtosis": -0.06136,
+              "skewness": -0.00102,
+              "spectral_entropy": 0.961679,
+              "envelope_rms": 0.117729,
+              "envelope_kurtosis": 0.153577,
+              "bp_envelope_rms": 0.088194,
+              "bp_envelope_kurtosis": -0.202623
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.485519,
+              "one_class_svm": -1.208703,
+              "lof": 0.983846,
+              "dense_autoencoder": 2.036665
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.081602,
+              "peak": 0.295026,
+              "crest_factor": 3.615413,
+              "dominant_frequency_hz": 29.296875,
+              "power_0_100_hz": 0.000784,
+              "power_100_500_hz": 0.002621,
+              "power_500_nyquist_hz": 0.003179,
+              "kurtosis": 0.040177,
+              "skewness": 0.087983,
+              "spectral_entropy": 0.955457,
+              "envelope_rms": 0.115382,
+              "envelope_kurtosis": 0.654051,
+              "bp_envelope_rms": 0.086116,
+              "bp_envelope_kurtosis": 0.602682
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.512702,
+              "one_class_svm": -1.141089,
+              "lof": 1.008701,
+              "dense_autoencoder": 2.56854
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.088907,
+              "peak": 0.328786,
+              "crest_factor": 3.698075,
+              "dominant_frequency_hz": 312.5,
+              "power_0_100_hz": 0.000557,
+              "power_100_500_hz": 0.002913,
+              "power_500_nyquist_hz": 0.003534,
+              "kurtosis": -0.023353,
+              "skewness": -0.012949,
+              "spectral_entropy": 0.962734,
+              "envelope_rms": 0.123847,
+              "envelope_kurtosis": 0.278903,
+              "bp_envelope_rms": 0.088189,
+              "bp_envelope_kurtosis": 0.07031
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.472196,
+              "one_class_svm": -1.469453,
+              "lof": 0.971364,
+              "dense_autoencoder": 1.32022
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.117911,
+              "peak": 0.354338,
+              "crest_factor": 3.005137,
+              "dominant_frequency_hz": 31.25,
+              "power_0_100_hz": 0.007126,
+              "power_100_500_hz": 0.003166,
+              "power_500_nyquist_hz": 0.003907,
+              "kurtosis": -0.226578,
+              "skewness": -0.08785,
+              "spectral_entropy": 0.700979,
+              "envelope_rms": 0.165582,
+              "envelope_kurtosis": -0.279402,
+              "bp_envelope_rms": 0.092182,
+              "bp_envelope_kurtosis": 0.0932
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.472525,
+              "one_class_svm": -1.24723,
+              "lof": 1.160766,
+              "dense_autoencoder": 0.837231
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.121728,
+              "peak": 0.334295,
+              "crest_factor": 2.746232,
+              "dominant_frequency_hz": 31.25,
+              "power_0_100_hz": 0.007658,
+              "power_100_500_hz": 0.003717,
+              "power_500_nyquist_hz": 0.003752,
+              "kurtosis": -0.39353,
+              "skewness": 0.01578,
+              "spectral_entropy": 0.704007,
+              "envelope_rms": 0.172017,
+              "envelope_kurtosis": -0.13473,
+              "bp_envelope_rms": 0.097494,
+              "bp_envelope_kurtosis": -0.150639
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.602051,
+              "one_class_svm": -0.356732,
+              "lof": 2.152856,
+              "dense_autoencoder": 3.702067
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.123545,
+              "peak": 0.391719,
+              "crest_factor": 3.170652,
+              "dominant_frequency_hz": 29.296875,
+              "power_0_100_hz": 0.007711,
+              "power_100_500_hz": 0.003509,
+              "power_500_nyquist_hz": 0.004031,
+              "kurtosis": -0.306917,
+              "skewness": -0.026126,
+              "spectral_entropy": 0.703136,
+              "envelope_rms": 0.174051,
+              "envelope_kurtosis": -0.002346,
+              "bp_envelope_rms": 0.100832,
+              "bp_envelope_kurtosis": 0.391668
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.538969,
+              "one_class_svm": -0.294915,
+              "lof": 2.008533,
+              "dense_autoencoder": 4.741248
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.124351,
+              "peak": 0.436056,
+              "crest_factor": 3.506658,
+              "dominant_frequency_hz": 29.296875,
+              "power_0_100_hz": 0.00776,
+              "power_100_500_hz": 0.00367,
+              "power_500_nyquist_hz": 0.003905,
+              "kurtosis": -0.227757,
+              "skewness": -0.041628,
+              "spectral_entropy": 0.699547,
+              "envelope_rms": 0.175528,
+              "envelope_kurtosis": 0.092745,
+              "bp_envelope_rms": 0.099259,
+              "bp_envelope_kurtosis": 0.702247
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.57038,
+              "one_class_svm": -0.50367,
+              "lof": 1.91619,
+              "dense_autoencoder": 4.49703
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.13063,
+              "peak": 0.418976,
+              "crest_factor": 3.207345,
+              "dominant_frequency_hz": 29.296875,
+              "power_0_100_hz": 0.009299,
+              "power_100_500_hz": 0.00336,
+              "power_500_nyquist_hz": 0.003484,
+              "kurtosis": -0.327684,
+              "skewness": -0.033279,
+              "spectral_entropy": 0.639167,
+              "envelope_rms": 0.183783,
+              "envelope_kurtosis": 0.058579,
+              "bp_envelope_rms": 0.098262,
+              "bp_envelope_kurtosis": 0.122023
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.475748,
+              "one_class_svm": -0.490741,
+              "lof": 1.660814,
+              "dense_autoencoder": 2.596696
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.130729,
+              "peak": 0.428671,
+              "crest_factor": 3.279073,
+              "dominant_frequency_hz": 29.296875,
+              "power_0_100_hz": 0.009565,
+              "power_100_500_hz": 0.003385,
+              "power_500_nyquist_hz": 0.003927,
+              "kurtosis": -0.375094,
+              "skewness": -0.071859,
+              "spectral_entropy": 0.652038,
+              "envelope_rms": 0.183997,
+              "envelope_kurtosis": -0.147882,
+              "bp_envelope_rms": 0.100662,
+              "bp_envelope_kurtosis": 0.824368
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.549724,
+              "one_class_svm": -0.376186,
+              "lof": 2.034327,
+              "dense_autoencoder": 4.793062
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.135048,
+              "peak": 0.488057,
+              "crest_factor": 3.61395,
+              "dominant_frequency_hz": 31.25,
+              "power_0_100_hz": 0.010805,
+              "power_100_500_hz": 0.003214,
+              "power_500_nyquist_hz": 0.004031,
+              "kurtosis": -0.369766,
+              "skewness": -0.052851,
+              "spectral_entropy": 0.632104,
+              "envelope_rms": 0.190974,
+              "envelope_kurtosis": -0.049059,
+              "bp_envelope_rms": 0.096919,
+              "bp_envelope_kurtosis": 0.084538
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.610323,
+              "one_class_svm": -0.599257,
+              "lof": 1.555416,
+              "dense_autoencoder": 3.316088
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.136097,
+              "peak": 0.442661,
+              "crest_factor": 3.25254,
+              "dominant_frequency_hz": 31.25,
+              "power_0_100_hz": 0.01077,
+              "power_100_500_hz": 0.003537,
+              "power_500_nyquist_hz": 0.0038,
+              "kurtosis": -0.49932,
+              "skewness": -0.000284,
+              "spectral_entropy": 0.631358,
+              "envelope_rms": 0.191401,
+              "envelope_kurtosis": -0.063615,
+              "bp_envelope_rms": 0.103108,
+              "bp_envelope_kurtosis": 0.698158
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.605529,
+              "one_class_svm": -0.115233,
+              "lof": 2.485352,
+              "dense_autoencoder": 6.544322
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.134067,
+              "peak": 0.487989,
+              "crest_factor": 3.639894,
+              "dominant_frequency_hz": 29.296875,
+              "power_0_100_hz": 0.010567,
+              "power_100_500_hz": 0.003778,
+              "power_500_nyquist_hz": 0.003627,
+              "kurtosis": -0.287481,
+              "skewness": -0.098438,
+              "spectral_entropy": 0.641411,
+              "envelope_rms": 0.189375,
+              "envelope_kurtosis": -0.099602,
+              "bp_envelope_rms": 0.100806,
+              "bp_envelope_kurtosis": 1.301352
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.633244,
+              "one_class_svm": -0.165253,
+              "lof": 2.793607,
+              "dense_autoencoder": 7.505924
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.131256,
+              "peak": 0.434311,
+              "crest_factor": 3.308882,
+              "dominant_frequency_hz": 29.296875,
+              "power_0_100_hz": 0.009077,
+              "power_100_500_hz": 0.003886,
+              "power_500_nyquist_hz": 0.004538,
+              "kurtosis": -0.313782,
+              "skewness": -0.039611,
+              "spectral_entropy": 0.699389,
+              "envelope_rms": 0.1854,
+              "envelope_kurtosis": -0.205395,
+              "bp_envelope_rms": 0.106175,
+              "bp_envelope_kurtosis": 0.261902
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.576412,
+              "one_class_svm": -0.006049,
+              "lof": 3.590845,
+              "dense_autoencoder": 12.326148
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.125866,
+              "peak": 0.465186,
+              "crest_factor": 3.695869,
+              "dominant_frequency_hz": 29.296875,
+              "power_0_100_hz": 0.007592,
+              "power_100_500_hz": 0.003664,
+              "power_500_nyquist_hz": 0.004402,
+              "kurtosis": -0.292594,
+              "skewness": -0.028125,
+              "spectral_entropy": 0.71947,
+              "envelope_rms": 0.176627,
+              "envelope_kurtosis": 0.06934,
+              "bp_envelope_rms": 0.101332,
+              "bp_envelope_kurtosis": 0.161391
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.605987,
+              "one_class_svm": -0.115947,
+              "lof": 2.575485,
+              "dense_autoencoder": 7.456579
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          },
+          {
+            "features": {
+              "rms": 0.122853,
+              "peak": 0.445425,
+              "crest_factor": 3.625668,
+              "dominant_frequency_hz": 31.25,
+              "power_0_100_hz": 0.007506,
+              "power_100_500_hz": 0.003544,
+              "power_500_nyquist_hz": 0.00377,
+              "kurtosis": -0.162824,
+              "skewness": -0.037738,
+              "spectral_entropy": 0.702691,
+              "envelope_rms": 0.173721,
+              "envelope_kurtosis": 0.116718,
+              "bp_envelope_rms": 0.097449,
+              "bp_envelope_kurtosis": 0.502172
+            },
+            "anomaly_scores": {
+              "isolation_forest": 0.551064,
+              "one_class_svm": -0.727763,
+              "lof": 1.515626,
+              "dense_autoencoder": 2.994585
+            },
+            "thresholds": {
+              "isolation_forest": 0.545488,
+              "one_class_svm": -0.767888,
+              "lof": 1.37183,
+              "dense_autoencoder": 3.049004
+            }
+          }
+        ]
+      }
     }
   ],
   "documents": [
