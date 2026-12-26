@@ -10,6 +10,8 @@ export type Incident = {
   knowledge_citations: Citation[];
   investigation_report: InvestigationReport;
   analysis_run?: { windows: AnalysisWindow[] } | null;
+  /** 線上清單回傳的各視窗 RMS。 */
+  window_rms?: number[];
 };
 
 export type Citation = {

@@ -69,7 +69,8 @@ export function alertStats(incident: Incident) {
     for (const index of model.window_indexes) counts.set(index, (counts.get(index) ?? 0) + 1);
   }
   const perWindow = (evidence?.sample_rate_hz ?? 0) * (evidence?.window_seconds ?? 0);
-  const total = perWindow > 0 ? Math.ceil((evidence?.sample_count ?? 0) / perWindow) : 0;
+  const recorded = incident.analysis_run?.windows.length || incident.window_rms?.length;
+  const total = recorded || (perWindow > 0 ? Math.ceil((evidence?.sample_count ?? 0) / perWindow) : 0);
   return { equipment: evidence?.equipment_id, alerted: counts.size, agreed: [...counts.values()].filter((n) => n > 1).length, total };
 }
 

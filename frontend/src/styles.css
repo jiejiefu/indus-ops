@@ -506,3 +506,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 /* 知識庫：清單獨立捲動 */
 .kb-layout { margin-top: 4px; }
 .kb-list { max-height: 70vh; align-content: start; }
+.signal-strip.dense { gap: 0; }
+.signal-strip.dense i { border-radius: 0; }
+.signal-strip.dense button { padding: 0; }
+.signal-strip.dense button.change::after { font-size: 7px; }

@@ -106,6 +106,9 @@ function App() {
     }
   }, [theme]);
 
+  // 審核備註只屬於目前事件，換事件就清空。
+  useEffect(() => setReviewNote(""), [selectedId]);
+
   useEffect(() => {
     let active = true;
     if (!selectedId) {
@@ -147,12 +150,16 @@ function App() {
     try {
       if (connection === "demo") {
         const terms = searchText.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-        const examples = demoIncidents.flatMap((incident) => incident.knowledge_citations);
-        const localResults = examples.flatMap((citation) => {
-          const searchable = `${citation.title} ${citation.source_name} ${citation.excerpt}`.toLocaleLowerCase();
-          const matched = terms.filter((term) => searchable.includes(term));
-          return matched.length ? [{ citation, score: matched.length / terms.length }] : [];
-        });
+        const localResults = ALL_KNOWLEDGE_DOCS.flatMap((doc) => doc.chunks.flatMap((chunk, index) => {
+          const searchable = `${doc.title} ${doc.failure_modes.join(" ")} ${chunk.content}`.toLocaleLowerCase();
+          const score = terms.filter((term) => searchable.includes(term)).length / terms.length;
+          if (!score) return [];
+          const citation = {
+            document_id: doc.id, chunk_id: chunk.chunk_id, chunk_index: index, title: `${doc.title}：${chunk.heading}`,
+            source_name: doc.source_name, source_type: "synthetic_maintenance_guide", revision: doc.revision,
+          };
+          return [{ citation, score, excerpt: chunk.content }];
+        })).sort((a, b) => b.score - a.score).slice(0, 6);
         setRetrievalMethod("demo-keyword");
         setSearchResults(localResults as KnowledgeResult[]);
       } else {

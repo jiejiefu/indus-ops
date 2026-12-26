@@ -46,7 +46,7 @@ def analyze_upload(database: Database, payload: CsvAnalysisRequest) -> dict[str,
             raise ValueError("分析逾時 / Analysis timed out") from exc
         if result.returncode != 0:
             lines = result.stderr.strip().splitlines() or ["analysis failed"]
-            raise ValueError(lines[-1].replace(directory, "<upload>"))
+            raise ValueError(lines[-1].split(": error: ", 1)[-1].replace(directory, "<upload>"))
         summary = json.loads((root / "out" / "summary.json").read_text(encoding="utf-8"))
         frame = pd.read_csv(root / "out" / "analysis.csv")
 

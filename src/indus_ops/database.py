@@ -262,9 +262,16 @@ class Database:
 
     def list_incidents(self, limit: int = 100) -> list[dict[str, Any]]:
         with self.transaction() as conn:
-            rows = conn.execute("SELECT * FROM incidents ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()
+            rows = conn.execute(
+                "SELECT incidents.*, analysis_runs.windows_json FROM incidents "
+                "LEFT JOIN analysis_runs ON analysis_runs.id = incidents.analysis_run_id "
+                "ORDER BY incidents.created_at DESC LIMIT ?", (limit,)
+            ).fetchall()
         incidents = [dict(row) for row in rows]
         for incident in incidents:
+            # 清單只需要各視窗振幅畫訊號條，不回傳完整特徵。
+            windows = json.loads(incident.pop("windows_json") or "[]")
+            incident["window_rms"] = [window.get("features", {}).get("rms", 0) for window in windows]
             incident["knowledge_citations"] = json.loads(incident.pop("knowledge_citations_json"))
             incident["investigation_report"] = json.loads(incident.pop("investigation_report_json"))
         return incidents

@@ -10,7 +10,7 @@ export function CitationCard({ citation, score, scoreLabel = "BM25" }: { citatio
         {typeof score === "number" && <span className="match-score">{scoreLabel} {score.toFixed(3)}</span>}
       </div>
       <h4>{citation.title}</h4>
-      <p className="citation-source">{citation.source_name}（字元 {citation.start_char}–{citation.end_char}）</p>
+      <p className="citation-source">{citation.source_name}{citation.start_char != null && `（字元 ${citation.start_char}–${citation.end_char}）`}</p>
       <blockquote>{citation.excerpt}</blockquote>
       {citation.source_sha256 && <div className="citation-hash">SHA-256 <code>{shortHash(citation.source_sha256)}</code></div>}
     </article>

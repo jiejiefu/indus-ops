@@ -69,7 +69,7 @@ def build_deterministic_summary(report: dict[str, Any]) -> dict[str, Any]:
             allowed_windows.update(indexes)
             claims.append(
                 {
-                    "statement": f"Model '{model_name}' exceeded its calibration threshold at window indexes {indexes}.",
+                    "statement": f"模型 {model_name} 在視窗 {indexes} 超過校準門檻。",
                     "chunk_ids": [],
                     "window_indexes": indexes,
                 }
@@ -77,7 +77,7 @@ def build_deterministic_summary(report: dict[str, Any]) -> dict[str, Any]:
     if change_points:
         claims.append(
             {
-                "statement": f"PELT detected structural feature change points at window indexes {change_points}.",
+                "statement": f"PELT 在視窗 {change_points} 偵測到特徵改變點。",
                 "chunk_ids": [],
                 "window_indexes": change_points,
             }
@@ -87,7 +87,7 @@ def build_deterministic_summary(report: dict[str, Any]) -> dict[str, Any]:
         for item in citations:
             claims.append(
                 {
-                    "statement": f"Reference '{item.get('title', item.get('source_name', 'unknown'))}' (rev {item.get('revision', 'unknown')}) provides supporting inspection context.",
+                    "statement": f"文件《{item.get('title', item.get('source_name', 'unknown'))}》（修訂版 {item.get('revision', 'unknown')}）可作為檢查參考。",
                     "chunk_ids": [str(item["chunk_id"])],
                     "window_indexes": [],
                 }
@@ -96,7 +96,7 @@ def build_deterministic_summary(report: dict[str, Any]) -> dict[str, Any]:
         # 報告無任何告警或變點時，仍保留明確紀錄並說明尚未判定根因。
         claims.append(
             {
-                "statement": "No model alerts, change points, or knowledge citations were recorded for this investigation.",
+                "statement": "本次調查沒有模型告警、改變點或文件引用。",
                 "chunk_ids": [],
                 "window_indexes": [0],
             }

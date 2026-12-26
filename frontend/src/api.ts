@@ -32,7 +32,12 @@ function postWithProgress<T>(path: string, body: unknown, onSent: (ratio: number
         // 非 JSON 回應時改用狀態碼。
       }
       if (xhr.status >= 200 && xhr.status < 300) resolve(data as T);
-      else reject(new Error(typeof data.detail === "string" ? data.detail : `HTTP ${xhr.status}`));
+      else {
+        const detail = Array.isArray(data.detail)
+          ? data.detail.map((item: { loc?: unknown[]; msg?: string }) => `${item.loc?.slice(1).join(".")}：${item.msg}`).join("；")
+          : data.detail;
+        reject(new Error(typeof detail === "string" && detail ? detail : `HTTP ${xhr.status}`));
+      }
     };
     xhr.send(JSON.stringify(body));
   });

@@ -15,7 +15,9 @@ export function SignalStrip({ incident, size = "row", selected, onSelect }: {
   for (const model of Object.values(incident.investigation_report?.signal_findings?.model_alerts ?? {})) {
     for (const index of model.window_indexes) if (index < counts.length) counts[index] += 1;
   }
-  const rms = incident.analysis_run?.windows.map((w) => w.features.rms ?? 0);
+  const rms = incident.analysis_run?.windows.map((w) => w.features.rms ?? 0) ?? (incident.window_rms?.length ? incident.window_rms : undefined);
+  // 長訊號的視窗很多，拿掉格距才排得下。
+  const dense = stats.total > 60 ? " dense" : "";
   const min = rms ? Math.min(...rms) : 0;
   const span = rms ? Math.max(...rms) - min || 1 : 1;
   const models = Object.entries(incident.investigation_report?.signal_findings?.model_alerts ?? {});
@@ -29,14 +31,14 @@ export function SignalStrip({ incident, size = "row", selected, onSelect }: {
   const label = `${stats.total} 個視窗中 ${stats.alerted} 個告警，${stats.agreed} 個有多模型同意`;
   if (!onSelect) {
     return (
-      <span className={`signal-strip ${size}${rms ? "" : " flat"}`} role="img" aria-label={label}>
+      <span className={`signal-strip ${size}${rms ? "" : " flat"}${dense}`} role="img" aria-label={label}>
         {counts.map((count, index) => <i key={index} className={tone(count)} style={{ height: height(index) }} title={describe(index)} />)}
       </span>
     );
   }
   return (
     <div className="strip-interactive">
-      <div className={`signal-strip ${size}`} role="group" aria-label={label}>
+      <div className={`signal-strip ${size}${dense}`} role="group" aria-label={label}>
         {counts.map((count, index) => (
           <button
             key={index}

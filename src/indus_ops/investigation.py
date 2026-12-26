@@ -129,16 +129,16 @@ def run_investigation(
         ],
     }
     report["grounded_summary"] = build_deterministic_summary(report)
+    changes = "、".join(str(index) for index in change_points) or "無"
     summary = (
-        f"Evidence collection found change points at windows {change_points}; "
-        f"{len(model_alerts)} model(s) flagged at least one window and {len(citations)} knowledge excerpt(s) matched. "
-        "Root cause is not determined. Qualified engineer review is required."
+        f"訊號改變點視窗：{changes}；{len(model_alerts)} 個模型至少告警一窗，找到 {len(citations)} 段相關文件。"
+        "根因尚未判定，需由工程師審核。"
     )
     incident = database.create_incident(
         {
             "id": incident_id,
             "analysis_run_id": analysis_run_id,
-            "title": title or f"Investigation: {analysis['equipment_id']}",
+            "title": title or f"{analysis['equipment_id']} 振動調查",
             "summary": summary,
             "created_by": created_by,
             "knowledge_chunk_ids": [item["chunk_id"] for item in citations],
