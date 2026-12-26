@@ -12,6 +12,7 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from .database import AnalysisMetadataError, Database, DuplicateKnowledgeError, MissingRecordError, StateConflictError
 from .investigation import run_investigation
@@ -225,6 +226,12 @@ def create_app(database_path: str | Path | None = None) -> FastAPI:
         except MissingRecordError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
 
+    # 有打包好的前端時一併提供（Docker 使用）；放在最後，API 路由優先。
+    # Serve the built frontend when provided; mounted last so API routes win.
+    static_dir = os.getenv("INDUS_OPS_STATIC")
+    if static_dir:
+        application.mount("/", StaticFiles(directory=static_dir, html=True), name="frontend")
+
     return application
 
 
@@ -252,7 +259,7 @@ def serve() -> None:
     except ImportError as exc:
         raise RuntimeError("安裝 server extra 後再啟動 / Install the optional 'server' extra first") from exc
     seed_demo_knowledge(app.state.database)
-    uvicorn.run(app, host="127.0.0.1", port=8000, reload=False)
+    uvicorn.run(app, host=os.getenv("INDUS_OPS_HOST", "127.0.0.1"), port=8000, reload=False)
 
 
 app = create_app()

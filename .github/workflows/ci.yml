@@ -53,3 +53,28 @@ jobs:
         run: pnpm --dir frontend test
       - name: 型別檢查與建置
         run: pnpm --dir frontend build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取得原始碼
+        uses: actions/checkout@v7
+      - name: 建置並啟動容器
+        run: docker compose up --build --detach --wait --wait-timeout 180
+      - name: 確認網頁、API 與示意知識庫可用
+        run: |
+          curl -fsS http://127.0.0.1:8000/health
+          curl -fsS http://127.0.0.1:8000/ | grep -q '<div id="root">'
+          curl -fsS http://127.0.0.1:8000/v1/knowledge/documents | python3 -c "import json,sys; assert json.load(sys.stdin)"
+      - name: 上傳一份訊號並確認建立事件
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request
+          content = "signal\n" + "\n".join(str((i % 20) / 20) for i in range(8000))
+          body = json.dumps({"equipment_id": "CI-1", "filename": "ci.csv", "content": content}).encode()
+          request = urllib.request.Request("http://127.0.0.1:8000/v1/uploads/analyze", body, {"Content-Type": "application/json"})
+          assert json.load(urllib.request.urlopen(request, timeout=120))["incident_id"]
+          PY
+      - name: 失敗時列出容器紀錄
+        if: failure()
+        run: docker compose logs

@@ -83,7 +83,7 @@ This document captures the phased evolution plan for Indus Ops from a local MVP 
 - [x] **企業級 6 分頁控制台與 50 份半導體知識庫**：擴充為「總覽 / 事件調查 / 設備清冊 / 維護知識庫 / 模型與基準 / 系統與治理」，並於「模型與基準」補齊 CWRU / NASA IMS / 合成資料說明卡片。
 - [x] **網頁端 CSV 上傳分析頁**：拖拉 CSV 計算特徵、繪圖並建立事件（需本機 API；批次處理尚未支援）。
 - [ ] **生產化能力（企業生產級下一階段，按需啟動）**：
-  - Docker Compose 一鍵啟動（FastAPI + Frontend + 可選 Ollama）。
+  - Docker Compose 納入可選的 Ollama 服務（API + 前端的一鍵啟動已完成）。
   - API 驗證與授權（Auth / RBAC）與可追溯的多輪審核／重新開啟狀態機。
   - PostgreSQL 遷移路徑、schema migration 工具與 ONNX 推論部署基準。
 

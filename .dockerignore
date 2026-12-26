@@ -1,0 +1,9 @@
+.git
+private/
+data/external/
+artifacts/
+**/node_modules
+frontend/dist
+**/__pycache__
+*.sqlite3
+.env*

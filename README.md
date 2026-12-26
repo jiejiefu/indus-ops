@@ -37,6 +37,18 @@ An evidence-driven workspace for industrial equipment health investigations: vib
 
 ## 快速開始（本機完整功能）
 
+### 用 Docker 一鍵啟動
+
+安裝 Docker 後，在專案根目錄執行：
+
+```bash
+docker compose up --build
+```
+
+打開 `http://localhost:8000`，網頁與 API 在同一個容器。資料存在名為 `indus-ops-db` 的 volume；`docker compose down` 保留資料，`docker compose down -v` 會一併刪除。尚無登入機制，所以只開放本機連線。
+
+### 不用 Docker（開發用）
+
 需要 Python、Node.js 22 以上與 pnpm。開兩個終端機：
 
 ```bash

@@ -1,0 +1,13 @@
+services:
+  indus-ops:
+    build: .
+    image: indus-ops:local
+    # 尚無登入機制，只開放本機連線。
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - indus-ops-db:/app/db
+    restart: unless-stopped
+
+volumes:
+  indus-ops-db:
