@@ -25,3 +25,6 @@ checkpoints/
 /data/external/
 /IMS/
 /CWRU_Bearing_NumPy/
+
+# 本機私人筆記，不納入版本控制
+private/
