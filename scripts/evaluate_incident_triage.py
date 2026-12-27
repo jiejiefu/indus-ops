@@ -6,11 +6,13 @@ Evaluate the incident-pipeline triage on synthetic signals.
 
 from __future__ import annotations
 
-from ai_engine.drift import feature_table, triage
+import sys
+
+from ai_engine.drift import incident_triage
 from ai_engine.signals import SignalScenario, generate_signal
 
 CONDITIONS = ("healthy", "imbalance", "bearing_fault", "misalignment", "looseness", "rubbing", "speed_ramp")
-RUNS = 30
+RUNS = 100
 
 
 def signal(condition: str, seconds: float, seed: int):
@@ -18,15 +20,15 @@ def signal(condition: str, seconds: float, seed: int):
     return generate_signal(scenario, seed=seed)[1]
 
 
-def main() -> None:
+def main(offset: int = 20_000) -> None:
     for condition in CONDITIONS:
         counts: dict[str, int] = {}
         for seed in range(RUNS):
-            result = triage(feature_table(signal("healthy", 180, 7000 + seed), 2000), feature_table(signal(condition, 30, 8000 + seed), 2000))
+            result = incident_triage(signal(condition, 30, offset + 1000 + seed), signal("healthy", 180, offset + seed), 2000)
             kind = str(result["suspected_type"])
             counts[kind] = counts.get(kind, 0) + 1
         print(condition, counts)
 
 
 if __name__ == "__main__":
-    main()
+    main(int(sys.argv[1]) if len(sys.argv) > 1 else 20_000)

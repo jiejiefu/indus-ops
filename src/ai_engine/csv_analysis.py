@@ -22,7 +22,7 @@ from .conditions import score_by_condition, split_calibration, window_conditions
 from .anomaly import classical_anomaly_scores, train_autoencoder_scores
 from .change_points import detect_change_points
 from .csv_io import load_signal_csv
-from .drift import feature_table, triage
+from .drift import incident_triage
 from .features import FEATURE_SETS, extract_features
 
 
@@ -124,10 +124,7 @@ def main() -> None:
     # 漂移初判：有基線且未分工況時才做。
     drift_triage = None
     if baseline_values is not None and series.conditions is None:
-        drift_triage = triage(
-            feature_table(baseline_series.signal, baseline_series.sample_rate_hz),
-            feature_table(series.signal, series.sample_rate_hz),
-        )
+        drift_triage = incident_triage(series.signal, baseline_series.signal, series.sample_rate_hz)
 
     features["change_point"] = False
     for cp in change_points:

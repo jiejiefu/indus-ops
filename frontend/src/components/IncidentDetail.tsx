@@ -12,6 +12,9 @@ const PANES = [["signal", "訊號與圖表"], ["evidence", "證據追溯"], ["in
 
 const DRIFT_TYPES: Record<string, string> = {
   stable: "沒有明顯持續偏移",
+  half_order_change: "半倍轉頻增加（可檢查鬆動或摩擦）",
+  first_order_change: "一倍轉頻增加（可檢查不平衡）",
+  second_order_change: "二倍轉頻增加（可檢查不對中）",
   transient: "偶發瞬時事件",
   condition_change: "操作工況改變（主頻移動）",
   sensor_bias: "感測器零點偏移",
@@ -133,7 +136,7 @@ export function IncidentDetail({
             <section className="detail-section">
               <h3>疑似類型</h3>
               <p><strong>{DRIFT_TYPES[findings.drift_triage.suspected_type] ?? findings.drift_triage.suspected_type}</strong></p>
-              <p className="muted">規則式初判，不是診斷結論。合成資料測試中，轉速改變都認得出來，但故障類型常分錯，摩擦故障有一半被判成感測器零點偏移。請搭配波形與現場檢查。<a href="#/notes/drift">判斷方法</a></p>
+              <p className="muted">規則式初判，不是診斷結論。合成資料測試中多數類型認得出來，但軸承衝擊故障常被說成整體振幅改變。這些規則是配合模擬器設計的，真實設備的正確率未知。<a href="#/notes/drift">判斷方法</a></p>
             </section>
           )}
 

@@ -113,7 +113,49 @@ def classify(stats: dict[str, float], limits: dict[str, float]) -> str:
     return "stable"
 
 
-def triage(baseline: pd.DataFrame, current: pd.DataFrame, step: int = 3) -> dict[str, object] | None:
+# 轉頻倍數：次諧波常見於鬆動或摩擦，一倍頻常見於不平衡，二倍頻常見於不對中。
+ORDERS = {"half_order_change": 0.5, "second_order_change": 2.0, "first_order_change": 1.0}
+
+
+def order_table(signal: ArrayLike, sample_rate_hz: float, shaft_hz: float, window_seconds: float = 1.0) -> pd.DataFrame:
+    """每個視窗在各轉頻倍數附近的振幅。 / Per-window amplitude near each shaft order."""
+    x = np.asarray(signal, dtype=np.float64)
+    size = int(round(sample_rate_hz * window_seconds))
+    frequencies = np.fft.rfftfreq(size, 1 / sample_rate_hz)
+    rows = []
+    for start in range(0, x.size - size + 1, size):
+        chunk = x[start : start + size]
+        spectrum = np.abs(np.fft.rfft((chunk - chunk.mean()) * np.hanning(size))) * 4 / size
+        rows.append({
+            name: float(spectrum[np.abs(frequencies - order * shaft_hz) <= max(order * shaft_hz * 0.06, 1.0)].max(initial=0.0))
+            for name, order in ORDERS.items()
+        })
+    return pd.DataFrame(rows)
+
+
+def _order_shift(reference: pd.DataFrame, current: pd.DataFrame) -> dict[str, float]:
+    """整段與後三分之一的中位數上升量（以基線離散程度為單位），取較大者。"""
+    center = reference.median()
+    scale = ((reference - center).abs().median() * 1.4826).clip(lower=(center * 0.1).clip(lower=1e-6))
+    z = (current - center) / scale
+    tail = z.iloc[len(z) * 2 // 3 :]
+    return {name: float(max(z[name].median(), tail[name].median(), 0.0)) for name in ORDERS}
+
+
+def incident_triage(signal: ArrayLike, baseline: ArrayLike, sample_rate_hz: float) -> dict[str, object] | None:
+    """由原始波形完成初判；轉頻取基線主頻中位數。 / Triage from raw waveforms."""
+    base, current = feature_table(baseline, sample_rate_hz), feature_table(signal, sample_rate_hz)
+    shaft = float(base["dominant_frequency_hz"].median())
+    return triage(base, current, order_table(baseline, sample_rate_hz, shaft), order_table(signal, sample_rate_hz, shaft))
+
+
+def triage(
+    baseline: pd.DataFrame,
+    current: pd.DataFrame,
+    baseline_orders: pd.DataFrame | None = None,
+    current_orders: pd.DataFrame | None = None,
+    step: int = 3,
+) -> dict[str, object] | None:
     """事件流程用：門檻由使用者自己的基線分段算出。資料不足時回傳 None。
 
     Incident-pipeline triage with limits calibrated on blocks of the user's own
@@ -122,9 +164,22 @@ def triage(baseline: pd.DataFrame, current: pd.DataFrame, step: int = 3) -> dict
     length = len(current)
     if length < 20 or len(baseline) < length * 3:
         return None
-    healthy = []
+    use_orders = baseline_orders is not None and current_orders is not None
+    healthy, healthy_orders = [], []
     for start in range(0, len(baseline) - length + 1, step):
         rest = pd.concat([baseline.iloc[:start], baseline.iloc[start + length :]])
         healthy.append(statistics(Reference.fit(rest), baseline.iloc[start : start + length]))
-    stats = statistics(Reference.fit(baseline), current)
-    return {"suspected_type": classify(stats, calibrate(healthy)), "calibration_blocks": len(healthy), "method": "baseline_block_rules_v1"}
+        if use_orders:
+            rest_orders = pd.concat([baseline_orders.iloc[:start], baseline_orders.iloc[start + length :]])
+            healthy_orders.append(_order_shift(rest_orders, baseline_orders.iloc[start : start + length]))
+    verdict = classify(statistics(Reference.fit(baseline), current), calibrate(healthy))
+    # 工況改變時轉頻已移動，倍頻比較不再成立。
+    if use_orders and verdict != "condition_change":
+        limits = calibrate(healthy_orders)
+        shifts = _order_shift(baseline_orders, current_orders)
+        # 超過門檻倍數最多的倍頻；優先於偏移與振幅判斷。
+        ratios = {name: shifts[name] / max(limits[name], 0.5) for name in ORDERS}
+        strongest = max(ratios, key=ratios.get)
+        if ratios[strongest] > 1:
+            verdict = strongest
+    return {"suspected_type": verdict, "calibration_blocks": len(healthy), "method": "baseline_block_rules_v2"}
