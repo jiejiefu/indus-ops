@@ -9,6 +9,7 @@ import { BenchmarksPage } from "./pages/BenchmarksPage";
 import { GovernancePage } from "./pages/GovernancePage";
 import { IncidentsPage } from "./pages/IncidentsPage";
 import { KnowledgePage } from "./pages/KnowledgePage";
+import { NotesPage } from "./pages/NotesPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { UploadPage } from "./pages/UploadPage";
 import { formatRoute, parseRoute } from "./route";
@@ -23,6 +24,7 @@ const NAV: Array<{ id: Tab; label: string }> = [
   { id: "assets", label: "設備清冊" },
   { id: "knowledge", label: "維護知識庫" },
   { id: "benchmarks", label: "模型與基準" },
+  { id: "notes", label: "分析筆記" },
   { id: "governance", label: "系統與治理" },
 ];
 
@@ -304,6 +306,7 @@ function App() {
           {tab === "assets" && <AssetsPage incidents={incidents} selectIncident={selectIncident} />}
 
           {tab === "governance" && <GovernancePage />}
+          {tab === "notes" && <NotesPage />}
 
           {tab === "knowledge" && (
             <KnowledgePage

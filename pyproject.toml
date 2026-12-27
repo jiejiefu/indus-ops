@@ -21,6 +21,7 @@ dependencies = [
 [project.optional-dependencies]
 deep-learning = ["torch>=2.0"]
 server = ["uvicorn>=0.30"]
+research = ["river>=0.21"]
 
 [project.scripts]
 indus-ops-demo = "ai_engine.demo:main"

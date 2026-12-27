@@ -32,6 +32,7 @@ An evidence-driven workspace for industrial equipment health investigations: vib
 - 展示站有 10 個事件：1 個合成軸承案例與 6 個合成情境實際跑過分析流程；另外 3 個是人工撰寫的介面示意，畫面上有標示。排查假設同樣是人工撰寫。
 - 模型會誤報。健康對照情境的 30 個視窗中，仍有 4 個被至少一個模型告警。
 - 檢索評估樣本小（12 題）。BM25 的整體 Recall@3 為 0.833，跨語言或改寫查詢只有 0.500。
+- 「異常還是漂移」的實驗與判斷框架在展示站的「分析筆記」分頁（`src/ai_engine/drift.py`）。
 - 設計理由與取捨見 [設計決策文件](docs/design-decisions.md)。
 - 轉速或負載會變動的設備，見 [依工況分開建基線](docs/condition-baselines.md)。
 - 尚未實作登入與多使用者；CWRU 門檻的獨立驗證仍待完成（見 [roadmap](docs/roadmap.md)）。

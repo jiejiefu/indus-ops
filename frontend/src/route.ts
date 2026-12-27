@@ -1,6 +1,6 @@
 import type { Tab } from "./types";
 
-const TABS: readonly Tab[] = ["overview", "incidents", "upload", "assets", "knowledge", "benchmarks", "governance"];
+const TABS: readonly Tab[] = ["overview", "incidents", "upload", "assets", "knowledge", "benchmarks", "notes", "governance"];
 
 export type Route = { tab: Tab; incidentId: string | null };
 

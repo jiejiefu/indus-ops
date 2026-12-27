@@ -214,7 +214,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .incident-copy p { margin: 4px 0; color: var(--ink-soft); font-size: 14px; }
 .incident-meta { color: var(--muted); font-size: 13px; font-family: var(--font-mono); }
 
-.segmented { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 6px; overflow: hidden; }
+.segmented { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--line-strong); border-radius: 6px; overflow: hidden; }
 .segmented button { padding: 5px 10px; border: 0; background: var(--surface); font-size: 13px; font-weight: 500; }
 .segmented button + button { border-left: 1px solid var(--line); }
 .segmented button.active { background: var(--primary); color: #ffffff; }
@@ -464,3 +464,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 /* 深色模式的主色較亮，填色元件改用深色字以達到 4.5:1。 */
 :root[data-theme="dark"] :is(.btn-primary, .segmented button.active, .chip-active, .flow li::before) { color: #0a1a2a; }
 :root[data-theme="dark"] .status-badge.checking { color: #8cc4f0; }
+
+.notes-page h2 { margin: 0 0 10px; font-size: 18px; }
+.notes-page p, .notes-page li { max-width: 75ch; line-height: 1.75; }
+.notes-page article + article { margin-top: 24px; }
+.notes-page .segmented + .detail-section { margin-top: 16px; }
+.notes-page a { color: inherit; text-underline-offset: 3px; }

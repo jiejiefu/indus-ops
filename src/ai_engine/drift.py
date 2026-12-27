@@ -1,0 +1,113 @@
+"""分辨瞬時異常、工況改變、感測漂移與機械劣化的規則式初判。
+
+Rule-based triage separating transients, operating changes, sensor drift and
+mechanical change. It reports a suspected type with evidence, never a root cause.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+from dataclasses import dataclass
+
+import numpy as np
+import pandas as pd
+from numpy.typing import ArrayLike
+from scipy.stats import spearmanr, wasserstein_distance
+
+from .features import extract_features
+
+# 依物理意義分組。high_band_ratio 不受增益影響：感測器增益會讓各頻帶等比例放大，
+# 機械問題通常只改變某個頻段。
+GROUPS: dict[str, tuple[tuple[str, ...], int]] = {
+    # 名稱: (特徵, 方向)。0 表示雙向，+1 只看上升，-1 只看下降。
+    "bias": (("mean",), 0),
+    "frequency": (("dominant_frequency_hz",), 0),
+    "high_up": (("high_band_ratio",), 1),
+    "impulsive": (("crest_factor", "kurtosis", "bp_envelope_kurtosis"), 1),
+    "high_down": (("high_band_ratio",), -1),
+    "amplitude": (("rms", "envelope_rms", "bp_envelope_rms"), 0),
+}
+FEATURES = tuple(dict.fromkeys(name for names, _ in GROUPS.values() for name in names))
+TYPES = ("stable", "transient", "condition_change", "sensor_bias", "high_frequency_change", "low_frequency_change", "proportional_scaling")
+
+
+def feature_table(signal: ArrayLike, sample_rate_hz: float) -> pd.DataFrame:
+    """既有特徵加上平均值（直流偏壓）與高頻佔比。 / Standard features plus mean and high-band ratio."""
+    x = np.asarray(signal, dtype=np.float64)
+    table = extract_features(x, sample_rate_hz)
+    table["mean"] = [float(np.mean(x[int(a) : int(b)])) for a, b in zip(table["start_sample"], table["end_sample"])]
+    table["high_band_ratio"] = table["bp_envelope_rms"] / table["rms"].clip(lower=1e-12)
+    return table
+
+
+@dataclass(frozen=True)
+class Reference:
+    """健康基線的穩健中心與尺度。 / Robust centre and scale of the healthy baseline."""
+
+    center: pd.Series
+    scale: pd.Series
+    values: pd.DataFrame
+
+    @classmethod
+    def fit(cls, baseline: pd.DataFrame) -> Reference:
+        values = baseline[list(FEATURES)]
+        center = values.median()
+        mad = (values - center).abs().median() * 1.4826
+        # 主頻在健康時幾乎不變，設下限避免除以零造成極端分數。
+        floor = (center.abs() * 0.02).clip(lower=1e-3)
+        floor["mean"] = max(float(baseline["rms"].median()) * 0.05, 1e-6)
+        return cls(center, mad.clip(lower=floor), values)
+
+    def z(self, table: pd.DataFrame) -> pd.DataFrame:
+        return (table[list(FEATURES)] - self.center) / self.scale
+
+
+def statistics(reference: Reference, current: pd.DataFrame) -> dict[str, float]:
+    """計算判斷用的統計量。 / Compute the evidence statistics used by the rules."""
+    z = reference.z(current)
+    # 單窗分數：偏離最大的三個特徵平均。
+    score = np.sort(z.abs().to_numpy(), axis=1)[:, -3:].mean(axis=1)
+    # 整段與後三分之一各看一次中位數偏移：持續性改變才會拉動中位數，後段檢查抓較晚開始的改變。
+    result: dict[str, float] = {}
+    for prefix, part in (("", z), ("tail_", z.iloc[len(z) * 2 // 3 :])):
+        median = part.median()
+        for name, (columns, direction) in GROUPS.items():
+            shift = median[list(columns)]
+            shift = shift.abs() if direction == 0 else shift * direction
+            result[prefix + name] = float(max(shift.max(), 0.0))
+    result["peak_score"] = float(np.quantile(score, 0.98))
+    result["trend"] = float(np.nan_to_num(spearmanr(np.arange(len(score)), score).statistic))
+    result["distance"] = float(np.mean([
+        wasserstein_distance(reference.values[name], current[name]) / reference.scale[name] for name in FEATURES
+    ]))
+    return result
+
+
+def window_scores(reference: Reference, current: pd.DataFrame) -> np.ndarray:
+    return np.sort(reference.z(current).abs().to_numpy(), axis=1)[:, -3:].mean(axis=1)
+
+
+def calibrate(healthy_statistics: Iterable[dict[str, float]], margin: float = 1.2) -> dict[str, float]:
+    """門檻只由健康資料決定：健康樣本的 P99 再乘安全係數。不使用任何故障資料。
+
+    Thresholds come from healthy runs only (P99 times a margin), never from faults.
+    """
+    frame = pd.DataFrame(list(healthy_statistics))
+    return {name: float(frame[name].quantile(0.99) * margin) for name in frame.columns if name != "trend"}
+
+
+def classify(stats: dict[str, float], limits: dict[str, float]) -> str:
+    """依序套用規則；順序代表「先排除外在原因，再懷疑機械」。"""
+    moved = {name for name in GROUPS if stats[name] > limits[name] or stats[f"tail_{name}"] > limits[f"tail_{name}"]}
+    if "frequency" in moved:
+        return "condition_change"
+    if "bias" in moved:
+        return "sensor_bias"
+    if "high_up" in moved or "impulsive" in moved:
+        return "high_frequency_change"
+    if "amplitude" in moved:
+        # 振幅變了：高頻佔比下降代表只有低頻長大；不變代表各頻帶等比例縮放。
+        return "low_frequency_change" if "high_down" in moved else "proportional_scaling"
+    if stats["peak_score"] > limits["peak_score"]:
+        return "transient"
+    return "stable"
