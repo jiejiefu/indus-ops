@@ -12,3 +12,9 @@ test("unknown or malformed hashes fall back safely", () => {
   assert.deepEqual(parseRoute("#/nope/1"), { tab: "overview", incidentId: null });
   assert.deepEqual(parseRoute("#/incidents/%E0%A4%A"), { tab: "incidents", incidentId: null });
 });
+
+test("article links round-trip", () => {
+  assert.deepEqual(parseRoute("#/notes/drift"), { tab: "notes", incidentId: null, noteId: "drift" });
+  assert.equal(formatRoute({ tab: "notes", incidentId: "x", noteId: "drift" }), "#/notes/drift");
+  assert.equal(formatRoute({ tab: "notes", incidentId: null }), "#/notes");
+});

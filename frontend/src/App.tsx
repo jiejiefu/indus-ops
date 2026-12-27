@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, Suspense, lazy } from "react";
 import { api } from "./api";
 import { EXTRA_DEMO_INCIDENTS } from "./demo-cases";
 import demoSnapshot from "./demo-data.json";
@@ -9,13 +9,15 @@ import { BenchmarksPage } from "./pages/BenchmarksPage";
 import { GovernancePage } from "./pages/GovernancePage";
 import { IncidentsPage } from "./pages/IncidentsPage";
 import { KnowledgePage } from "./pages/KnowledgePage";
-import { NotesPage } from "./pages/NotesPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { UploadPage } from "./pages/UploadPage";
 import { formatRoute, parseRoute } from "./route";
 import type { Connection, Incident, KnowledgeResult, Tab } from "./types";
 
 type Theme = "light" | "dark";
+
+// 筆記頁帶有較多圖表資料，切到該分頁時才載入。
+const NotesPage = lazy(() => import("./pages/NotesPage").then((module) => ({ default: module.NotesPage })));
 
 const NAV: Array<{ id: Tab; label: string }> = [
   { id: "overview", label: "總覽" },
@@ -30,6 +32,7 @@ const NAV: Array<{ id: Tab; label: string }> = [
 
 function App() {
   const [tab, setTab] = useState<Tab>(() => parseRoute(window.location.hash).tab);
+  const [noteId, setNoteId] = useState<string | undefined>(() => parseRoute(window.location.hash).noteId);
   const [theme, setTheme] = useState<Theme>(() => {
     try {
       return localStorage.getItem("indus-ops-theme") === "dark" ? "dark" : "light";
@@ -111,18 +114,19 @@ function App() {
 
   // 網址與畫面同步：重新整理停在原頁、事件可分享連結、上一頁可返回。
   useEffect(() => {
-    const next = formatRoute({ tab, incidentId: selectedId });
+    const next = formatRoute({ tab, incidentId: selectedId, noteId });
     if (window.location.hash === next) return;
     const current = parseRoute(window.location.hash);
     // 自動補上預設事件時取代紀錄，避免「上一頁」卡住。
-    const replace = !window.location.hash || (current.tab === tab && !current.incidentId);
+    const replace = !window.location.hash || (tab === "incidents" && current.tab === tab && !current.incidentId);
     window.history[replace ? "replaceState" : "pushState"](null, "", next);
-  }, [tab, selectedId]);
+  }, [tab, selectedId, noteId]);
 
   useEffect(() => {
     const onPop = () => {
       const route = parseRoute(window.location.hash);
       setTab(route.tab);
+      setNoteId(route.noteId);
       if (route.incidentId) setSelectedId(route.incidentId);
     };
     // popstate 同時涵蓋上一頁與手動改 hash；再聽 hashchange 會重複觸發。
@@ -135,7 +139,7 @@ function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
     document.title = `${NAV.find((item) => item.id === tab)?.label}｜Indus Ops`;
-  }, [tab]);
+  }, [tab, noteId]);
 
   // 連結指到不存在的事件時，改選第一筆。
   useEffect(() => {
@@ -244,7 +248,7 @@ function App() {
         </a>
         <nav aria-label="主要導覽">
           {NAV.map((item) => (
-            <button key={item.id} className={`nav-item ${tab === item.id ? "active" : ""}`} aria-current={tab === item.id ? "page" : undefined} onClick={() => setTab(item.id)}>
+            <button key={item.id} className={`nav-item ${tab === item.id ? "active" : ""}`} aria-current={tab === item.id ? "page" : undefined} onClick={() => { setTab(item.id); setNoteId(undefined); }}>
               {item.label}
               {item.id === "incidents" && openCount > 0 && <b className="nav-count">{openCount}</b>}
             </button>
@@ -306,7 +310,7 @@ function App() {
           {tab === "assets" && <AssetsPage incidents={incidents} selectIncident={selectIncident} />}
 
           {tab === "governance" && <GovernancePage />}
-          {tab === "notes" && <NotesPage />}
+          {tab === "notes" && <Suspense fallback={<p>載入中…</p>}><NotesPage articleId={noteId ?? null} /></Suspense>}
 
           {tab === "knowledge" && (
             <KnowledgePage
