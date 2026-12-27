@@ -33,6 +33,7 @@ An evidence-driven workspace for industrial equipment health investigations: vib
 - 模型會誤報。健康對照情境的 30 個視窗中，仍有 4 個被至少一個模型告警。
 - 檢索評估樣本小（12 題）。BM25 的整體 Recall@3 為 0.833，跨語言或改寫查詢只有 0.500。
 - 展示站的「分析筆記」分頁有圖文並茂的工程文章（異常與漂移、訊號分析、工況基線、告警門檻、取樣率）。
+- 「AI Agent」分頁：可點選的架構流程圖、示範事件的工具執行重播、PHM 各階段現況與護欄。目前是固定步驟的編排器，未接語言模型。
 - 設計理由與取捨見 [設計決策文件](docs/design-decisions.md)。
 - 轉速或負載會變動的設備，見 [依工況分開建基線](docs/condition-baselines.md)。
 - 尚未實作登入與多使用者；CWRU 門檻的獨立驗證仍待完成（見 [roadmap](docs/roadmap.md)）。

@@ -32,6 +32,7 @@ export type Citation = {
 
 export type InvestigationReport = {
   root_cause_status?: string;
+  user_query?: string;
   review_required?: boolean;
   analysis_evidence?: {
     equipment_id?: string;
@@ -56,12 +57,12 @@ export type InvestigationReport = {
     model_alerts?: Record<string, { window_indexes: number[]; thresholds: number[] }>;
   };
   knowledge_results?: Citation[];
-  tool_trace?: Array<{ tool: string; result?: string; result_count?: number }>;
+  tool_trace?: Array<{ tool: string; input?: Record<string, unknown>; result?: string; result_count?: number }>;
 };
 
 export type KnowledgeResult = { score: number; excerpt: string; citation: Citation };
 
-export type Tab = "overview" | "incidents" | "upload" | "assets" | "benchmarks" | "notes" | "knowledge" | "governance";
+export type Tab = "overview" | "incidents" | "agent" | "upload" | "assets" | "benchmarks" | "notes" | "knowledge" | "governance";
 export type Connection = "checking" | "online" | "demo";
 
 export type AnalysisWindow = {

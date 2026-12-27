@@ -512,3 +512,38 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .bar-line { display: flex; align-items: center; gap: 8px; margin: 2px 0; }
 .bar-line i { display: block; height: 14px; min-width: 2px; border-radius: 0 4px 4px 0; }
 .bar-line b { font-size: 14px; font-weight: 600; white-space: nowrap; }
+
+/* AI Agent 頁 */
+.agent-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin: 12px 0; }
+.agent-key { display: flex; flex-wrap: wrap; gap: 16px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.agent-key li { display: flex; align-items: center; gap: 6px; }
+.agent-key i { width: 18px; height: 12px; border: 2px solid var(--primary); border-radius: 3px; }
+.agent-key .key-done { background: var(--primary); }
+.agent-key .key-planned { border-style: dashed; border-color: var(--muted); }
+.replay-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.flow-link { width: 2px; height: 28px; margin: 0 auto; background: repeating-linear-gradient(to bottom, var(--primary) 0 6px, transparent 6px 12px); }
+.agent-flow.moving .flow-link { animation: flow-down .8s linear infinite; }
+@keyframes flow-down { from { background-position: 0 0; } to { background-position: 0 12px; } }
+.flow-stage { border: 1px solid var(--line-strong); border-radius: 10px; padding: 12px; }
+.flow-stage h3 { margin: 0 0 10px; font-size: 15px; text-align: center; }
+.flow-nodes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.flow-node { flex: 1 1 130px; max-width: 220px; padding: 10px; border: 2px solid var(--primary); border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: 15px; cursor: pointer; }
+.flow-node.done { background: color-mix(in srgb, var(--primary) 14%, transparent); }
+.flow-node.planned { border-style: dashed; border-color: var(--muted); color: var(--muted); }
+.flow-node.selected { outline: 3px solid var(--primary); outline-offset: 2px; }
+.node-detail { margin: 14px 0; padding: 14px 16px; border-left: 4px solid var(--primary); background: color-mix(in srgb, var(--primary) 6%, transparent); }
+.node-detail > div { display: flex; gap: 12px; }
+.node-detail dt { flex: 0 0 5em; font-weight: 700; }
+.node-detail dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.node-detail .node-title dt { flex: 0 1 auto; font-size: 19px; }
+.replay-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.replay-pick select { max-width: 100%; font: inherit; font-size: 15px; padding: 6px; }
+.trace { padding-left: 1.4em; }
+.trace > li { padding: 8px 0; border-bottom: 1px solid var(--line-strong); color: var(--muted); }
+.note-article .trace > li.ran { color: inherit; }
+.trace > li > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.trace ul { margin: 4px 0; font-size: 15px; overflow-wrap: anywhere; }
+.guard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.guard-grid section { border: 1px solid var(--line-strong); border-radius: 10px; padding: 0 14px; }
+.guard-grid h3 { font-size: 17px; }
+@media (prefers-reduced-motion: reduce) { .agent-flow.moving .flow-link { animation: none; } }

@@ -17,11 +17,13 @@ import type { Connection, Incident, KnowledgeResult, Tab } from "./types";
 type Theme = "light" | "dark";
 
 // 筆記頁帶有較多圖表資料，切到該分頁時才載入。
+const AgentPage = lazy(() => import("./pages/AgentPage").then((module) => ({ default: module.AgentPage })));
 const NotesPage = lazy(() => import("./pages/NotesPage").then((module) => ({ default: module.NotesPage })));
 
 const NAV: Array<{ id: Tab; label: string }> = [
   { id: "overview", label: "總覽" },
   { id: "incidents", label: "事件調查" },
+  { id: "agent", label: "AI Agent" },
   { id: "upload", label: "上傳分析" },
   { id: "assets", label: "設備清冊" },
   { id: "knowledge", label: "維護知識庫" },
@@ -310,6 +312,7 @@ function App() {
           {tab === "assets" && <AssetsPage incidents={incidents} selectIncident={selectIncident} />}
 
           {tab === "governance" && <GovernancePage />}
+          {tab === "agent" && <Suspense fallback={<p>載入中…</p>}><AgentPage /></Suspense>}
           {tab === "notes" && <Suspense fallback={<p>載入中…</p>}><NotesPage articleId={noteId ?? null} /></Suspense>}
 
           {tab === "knowledge" && (
