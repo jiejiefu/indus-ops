@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { BaselineArticle } from "./notes/BaselineArticle";
 import { DriftArticle } from "./notes/DriftArticle";
+import { RulArticle } from "./notes/RulArticle";
 import { SamplingArticle } from "./notes/SamplingArticle";
 import { SignalArticle } from "./notes/SignalArticle";
 import { ThresholdArticle } from "./notes/ThresholdArticle";
@@ -12,6 +13,7 @@ const ARTICLES: Array<{ id: string; title: string; summary: string; topic: strin
   { id: "baselines", title: "依工況分開建基線", summary: "轉速和負載會變的設備，怎麼定義「正常」。", topic: "模型設計", Body: BaselineArticle },
   { id: "thresholds", title: "告警門檻怎麼訂", summary: "誤報和漏報的取捨，以及常見的評估錯誤。", topic: "模型評估", Body: ThresholdArticle },
   { id: "sampling", title: "取樣率與早期偵測", summary: "兩個公開軸承資料集：取樣太低會晚多久發現。", topic: "資料擷取", Body: SamplingArticle },
+  { id: "rul", title: "設備還能撐多久？", summary: "剩餘壽命預測：三種估法，以及什麼時候不該給答案。", topic: "壽命預測", Body: RulArticle },
 ];
 
 export function NotesPage({ articleId }: { articleId: string | null }) {
