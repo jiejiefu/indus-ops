@@ -22,6 +22,7 @@ from .conditions import score_by_condition, split_calibration, window_conditions
 from .anomaly import classical_anomaly_scores, train_autoencoder_scores
 from .change_points import detect_change_points
 from .csv_io import load_signal_csv
+from .drift import feature_table, triage
 from .features import FEATURE_SETS, extract_features
 
 
@@ -120,6 +121,14 @@ def main() -> None:
             features["dense_autoencoder_threshold_p95"] = threshold
             features["dense_autoencoder_alert"] = scores > threshold
 
+    # 漂移初判：有基線且未分工況時才做。
+    drift_triage = None
+    if baseline_values is not None and series.conditions is None:
+        drift_triage = triage(
+            feature_table(baseline_series.signal, baseline_series.sample_rate_hz),
+            feature_table(series.signal, series.sample_rate_hz),
+        )
+
     features["change_point"] = False
     for cp in change_points:
         features.loc[cp, "change_point"] = True
@@ -141,6 +150,7 @@ def main() -> None:
         "feature_set": args.feature_set,
         "feature_names": feature_cols,
         "change_points_window_index": change_points,
+        "drift_triage": drift_triage,
         "anomaly_scores": (
             {name: {"threshold_p95": (
                 {str(c): float(thresholds[name][conditions == c][0]) for c in np.unique(conditions)} if by_condition else thresholds[name]

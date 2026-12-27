@@ -10,6 +10,16 @@ import type { Connection, Incident } from "../types";
 
 const PANES = [["signal", "訊號與圖表"], ["evidence", "證據追溯"], ["inquiry", "排查與引用"], ["review", "工程師審核"]] as const;
 
+const DRIFT_TYPES: Record<string, string> = {
+  stable: "沒有明顯持續偏移",
+  transient: "偶發瞬時事件",
+  condition_change: "操作工況改變（主頻移動）",
+  sensor_bias: "感測器零點偏移",
+  high_frequency_change: "高頻或衝擊成分改變",
+  low_frequency_change: "低頻振幅改變",
+  proportional_scaling: "整體振幅等比例改變",
+};
+
 export function IncidentDetail({
   incident,
   connection,
@@ -119,6 +129,14 @@ export function IncidentDetail({
           {incident.analysis_run && (
             <AnalysisCharts windows={incident.analysis_run.windows} changePoints={findings?.change_point_window_indexes ?? []} marker={activeWindow} />
           )}
+          {findings?.drift_triage && (
+            <section className="detail-section">
+              <h3>疑似類型</h3>
+              <p><strong>{DRIFT_TYPES[findings.drift_triage.suspected_type] ?? findings.drift_triage.suspected_type}</strong></p>
+              <p className="muted">規則式初判，不是診斷結論。合成資料測試中，轉速改變都認得出來，但故障類型常分錯，摩擦故障有一半被判成感測器零點偏移。請搭配波形與現場檢查。<a href="#/notes/drift">判斷方法</a></p>
+            </section>
+          )}
+
           <section className="detail-section">
             <h3>各模型告警</h3>
             <p className="muted">{incident.summary}</p>

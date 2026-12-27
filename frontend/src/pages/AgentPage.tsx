@@ -3,8 +3,8 @@ import demoSim from "../demo-sim.json";
 import { modelLabel, shortHash } from "../format";
 import type { Incident } from "../types";
 
-type Status = "done" | "standalone" | "planned";
-const STATUS: Record<Status, string> = { done: "已實作", standalone: "已實作，尚未接入", planned: "規劃中" };
+type Status = "done" | "planned";
+const STATUS: Record<Status, string> = { done: "已實作", planned: "規劃中" };
 
 type Node = { id: string; name: string; status: Status; input: string; output: string; code: string; note: string };
 
@@ -19,7 +19,7 @@ const STAGES: Array<{ title: string; nodes: Node[] }> = [
     { id: "features", name: "特徵擷取", status: "done", input: "每秒一個視窗", output: "時域、頻域、包絡特徵", code: "ai_engine/features.py", note: "固定公式，可重現。" },
     { id: "change", name: "改變點偵測", status: "done", input: "特徵序列", output: "改變點視窗", code: "ai_engine/change_points.py", note: "PELT 演算法。" },
     { id: "anomaly", name: "異常模型", status: "done", input: "特徵與基線", output: "分數、門檻、告警", code: "ai_engine/anomaly.py", note: "孤立森林、單類 SVM、局部離群因子。" },
-    { id: "drift", name: "漂移初判", status: "standalone", input: "特徵與基線", output: "疑似類型", code: "ai_engine/drift.py", note: "只在合成資料做過實驗，還沒進事件流程。" },
+    { id: "drift", name: "漂移初判", status: "done", input: "特徵與基線", output: "疑似類型", code: "ai_engine/drift.py", note: "門檻取自上傳的基線；基線太短或有分工況時略過。類型僅供參考。" },
   ] },
   { title: "Agent 編排（決定呼叫什麼、整理證據）", nodes: [
     { id: "load", name: "讀取分析證據", status: "done", input: "分析編號", output: "視窗、告警、雜湊", code: "get_analysis_run", note: "只讀取，不重算。" },
@@ -172,7 +172,7 @@ export function AgentPage() {
 
       <h2>下一步</h2>
       <ol>
-        <li>把漂移初判接進事件流程，讓事件多一欄「疑似類型」。</li>
+        <li>提高漂移初判的分類正確率，特別是摩擦與感測器偏移的混淆。</li>
         <li>接本機語言模型（Ollama），只負責選工具和用白話說明，輸出仍要通過引用檢查。</li>
         <li>建立評估題組：工具選得對不對、引用是否支持句子。沒有評估就不上線。</li>
       </ol>

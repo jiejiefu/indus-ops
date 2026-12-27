@@ -54,6 +54,7 @@ export type InvestigationReport = {
   };
   signal_findings?: {
     change_point_window_indexes?: number[];
+    drift_triage?: { suspected_type: string; calibration_blocks: number } | null;
     model_alerts?: Record<string, { window_indexes: number[]; thresholds: number[] }>;
   };
   knowledge_results?: Citation[];

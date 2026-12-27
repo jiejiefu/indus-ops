@@ -25,6 +25,7 @@ def run_investigation(
     title: str | None = None,
     use_hybrid: bool = False,
     use_ollama_rerank: bool = False,
+    drift_triage: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """呼叫分析與文件檢索工具，建立可追溯且待人工確認的調查報告。
 
@@ -114,6 +115,7 @@ def run_investigation(
             "change_point_window_indexes": change_points,
             "model_alerts": model_alerts,
             "alerted_model_count": len(model_alerts),
+            "drift_triage": drift_triage,
         },
         "retrieval_method": retrieval_method,
         "knowledge_results": citations,

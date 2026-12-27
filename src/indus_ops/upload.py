@@ -80,4 +80,5 @@ def analyze_upload(database: Database, payload: CsvAnalysisRequest) -> dict[str,
     return run_investigation(
         database=database, analysis_run_id=analysis["id"], query=payload.query,
         created_by="web-upload", equipment_type=payload.equipment_type or None,
+        drift_triage=summary.get("drift_triage"),
     )

@@ -111,3 +111,20 @@ def classify(stats: dict[str, float], limits: dict[str, float]) -> str:
     if stats["peak_score"] > limits["peak_score"]:
         return "transient"
     return "stable"
+
+
+def triage(baseline: pd.DataFrame, current: pd.DataFrame, step: int = 3) -> dict[str, object] | None:
+    """事件流程用：門檻由使用者自己的基線分段算出。資料不足時回傳 None。
+
+    Incident-pipeline triage with limits calibrated on blocks of the user's own
+    baseline, each block held out from the reference it is compared with.
+    """
+    length = len(current)
+    if length < 20 or len(baseline) < length * 3:
+        return None
+    healthy = []
+    for start in range(0, len(baseline) - length + 1, step):
+        rest = pd.concat([baseline.iloc[:start], baseline.iloc[start + length :]])
+        healthy.append(statistics(Reference.fit(rest), baseline.iloc[start : start + length]))
+    stats = statistics(Reference.fit(baseline), current)
+    return {"suspected_type": classify(stats, calibrate(healthy)), "calibration_blocks": len(healthy), "method": "baseline_block_rules_v1"}
