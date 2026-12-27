@@ -99,7 +99,7 @@ export function UploadPage({ connection, onDone }: { connection: Connection; onD
         <fieldset className="upload-layout" disabled={busy || connection !== "online"}>
           <section className="panel">
             <div className="panel-header"><h2>1. 選擇檔案</h2></div>
-            <FilePicker title="訊號 CSV（必填）" hint="欄名：signal、value、acceleration 或 sensor_value" file={file} onPick={setFile} />
+            <FilePicker title="訊號 CSV（必填）" hint="欄名：signal、value、acceleration 或 sensor_value；有轉速或負載切換時可加 condition 欄" file={file} onPick={setFile} />
             <FilePicker title="正常基線 CSV（選填）" hint="至少 30 個視窗，才會計算異常分數" file={baseline} onPick={setBaseline} />
           </section>
           <section className="panel upload-settings">

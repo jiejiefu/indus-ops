@@ -1,0 +1,107 @@
+{
+  "runs": 10,
+  "conditions": {
+    "low": [
+      20.0,
+      0.7
+    ],
+    "mid": [
+      30.0,
+      1.0
+    ],
+    "high": [
+      45.0,
+      1.5
+    ]
+  },
+  "results": {
+    "60_windows_per_condition": {
+      "isolation_forest": {
+        "single": {
+          "false_alarm_rate": 0.569,
+          "recall": 0.648
+        },
+        "mixed": {
+          "false_alarm_rate": 0.069,
+          "recall": 0.396
+        },
+        "per_condition": {
+          "false_alarm_rate": 0.099,
+          "recall": 0.537
+        }
+      },
+      "one_class_svm": {
+        "single": {
+          "false_alarm_rate": 0.694,
+          "recall": 0.903
+        },
+        "mixed": {
+          "false_alarm_rate": 0.063,
+          "recall": 0.464
+        },
+        "per_condition": {
+          "false_alarm_rate": 0.101,
+          "recall": 0.693
+        }
+      },
+      "lof": {
+        "single": {
+          "false_alarm_rate": 0.697,
+          "recall": 0.906
+        },
+        "mixed": {
+          "false_alarm_rate": 0.082,
+          "recall": 0.534
+        },
+        "per_condition": {
+          "false_alarm_rate": 0.106,
+          "recall": 0.693
+        }
+      }
+    },
+    "180_windows_per_condition": {
+      "isolation_forest": {
+        "single": {
+          "false_alarm_rate": 0.544,
+          "recall": 0.66
+        },
+        "mixed": {
+          "false_alarm_rate": 0.063,
+          "recall": 0.421
+        },
+        "per_condition": {
+          "false_alarm_rate": 0.066,
+          "recall": 0.537
+        }
+      },
+      "one_class_svm": {
+        "single": {
+          "false_alarm_rate": 0.687,
+          "recall": 0.894
+        },
+        "mixed": {
+          "false_alarm_rate": 0.061,
+          "recall": 0.481
+        },
+        "per_condition": {
+          "false_alarm_rate": 0.064,
+          "recall": 0.647
+        }
+      },
+      "lof": {
+        "single": {
+          "false_alarm_rate": 0.686,
+          "recall": 0.895
+        },
+        "mixed": {
+          "false_alarm_rate": 0.069,
+          "recall": 0.544
+        },
+        "per_condition": {
+          "false_alarm_rate": 0.07,
+          "recall": 0.62
+        }
+      }
+    }
+  }
+}

@@ -68,4 +68,5 @@ export type AnalysisWindow = {
   features: Record<string, number>;
   anomaly_scores: Record<string, number>;
   thresholds: Record<string, number>;
+  condition?: string | null;
 };

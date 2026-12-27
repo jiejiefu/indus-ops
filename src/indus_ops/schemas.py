@@ -31,6 +31,7 @@ class WindowEvidence(BaseModel):
     start_s: float = Field(ge=0)
     end_s: float = Field(gt=0)
     features: dict[str, float]
+    condition: str | None = Field(default=None, max_length=64)
     anomaly_scores: dict[str, float] = Field(default_factory=dict)
     thresholds: dict[str, float] = Field(default_factory=dict)
     alerts: dict[str, bool] = Field(default_factory=dict)

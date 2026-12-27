@@ -54,7 +54,7 @@ def build_windows(frame: pd.DataFrame) -> list[dict]:
     Convert each CSV row into feature, score, threshold, and alert evidence.
     """
     excluded = {"start_sample", "end_sample", "start_s", "end_s", "change_point", "synthetic_anomaly_label"}
-    feature_columns = [column for column in frame.columns if column not in excluded and not column.endswith(("_score", "_alert", "_threshold_p95"))]
+    feature_columns = [column for column in frame.columns if column not in excluded and column != "condition" and not column.endswith(("_score", "_alert", "_threshold_p95"))]
     # Demo CSV 與單次 CSV 分析都提供 score + P95 threshold；後者有 *_alert
     # 欄位，前者沒有，因此在註冊時由相同門檻補回告警旗標。
     # Both analysis formats provide scores and P95 thresholds. The CSV analyzer
@@ -74,6 +74,7 @@ def build_windows(frame: pd.DataFrame) -> list[dict]:
                 "start_s": float(row["start_s"]),
                 "end_s": float(row["end_s"]),
                 "features": {name: float(row[name]) for name in feature_columns},
+                "condition": str(row["condition"]) if "condition" in row else None,
                 "anomaly_scores": {name.removesuffix("_score"): float(row[name]) for name in frame.columns if name.endswith("_score")},
                 "thresholds": {name.removesuffix("_threshold_p95"): float(row[name]) for name in frame.columns if name.endswith("_threshold_p95")},
                 "alerts": (

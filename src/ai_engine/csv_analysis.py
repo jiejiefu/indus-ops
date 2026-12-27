@@ -18,6 +18,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from sklearn.preprocessing import StandardScaler
 
+from .conditions import score_by_condition, split_calibration, window_conditions
 from .anomaly import classical_anomaly_scores, train_autoencoder_scores
 from .change_points import detect_change_points
 from .csv_io import load_signal_csv
@@ -65,6 +66,8 @@ def main() -> None:
                 raise ValueError("基線與輸入訊號單位不同；請先轉換成相同單位 / Baseline and source signal units differ; convert them to the same unit first")
             if not np.isclose(baseline_series.sample_rate_hz, series.sample_rate_hz, rtol=0.01):
                 raise ValueError("基線與輸入取樣率不同 / Baseline and input sample rates differ")
+            if (baseline_series.conditions is None) != (series.conditions is None):
+                raise ValueError("訊號與基線須同時提供或同時不提供 condition 欄 / Provide the condition column in both files or neither")
             baseline_features = extract_features(baseline_series.signal, baseline_series.sample_rate_hz, args.window_seconds)
             baseline_values = baseline_features[feature_cols].to_numpy()
             if baseline_values.shape[0] < 30:
@@ -75,7 +78,26 @@ def main() -> None:
     score_values: dict[str, np.ndarray] = {}
     thresholds: dict[str, float] = {}
     calibration_windows = 0
-    if baseline_values is not None:
+    # 訊號與基線都有 condition 欄時，依工況分開訓練與定門檻。
+    by_condition = baseline_values is not None and series.conditions is not None
+    conditions = None
+    if series.conditions is not None:
+        conditions = window_conditions(series.conditions, features["start_sample"], features["end_sample"])
+        features["condition"] = conditions
+    if by_condition:
+        base_conditions = window_conditions(baseline_series.conditions, baseline_features["start_sample"], baseline_features["end_sample"])
+        try:
+            for model_name in ("isolation_forest", "one_class_svm", "lof"):
+                scores, per_window = score_by_condition(baseline_values, base_conditions, values, conditions, model_name)
+                score_values[model_name] = scores
+                thresholds[model_name] = per_window
+                features[f"{model_name}_score"] = scores
+                features[f"{model_name}_threshold_p95"] = per_window
+                features[f"{model_name}_alert"] = scores > per_window
+        except ValueError as exc:
+            parser.error(str(exc))
+        calibration_windows = sum(split_calibration(baseline_values[base_conditions == name])[1].shape[0] for name in np.unique(base_conditions))
+    elif baseline_values is not None:
         calibration_windows = max(10, ceil(baseline_values.shape[0] * 0.3))
         training_values = baseline_values[:-calibration_windows]
         calibration_values = baseline_values[-calibration_windows:]
@@ -120,7 +142,9 @@ def main() -> None:
         "feature_names": feature_cols,
         "change_points_window_index": change_points,
         "anomaly_scores": (
-            {name: {"threshold_p95": thresholds[name], "flagged_windows": int(np.count_nonzero(scores > thresholds[name]))} for name, scores in score_values.items()}
+            {name: {"threshold_p95": (
+                {str(c): float(thresholds[name][conditions == c][0]) for c in np.unique(conditions)} if by_condition else thresholds[name]
+            ), "flagged_windows": int(np.count_nonzero(scores > thresholds[name]))} for name, scores in score_values.items()}
             if score_values else "not computed: no explicit normal baseline supplied"
         ),
         "baseline_filename": args.baseline_csv.name if baseline_values is not None else None,
@@ -159,7 +183,7 @@ def main() -> None:
     print(f"特徵視窗 {len(features)}；變點索引 {change_points} / Feature windows {len(features)}; change points {change_points}")
     if score_values:
         print(f"正常基線訓練 / calibration windows: {len(baseline_values) - calibration_windows} / {calibration_windows}")
-        print(f"異常模型 / Anomaly models: {', '.join(score_values)}; P95 thresholds: {thresholds}")
+        print(f"異常模型 / Anomaly models: {', '.join(score_values)}; 基線方式 / baseline: {'per condition' if by_condition else 'single'}")
     else:
         print("異常分數未計算：未提供正常基線 / No anomaly scores: no normal baseline supplied")
     print(f"輸出 / Outputs: {args.out_dir / 'analysis.csv'}, {args.out_dir / 'summary.json'}, {args.out_dir / 'analysis.png'}")

@@ -21,6 +21,7 @@ class VibrationSeries:
     signal_column: str
     signal_unit: str
     time_column: str | None
+    conditions: np.ndarray | None = None  # 逐點工況標籤（選填）
 
 
 def load_signal_csv(
@@ -93,4 +94,11 @@ def load_signal_csv(
         rate = inferred_rate
         time_s = time_s - time_s[0]
 
-    return VibrationSeries(time_s=time_s, signal=signal, sample_rate_hz=rate, signal_column=signal_column, signal_unit=signal_unit, time_column=time_column)
+    conditions = None
+    if "condition" in frame.columns:
+        labels = frame["condition"].astype("string").str.strip()
+        if labels.isna().any() or (labels == "").any() or (labels.str.len() > 64).any():
+            raise ValueError("condition 欄每列都要有 1 到 64 個字元的工況名稱 / Every row needs a condition of 1-64 characters")
+        conditions = labels.to_numpy(dtype=str)
+
+    return VibrationSeries(conditions=conditions, time_s=time_s, signal=signal, sample_rate_hz=rate, signal_column=signal_column, signal_unit=signal_unit, time_column=time_column)
