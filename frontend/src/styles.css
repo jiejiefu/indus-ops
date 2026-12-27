@@ -547,3 +547,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 .guard-grid section { border: 1px solid var(--line-strong); border-radius: 10px; padding: 0 14px; }
 .guard-grid h3 { font-size: 17px; }
 @media (prefers-reduced-motion: reduce) { .agent-flow.moving .flow-link { animation: none; } }
+.boundary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.boundary-grid svg { display: block; width: 100%; height: auto; border: 1px solid var(--line-strong); }
+.normal-area { fill: color-mix(in srgb, var(--primary) 30%, var(--surface)); shape-rendering: crispEdges; }
+.boundary-grid .train-point { fill: var(--ink); opacity: .55; }
+.boundary-grid .probe circle { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.boundary-grid .probe text { fill: var(--ink); font-size: 12px; font-weight: 700; }

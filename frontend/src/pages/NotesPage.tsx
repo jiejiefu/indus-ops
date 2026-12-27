@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { BaselineArticle } from "./notes/BaselineArticle";
 import { FabDriftArticle } from "./notes/FabDriftArticle";
+import { BoundaryArticle } from "./notes/BoundaryArticle";
 import { DriftArticle } from "./notes/DriftArticle";
 import { RulArticle } from "./notes/RulArticle";
 import { SamplingArticle } from "./notes/SamplingArticle";
@@ -16,6 +17,7 @@ const ARTICLES: Array<{ id: string; title: string; summary: string; topic: strin
   { id: "sampling", title: "取樣率與早期偵測", summary: "兩個公開軸承資料集：取樣太低會晚多久發現。", topic: "資料擷取", Body: SamplingArticle },
   { id: "rul", title: "設備還能撐多久？", summary: "剩餘壽命預測：三種估法，以及什麼時候不該給答案。", topic: "壽命預測", Body: RulArticle },
   { id: "matching", title: "兩台機台一樣嗎？", summary: "機台匹配、緩慢漂移，以及保養前後怎麼比較。", topic: "半導體製程", Body: FabDriftArticle },
+  { id: "boundaries", title: "三種模型眼中的「正常」", summary: "孤立森林、單類 SVM、局部離群因子的決策邊界。", topic: "模型比較", Body: BoundaryArticle },
 ];
 
 export function NotesPage({ articleId }: { articleId: string | null }) {
